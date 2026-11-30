@@ -1101,7 +1101,10 @@ function CellEditor({
             <button
               key={b.code || "reset"}
               type="button"
-              onClick={() => onPickStatus(b.code)}
+              onClick={() => {
+                setError(null);
+                onPickStatus(b.code);
+              }}
               className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${b.cls} ${currentCode === b.code ? "ring-2 ring-brand-400" : ""}`}
             >
               {b.label}
