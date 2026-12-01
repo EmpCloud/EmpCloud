@@ -2228,6 +2228,7 @@
     "subtitle": "用于 SOC 2 合规的完整活动记录。",
     "stats": { "totalEvents": "事件总数", "visibleEvents": "当前事件", "uniqueActors": "唯一操作人", "systemEvents": "系统事件", "allTime": "完整审计记录", "currentPage": "当前页面" },
     "listTitle": "审计事件",
+    "recordsCount_one": "{{count}} 个事件",
     "recordsCount_other": "{{count}} 个事件",
     "tableCaption": "组织审计事件",
     "notAvailable": "不可用",

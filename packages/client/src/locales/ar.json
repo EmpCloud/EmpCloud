@@ -2236,7 +2236,7 @@
     "subtitle": "سجل نشاط كامل للامتثال لـ SOC 2.",
     "stats": { "totalEvents": "إجمالي الأحداث", "visibleEvents": "الأحداث الظاهرة", "uniqueActors": "المستخدمون الفريدون", "systemEvents": "أحداث النظام", "allTime": "سجل تدقيق كامل", "currentPage": "في هذه الصفحة" },
     "listTitle": "أحداث التدقيق",
-    "recordsCount_one": "حدث واحد",
+    "recordsCount_one": "{{count}} حدث",
     "recordsCount_two": "حدثان",
     "recordsCount_few": "{{count}} أحداث",
     "recordsCount_many": "{{count}} حدثًا",

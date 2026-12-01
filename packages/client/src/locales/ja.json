@@ -2228,6 +2228,7 @@
     "subtitle": "SOC 2 コンプライアンスのための完全なアクティビティ追跡。",
     "stats": { "totalEvents": "イベント総数", "visibleEvents": "表示中のイベント", "uniqueActors": "一意の実行者", "systemEvents": "システムイベント", "allTime": "完全な監査証跡", "currentPage": "このページ" },
     "listTitle": "監査イベント",
+    "recordsCount_one": "{{count}}件のイベント",
     "recordsCount_other": "{{count}}件のイベント",
     "tableCaption": "組織の監査イベント",
     "notAvailable": "利用不可",
