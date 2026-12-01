@@ -1,7 +1,7 @@
 import type { ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type EmptyStateProps = {
+export type EmptyStateProps = {
   icon: ElementType;
   title: ReactNode;
   description?: ReactNode;
@@ -11,12 +11,15 @@ type EmptyStateProps = {
 
 export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center px-4 py-12 text-center", className)}>
-      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        <Icon className="h-5 w-5" />
+    <div
+      className={cn("flex flex-col items-center justify-center px-5 py-14 text-center", className)}
+      role="status"
+    >
+      <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+        <Icon className="h-6 w-6" />
       </span>
-      <h3 className="mt-3 text-sm font-semibold text-foreground">{title}</h3>
-      {description && <p className="mt-1 max-w-md text-[13px] text-muted-foreground">{description}</p>}
+      <h3 className="mt-4 text-base font-semibold text-foreground">{title}</h3>
+      {description && <p className="mt-1.5 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

@@ -26,6 +26,8 @@ import { showToast } from "@/components/ui/Toast";
 import { useDepartments } from "@/api/hooks";
 import { cn } from "@/lib/utils";
 import { DateRangePicker } from "@/components/DateRangePicker";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, StatCard, StatGrid } from "@/components/ui/PagePattern";
 
 type RegRow = {
   id: number;
@@ -399,17 +401,13 @@ export default function RegularizationsPage() {
   ];
 
   return (
-    <div className="space-y-4 px-2">
-      <div className="flex -translate-y-2 flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
-            <CalendarClock aria-hidden="true" className="h-9 w-9" />
-          </span>
-          <div>
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground">{t('attendance.regularizations.title')}</h1>
-            <p className="mt-1 text-[14px] text-muted-foreground">{t('attendance.regularizations.subtitle')}</p>
-          </div>
-        </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={CalendarClock}
+        title={t('attendance.regularizations.title')}
+        description={t('attendance.regularizations.subtitle')}
+        actions={
         <button
           type="button"
           onClick={() => setShowForm(!showForm)}
@@ -418,9 +416,10 @@ export default function RegularizationsPage() {
         >
           <Plus aria-hidden="true" className="h-4 w-4" /> {t('attendance.regularizations.newRequest')}
         </button>
-      </div>
+        }
+      />
 
-      <div className="!mt-1.5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGrid>
         {[
           {
             label: t("attendance.regularizations.pendingRequests", { defaultValue: "Pending Requests" }),
@@ -462,22 +461,17 @@ export default function RegularizationsPage() {
             blob: "bg-blue-100/70 dark:bg-blue-900/20",
             detailClass: "text-muted-foreground",
           },
-        ].map(({ label, value, detail, icon: Icon, card, iconBox, blob, detailClass }) => (
-          <section key={String(label)} className={cn("relative h-[102px] overflow-hidden rounded-xl border bg-card p-5 shadow-sm", card)}>
-            <span aria-hidden="true" className={cn("absolute -bottom-12 -right-5 h-24 w-36 -rotate-12 rounded-[50%]", blob)} />
-            <div className="relative z-10 flex items-center gap-5">
-              <span className={cn("inline-flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl", iconBox)}>
-                <Icon aria-hidden="true" className="h-8 w-8" />
-              </span>
-              <div>
-                <p className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{label}</p>
-                <p className="mt-1 text-[28px] font-bold leading-none tabular-nums text-foreground">{value}</p>
-                <p className={cn("mt-1.5 text-[12px] font-medium", detailClass)}>{detail}</p>
-              </div>
-            </div>
-          </section>
+        ].map(({ label, value, detail, icon, card }) => (
+          <StatCard
+            key={String(label)}
+            label={label}
+            value={value}
+            detail={detail}
+            icon={icon}
+            tone={card.includes("amber") ? "warning" : card.includes("emerald") ? "success" : card.includes("rose") ? "danger" : "brand"}
+          />
         ))}
-      </div>
+      </StatGrid>
 
       {/* Submit Form */}
       {showForm && (
@@ -1014,6 +1008,6 @@ export default function RegularizationsPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

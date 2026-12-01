@@ -5,6 +5,8 @@ import api from "@/api/client";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { AlertTriangle, Building2, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Download, Loader2, MapPin, Search, X } from "lucide-react";
 import * as XLSX from "xlsx";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { FilterPanel, PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
 const STORAGE_KEY_LOCATION = "empcloud:filter:grid:location_name";
 const STORAGE_KEY_DEPARTMENT = "empcloud:filter:grid:department_name";
@@ -29,8 +31,8 @@ const writeStored = (key: string, value: string) => {
 };
 
 // Localized month label for a 1-based month index, in the active UI locale.
-const monthLabel = (m: number, year: number): string =>
-  new Date(year, m - 1, 1).toLocaleString(undefined, { month: "long" });
+const monthLabel = (m: number, year: number, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(year, m - 1, 1));
 
 interface DayDef {
   day: number;
@@ -108,11 +110,23 @@ const codeStyle = (code: string): string => {
 };
 
 export default function AttendanceGridPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
+  const activeLocale = i18n.resolvedLanguage || i18n.language || "en";
+  const monthOptions = useMemo(
+    () => Array.from({ length: 12 }, (_, index) => ({
+      value: index + 1,
+      label: monthLabel(index + 1, year, activeLocale),
+    })),
+    [activeLocale, year],
+  );
+  const weekdayFormatter = useMemo(
+    () => new Intl.DateTimeFormat(activeLocale, { weekday: "short" }),
+    [activeLocale],
+  );
   // Optimistic-update overlay so a saved cell flips colour immediately
   // without waiting for the refetch (the refetch still fires).
   const [overrides, setOverrides] = useState<Record<string, string>>({});
@@ -323,21 +337,21 @@ export default function AttendanceGridPage() {
       // Build header row: identity + day-of-month columns + totals
       const dayHeaders = data.days.map((d) => String(d.day));
       const headers = [
-        "Employee",
-        "Emp Code",
-        "Department",
-        "Location",
+        t("attendance.grid.employeeName"),
+        t("attendance.grid.employeeCode"),
+        t("attendance.grid.department"),
+        t("attendance.grid.location"),
         ...dayHeaders,
-        "P",
-        "A",
-        "H",
-        "L",
-        "HPL",
-        "WO",
-        "HO",
-        "M",
-        "Night Allowance",
-        "Extra Day",
+        t("attendance.grid.legend.present"),
+        t("attendance.grid.legend.absent"),
+        t("attendance.grid.legend.halfDay"),
+        t("attendance.grid.legend.onLeave"),
+        t("attendance.grid.legend.hpl"),
+        t("attendance.grid.legend.weekOff"),
+        t("attendance.grid.legend.holiday"),
+        t("attendance.grid.legend.missed"),
+        t("attendance.grid.nightAllowance"),
+        t("attendance.grid.extraDay"),
       ];
 
       const rows = filteredEmployees.map((emp) => {
@@ -376,14 +390,15 @@ export default function AttendanceGridPage() {
         if (i < 4) return { wch: 16 };
         // day columns
         if (i < 4 + dayHeaders.length) return { wch: 4 };
-        return { wch: 6 };
+        return { wch: 16 };
       });
       // Freeze the identity columns + header row so scrolling 31 days stays sane.
       ws["!freeze"] = { xSplit: 4, ySplit: 1 };
 
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `${monthLabel(month, year)} ${year}`);
-      const filename = `attendance_grid_${monthLabel(month, year)}_${year}.xlsx`;
+      const localizedMonth = monthLabel(month, year, activeLocale);
+      XLSX.utils.book_append_sheet(wb, ws, `${localizedMonth} ${year}`);
+      const filename = `attendance_grid_${localizedMonth.replace(/\s+/g, "_")}_${year}.xlsx`;
       XLSX.writeFile(wb, filename);
     } finally {
       setExporting(false);
@@ -455,20 +470,13 @@ export default function AttendanceGridPage() {
   ];
 
   return (
-    <div className="space-y-4 pb-4">
-      <div className="flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
-          <CalendarDays aria-hidden="true" className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-foreground">
-            {t("nav.attendance", "Attendance")}
-          </h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
-            {t("attendance.grid.subtitle")}
-          </p>
-        </div>
-      </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={CalendarDays}
+        title={t("nav.attendanceGrid")}
+        description={t("attendance.grid.subtitle")}
+      />
 
       {status && (
         <div
@@ -482,27 +490,40 @@ export default function AttendanceGridPage() {
         </div>
       )}
 
-      <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900" aria-label="Attendance filters">
+      <FilterPanel aria-label={t("attendance.grid.filtersAria")}>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.1fr_1fr_1fr_auto]">
-          <label className="space-y-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            <span>Month &amp; Year</span>
-            <span className="relative block">
-              <CalendarDays aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" />
+          <div className="space-y-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <span>{t("attendance.grid.monthYear")}</span>
+            <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2" role="group" aria-label={t("attendance.grid.monthYear")}>
+              <span className="relative block">
+                <CalendarDays aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" />
+                <select
+                  name="attendance_month"
+                  value={month}
+                  onChange={(event) => setMonth(Number(event.target.value))}
+                  aria-label={t("attendance.grid.selectMonth")}
+                  className="h-11 w-full appearance-none rounded-lg border border-gray-200 bg-white pl-10 pr-3 text-sm font-medium normal-case text-gray-900 outline-none transition focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                >
+                  {monthOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </span>
               <input
-                type="month"
-                name="attendance_month"
-                value={`${year}-${String(month).padStart(2, "0")}`}
+                type="number"
+                name="attendance_year"
+                min={1900}
+                max={2100}
+                value={year}
                 onChange={(event) => {
-                  const [nextYear, nextMonth] = event.target.value.split("-").map(Number);
-                  if (nextYear && nextMonth) {
-                    setYear(nextYear);
-                    setMonth(nextMonth);
-                  }
+                  const nextYear = Number(event.target.value);
+                  if (nextYear >= 1900 && nextYear <= 2100) setYear(nextYear);
                 }}
-                className="h-11 w-full rounded-lg border border-gray-200 bg-white pl-10 pr-3 text-sm font-medium normal-case text-gray-900 outline-none transition focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                aria-label={t("attendance.grid.enterYear")}
+                className="h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium normal-case text-gray-900 outline-none transition focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
               />
-            </span>
-          </label>
+            </div>
+          </div>
           <label className="space-y-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
             <span>{t("attendance.grid.location")}</span>
             <span className="relative block">
@@ -540,18 +561,18 @@ export default function AttendanceGridPage() {
             className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {exporting ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Download aria-hidden="true" className="h-4 w-4" />}
-            {exporting ? t("attendance.grid.exporting") : "Export Excel"}
+            {exporting ? t("attendance.grid.exporting") : t("attendance.grid.exportExcel")}
           </button>
         </div>
-      </section>
+      </FilterPanel>
 
       {/* Filter bar — search by name / emp_code, narrow by department or
           location. Filters operate client-side over the already-fetched
           rows so changes feel instant. */}
-      <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900" aria-label="Attendance report">
+      <SurfacePanel aria-label={t("attendance.grid.reportAria")}>
         <div className="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700">
           <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-            <span>Show</span>
+            <span>{t("attendance.grid.show")}</span>
             <select
               name="attendance_page_size"
               value={pageSize}
@@ -560,10 +581,10 @@ export default function AttendanceGridPage() {
             >
               {[10, 25, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
             </select>
-            <span>Entries</span>
+            <span>{t("attendance.grid.entries")}</span>
           </label>
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-3">
-            <div className="hidden flex-wrap items-center justify-end gap-x-2.5 gap-y-1 xl:flex" aria-label="Attendance legend">
+            <div className="hidden flex-wrap items-center justify-end gap-x-2.5 gap-y-1 xl:flex" aria-label={t("attendance.grid.legendAria")}>
               <LegendDot label="P" cls={codeStyle("P")} desc={t("attendance.grid.legend.present")} />
               <LegendDot label="A" cls={codeStyle("A")} desc={t("attendance.grid.legend.absent")} />
               <LegendDot label="H" cls={codeStyle("H")} desc={t("attendance.grid.legend.halfDay")} />
@@ -596,7 +617,7 @@ export default function AttendanceGridPage() {
             </div>
           </div>
         </div>
-        <div className="overflow-x-auto" tabIndex={0} aria-label="Scrollable monthly attendance grid">
+        <div className="overflow-x-auto" tabIndex={0} aria-label={t("attendance.grid.scrollAria")}>
         {isLoading ? (
           <div className="flex h-64 items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
@@ -604,21 +625,24 @@ export default function AttendanceGridPage() {
         ) : (
           <table className="min-w-full border-separate border-spacing-0 text-xs">
             <caption className="sr-only">
-              {monthLabel(month, year)} {year} attendance by employee and day
+              {t("attendance.grid.caption", {
+                month: monthLabel(month, year, activeLocale),
+                year,
+              })}
             </caption>
             <thead className="sticky top-0 z-10 bg-gray-50 dark:bg-gray-800">
               <tr>
                 <th scope="col" className="sticky left-0 z-30 w-[208px] min-w-[208px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  Employee Name
+                  {t("attendance.grid.employeeName")}
                 </th>
                 <th scope="col" className="sticky left-[208px] z-30 w-[155px] min-w-[155px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  Location
+                  {t("attendance.grid.location")}
                 </th>
                 <th scope="col" className="sticky left-[363px] z-30 w-[165px] min-w-[165px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  Department
+                  {t("attendance.grid.department")}
                 </th>
                 <th scope="col" className="sticky left-[528px] z-30 w-[137px] min-w-[137px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  Employee Code
+                  {t("attendance.grid.employeeCode")}
                 </th>
                 {data.days.map((d) => (
                   <th
@@ -629,7 +653,7 @@ export default function AttendanceGridPage() {
                   >
                     <span className="block text-[11px] font-bold text-gray-800 dark:text-gray-100">{d.day}</span>
                     <span className="block text-[9px] font-medium text-gray-400">
-                      {new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(new Date(`${d.date}T00:00:00`))}
+                      {weekdayFormatter.format(new Date(`${d.date}T00:00:00`))}
                     </span>
                   </th>
                 ))}
@@ -647,7 +671,7 @@ export default function AttendanceGridPage() {
                 </th>
                 <th
                   className="border-b border-gray-200 px-2 py-2 text-center font-semibold text-gray-700 dark:border-gray-700 dark:text-gray-200"
-                  title="Half Present + Half Leave"
+                  title={t("attendance.grid.legend.hpl")}
                 >
                   HPL
                 </th>
@@ -725,12 +749,16 @@ export default function AttendanceGridPage() {
                         // L / HPL from the server.
                         const leave = emp.leaves?.[d.date];
                         const cellTitle = leave
-                          ? `${d.date} — ${leave.isHalf ? "half-day " : ""}${leave.code} leave${
-                              code === "HPL" ? " · ½ present" : ""
-                            } (double-click to edit)`
+                          ? code === "HPL"
+                            ? t("attendance.grid.cellHalfPresentLeaveTitle", { date: d.date, code: leave.code })
+                            : leave.isHalf
+                              ? t("attendance.grid.cellHalfLeaveTitle", { date: d.date, code: leave.code })
+                              : t("attendance.grid.cellLeaveTitle", { date: d.date, code: leave.code })
                           : isWeekoff
-                            ? `${d.date} — week off${code ? ` · marked ${code}` : ""} (double-click to edit)`
-                            : `${d.date} — double-click to edit`;
+                            ? code
+                              ? t("attendance.grid.cellWeekOffMarkedTitle", { date: d.date, status: code })
+                              : t("attendance.grid.cellWeekOffTitle", { date: d.date })
+                            : t("attendance.grid.cellEditTitle", { date: d.date });
                         return (
                           <td
                             key={d.date}
@@ -764,7 +792,16 @@ export default function AttendanceGridPage() {
                                     setEditing({ uid: emp.user_id, date: d.date });
                                   }
                                 }}
-                                aria-label={`Edit attendance for ${emp.first_name} ${emp.last_name} on ${d.date}${displayCode ? `, currently ${displayCode}` : ""}`}
+                                aria-label={displayCode
+                                  ? t("attendance.grid.editAttendanceWithStatus", {
+                                      name: `${emp.first_name} ${emp.last_name}`.trim(),
+                                      date: d.date,
+                                      status: displayCode,
+                                    })
+                                  : t("attendance.grid.editAttendance", {
+                                      name: `${emp.first_name} ${emp.last_name}`.trim(),
+                                      date: d.date,
+                                    })}
                                 title={cellTitle}
                                 className={`flex h-full w-full items-center justify-center rounded-md text-[11px] font-semibold transition hover:ring-2 hover:ring-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${codeStyle(displayCode)}`}
                               >
@@ -780,7 +817,7 @@ export default function AttendanceGridPage() {
                               )}
                               {leave && (
                                 <span
-                                  aria-label={`${leave.code} leave`}
+                                  aria-label={t("attendance.grid.leaveBadgeAria", { code: leave.code })}
                                   className="pointer-events-none absolute -bottom-1 -left-1 rounded-full bg-blue-600 px-1 py-px text-[7px] font-bold leading-none text-white shadow-sm"
                                 >
                                   {leave.code}
@@ -804,7 +841,7 @@ export default function AttendanceGridPage() {
                       </td>
                       <td
                         className="px-2 py-2 text-center font-semibold text-teal-700 dark:text-teal-300"
-                        title="Half Present + Half Leave"
+                        title={t("attendance.grid.legend.hpl")}
                       >
                         {summary.HPL}
                       </td>
@@ -861,14 +898,18 @@ export default function AttendanceGridPage() {
         </div>
         <div className="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700 dark:text-gray-400">
           <span>
-            Showing {filteredEmployees.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, filteredEmployees.length)} of {filteredEmployees.length} entries
+            {t("attendance.grid.showingRange", {
+              from: filteredEmployees.length === 0 ? 0 : (currentPage - 1) * pageSize + 1,
+              to: Math.min(currentPage * pageSize, filteredEmployees.length),
+              total: filteredEmployees.length,
+            })}
           </span>
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
               disabled={currentPage === 1}
-              aria-label="Previous page"
+              aria-label={t("attendance.grid.previousPage")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               <ChevronLeft aria-hidden="true" className="h-4 w-4" />
@@ -880,14 +921,14 @@ export default function AttendanceGridPage() {
               type="button"
               onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
               disabled={currentPage >= totalPages}
-              aria-label="Next page"
+              aria-label={t("attendance.grid.nextPage")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </div>
-      </section>
+      </SurfacePanel>
 
       <p className="text-xs text-gray-500 dark:text-gray-400">
         {t("attendance.grid.tip")}
@@ -896,16 +937,20 @@ export default function AttendanceGridPage() {
       <ConfirmDialog
         open={pendingLeaveOverride !== null}
         title={pendingLeaveOverride?.code === "A"
-          ? "Replace approved leave with Absent?"
-          : "Replace approved leave with Present?"}
+          ? t("attendance.grid.overrideLeaveAbsentTitle")
+          : t("attendance.grid.overrideLeavePresentTitle")}
         description={
           pendingLeaveOverride
-            ? `This employee has approved ${pendingLeaveOverride.leaveCode} leave on ${pendingLeaveOverride.date}. ` +
-              "The leave for this date will be cancelled and the deducted balance will be restored."
+            ? t("attendance.grid.overrideLeaveDescription", {
+                code: pendingLeaveOverride.leaveCode,
+                date: pendingLeaveOverride.date,
+              })
             : undefined
         }
-        confirmText={pendingLeaveOverride?.code === "A" ? "Mark Absent" : "Mark Present"}
-        cancelText="Keep Leave"
+        confirmText={pendingLeaveOverride?.code === "A"
+          ? t("attendance.grid.markAbsent")
+          : t("attendance.grid.markPresent")}
+        cancelText={t("attendance.grid.keepLeave")}
         variant="info"
         loading={savingLeaveOverride}
         onCancel={() => {
@@ -923,7 +968,7 @@ export default function AttendanceGridPage() {
           setPendingLeaveOverride(null);
         }}
       />
-    </div>
+    </PageShell>
   );
 }
 
@@ -1084,7 +1129,7 @@ function CellEditor({
                   )}
                 </span>
                 <span className="rounded-full bg-white/60 px-1.5 py-0.5 text-[10px] font-medium uppercase">
-                  {a.status}
+                  {t(`common.${a.status.toLowerCase()}`, { defaultValue: a.status })}
                 </span>
               </li>
             ))}

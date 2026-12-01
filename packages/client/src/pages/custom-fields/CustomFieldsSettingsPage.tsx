@@ -10,9 +10,15 @@ import {
   X,
   GripVertical,
   Eye,
+  SlidersHorizontal,
+  ListPlus,
+  Loader2,
 } from "lucide-react";
 import api from "@/api/client";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell } from "@/components/ui/PagePattern";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const ENTITY_TYPES = [
   { key: "employee", label: "Employee" },
@@ -252,43 +258,49 @@ export default function CustomFieldsSettingsPage() {
     sections[sec].push(f);
   }
 
+  const activeEntity = ENTITY_TYPES.find((entity) => entity.key === activeTab);
+  const activeEntityLabel = activeEntity
+    ? t(`customFieldsSettings.entityType.${activeEntity.key}`, { defaultValue: activeEntity.label })
+    : activeTab;
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("customFieldsSettings.page.title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t("customFieldsSettings.page.subtitle")}
-          </p>
-        </div>
-        {!showForm && (
+    <PageShell>
+      <PageHeader
+        title={t("customFieldsSettings.page.title")}
+        description={t("customFieldsSettings.page.subtitle")}
+        icon={SlidersHorizontal}
+        size="prominent"
+        actions={!showForm ? (
           <button
+            type="button"
             onClick={() => {
               resetForm();
               setShowForm(true);
             }}
-            className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 transition-colors"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:w-auto"
           >
-            <Plus className="h-4 w-4" />
+            <Plus aria-hidden="true" className="h-4 w-4" />
             {t("customFieldsSettings.actions.addField")}
           </button>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {/* Entity Type Tabs */}
-      <div className="border-b border-border mb-6">
-        <nav className="flex gap-4">
+      <div className="border-b border-border">
+        <nav aria-label={t("customFieldsSettings.page.title")} className="flex gap-1 overflow-x-auto">
           {ENTITY_TYPES.map(({ key, label }) => (
             <button
               key={key}
+              type="button"
+              aria-pressed={activeTab === key}
               onClick={() => {
                 setActiveTab(key);
                 resetForm();
               }}
-              className={`pb-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`min-h-11 whitespace-nowrap border-b-2 px-4 py-2.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 ${
                 activeTab === key
                   ? "border-brand-600 text-brand-600 dark:text-brand-400"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
               }`}
             >
               {t(`customFieldsSettings.entityType.${key}`, { defaultValue: label })}
@@ -301,38 +313,48 @@ export default function CustomFieldsSettingsPage() {
       {showForm && (
         <div
           ref={formRef}
-          className="bg-card rounded-lg border border-border p-4 mb-6 scroll-mt-4"
+          className="scroll-mt-4 overflow-hidden rounded-xl border border-border bg-card shadow-sm"
         >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-foreground">
-              {editingId ? t("customFieldsSettings.form.editTitle") : t("customFieldsSettings.form.newTitle")}
-            </h2>
+          <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-foreground">
+                {editingId ? t("customFieldsSettings.form.editTitle") : t("customFieldsSettings.form.newTitle")}
+              </h2>
+              <p className="mt-0.5 text-[12px] text-muted-foreground">{activeEntityLabel}</p>
+            </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => setShowPreview(!showPreview)}
-                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                aria-pressed={showPreview}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <Eye className="h-4 w-4" />
+                <Eye aria-hidden="true" className="h-4 w-4" />
                 {showPreview ? t("customFieldsSettings.form.hidePreview") : t("customFieldsSettings.form.preview")}
               </button>
               <button
+                type="button"
                 onClick={resetForm}
-                className="text-muted-foreground hover:text-foreground"
+                aria-label={t("customFieldsSettings.form.cancel")}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <X className="h-5 w-5" />
+                <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5 p-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Field Name */}
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-name" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.fieldNameLabel")}
                 </label>
                 <input
                   type="text"
+                  id="custom-field-name"
+                  name="fieldName"
+                  autoComplete="off"
                   value={form.field_name}
                   onChange={(e) =>
                     setForm({ ...form, field_name: e.target.value })
@@ -345,10 +367,12 @@ export default function CustomFieldsSettingsPage() {
 
               {/* Field Type */}
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-type" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.fieldTypeLabel")}
                 </label>
                 <select
+                  id="custom-field-type"
+                  name="fieldType"
                   value={form.field_type}
                   onChange={(e) =>
                     setForm({ ...form, field_type: e.target.value, options: [] })
@@ -365,11 +389,14 @@ export default function CustomFieldsSettingsPage() {
 
               {/* Section */}
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-section" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.sectionLabel")}
                 </label>
                 <input
                   type="text"
+                  id="custom-field-section"
+                  name="fieldSection"
+                  autoComplete="off"
                   value={form.section}
                   onChange={(e) =>
                     setForm({ ...form, section: e.target.value })
@@ -381,11 +408,14 @@ export default function CustomFieldsSettingsPage() {
 
               {/* Placeholder */}
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-placeholder" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.placeholderLabel")}
                 </label>
                 <input
                   type="text"
+                  id="custom-field-placeholder"
+                  name="fieldPlaceholder"
+                  autoComplete="off"
                   value={form.placeholder}
                   onChange={(e) =>
                     setForm({ ...form, placeholder: e.target.value })
@@ -396,11 +426,14 @@ export default function CustomFieldsSettingsPage() {
 
               {/* Default Value */}
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-default" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.defaultValueLabel")}
                 </label>
                 <input
                   type="text"
+                  id="custom-field-default"
+                  name="fieldDefaultValue"
+                  autoComplete="off"
                   value={form.default_value}
                   onChange={(e) =>
                     setForm({ ...form, default_value: e.target.value })
@@ -411,11 +444,14 @@ export default function CustomFieldsSettingsPage() {
 
               {/* Validation Regex */}
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-regex" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.validationRegexLabel")}
                 </label>
                 <input
                   type="text"
+                  id="custom-field-regex"
+                  name="fieldValidationRegex"
+                  autoComplete="off"
                   value={form.validation_regex}
                   onChange={(e) =>
                     setForm({ ...form, validation_regex: e.target.value })
@@ -429,11 +465,13 @@ export default function CustomFieldsSettingsPage() {
               {isNumeric && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-1">
+                    <label htmlFor="custom-field-min" className="block text-sm font-medium text-muted-foreground mb-1">
                       {t("customFieldsSettings.form.minValueLabel")}
                     </label>
                     <input
                       type="number"
+                      id="custom-field-min"
+                      name="fieldMinValue"
                       value={form.min_value}
                       onChange={(e) =>
                         setForm({ ...form, min_value: e.target.value })
@@ -442,11 +480,13 @@ export default function CustomFieldsSettingsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-1">
+                    <label htmlFor="custom-field-max" className="block text-sm font-medium text-muted-foreground mb-1">
                       {t("customFieldsSettings.form.maxValueLabel")}
                     </label>
                     <input
                       type="number"
+                      id="custom-field-max"
+                      name="fieldMaxValue"
                       value={form.max_value}
                       onChange={(e) =>
                         setForm({ ...form, max_value: e.target.value })
@@ -460,10 +500,13 @@ export default function CustomFieldsSettingsPage() {
 
             {/* Help Text */}
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-1">
+              <label htmlFor="custom-field-help" className="block text-sm font-medium text-muted-foreground mb-1">
                 {t("customFieldsSettings.form.helpTextLabel")}
               </label>
               <textarea
+                id="custom-field-help"
+                name="fieldHelpText"
+                autoComplete="off"
                 value={form.help_text}
                 onChange={(e) =>
                   setForm({ ...form, help_text: e.target.value })
@@ -477,12 +520,15 @@ export default function CustomFieldsSettingsPage() {
             {/* Options for dropdown/multi-select */}
             {needsOptions && (
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">
+                <label htmlFor="custom-field-option" className="block text-sm font-medium text-muted-foreground mb-1">
                   {t("customFieldsSettings.form.optionsLabel")}
                 </label>
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
+                    id="custom-field-option"
+                    name="fieldOption"
+                    autoComplete="off"
                     value={optionInput}
                     onChange={(e) => setOptionInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -513,9 +559,10 @@ export default function CustomFieldsSettingsPage() {
                         <button
                           type="button"
                           onClick={() => removeOption(idx)}
-                          className="text-brand-500 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-200"
+                          aria-label={`${t("customFieldsSettings.form.cancel")} ${opt}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded text-brand-500 hover:bg-brand-100 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400 dark:hover:bg-brand-900/40 dark:hover:text-brand-200"
                         >
-                          <X className="h-3 w-3" />
+                          <X aria-hidden="true" className="h-3 w-3" />
                         </button>
                       </span>
                     ))}
@@ -574,7 +621,7 @@ export default function CustomFieldsSettingsPage() {
                 || err?.message
                 || t("customFieldsSettings.error.saveFailed");
               return (
-                <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-sm rounded-lg px-4 py-3">
+                <div role="alert" className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-sm rounded-lg px-4 py-3">
                   <div className="font-medium">{message}</div>
                   {details.length > 0 && (
                     <ul className="list-disc list-inside mt-1 text-xs">
@@ -591,22 +638,22 @@ export default function CustomFieldsSettingsPage() {
             })()}
 
             {/* Actions */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 text-[13px] font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                {t("customFieldsSettings.form.cancel")}
+              </button>
               <button
                 type="submit"
                 disabled={createMutation.isPending || updateMutation.isPending}
-                className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 transition-colors disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-4 text-[13px] font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? t("customFieldsSettings.form.saving")
                   : editingId ? t("customFieldsSettings.form.updateField") : t("customFieldsSettings.form.createField")}
-              </button>
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-muted-foreground hover:text-foreground px-4 py-2 text-sm"
-              >
-                {t("customFieldsSettings.form.cancel")}
               </button>
             </div>
           </form>
@@ -615,36 +662,45 @@ export default function CustomFieldsSettingsPage() {
 
       {/* Field Definitions List */}
       {isLoading ? (
-        <div className="text-center py-10 text-muted-foreground">{t("customFieldsSettings.list.loading")}</div>
+        <div role="status" aria-live="polite" className="flex min-h-48 items-center justify-center gap-2 text-[13px] text-muted-foreground">
+          <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" />
+          {t("customFieldsSettings.list.loading")}
+        </div>
       ) : fields.length === 0 ? (
-        <div className="bg-card rounded-lg border border-border p-10 text-center">
-          <p className="text-muted-foreground">
-            {t("customFieldsSettings.list.emptyTitle", {
-              name:
-                (() => {
-                  const entity = ENTITY_TYPES.find((et) => et.key === activeTab);
-                  return entity
-                    ? t(`customFieldsSettings.entityType.${entity.key}`, { defaultValue: entity.label })
-                    : activeTab;
-                })(),
-            })}
-          </p>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t("customFieldsSettings.list.emptyHint")}
-          </p>
+        <div id="custom-fields-panel">
+          <EmptyState
+            icon={ListPlus}
+            title={t("customFieldsSettings.list.emptyTitle", { name: activeEntityLabel })}
+            description={t("customFieldsSettings.list.emptyHint")}
+            action={!showForm ? (
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  setShowForm(true);
+                }}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              >
+                <Plus aria-hidden="true" className="h-4 w-4" />
+                {t("customFieldsSettings.actions.addField")}
+              </button>
+            ) : undefined}
+          />
         </div>
       ) : (
-        Object.entries(sections).map(([sectionName, sectionFields]) => (
+        <div id="custom-fields-panel" className="space-y-5">
+        {Object.entries(sections).map(([sectionName, sectionFields]) => (
           <div key={sectionName} className="mb-6">
-            <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              {sectionName}
-            </h3>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-foreground">{sectionName}</h2>
+              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground">{sectionFields.length}</span>
+            </div>
             {/*
               #1492 — overflow-x-auto on the scroll container and min-w on the
               table keep the action column (edit/delete icons) reachable on
               narrow widths instead of clipping them off-screen.
             */}
-            <div className="bg-card rounded-lg border border-border overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
               <table className="w-full min-w-[720px]">
                 <thead className="bg-muted">
                   <tr>
@@ -673,19 +729,25 @@ export default function CustomFieldsSettingsPage() {
                   {sectionFields.map((field) => (
                     <tr key={field.id} className="hover:bg-muted/50 transition-colors">
                       <td className="px-2">
-                        <div className="flex flex-col items-center gap-0.5">
+                        <div className="flex items-center justify-center gap-0.5">
                           <button
+                            type="button"
                             onClick={() => moveField(field.id, "up")}
-                            className="text-muted-foreground/50 hover:text-muted-foreground p-0.5"
+                            aria-label={`${field.field_name} ↑`}
+                            disabled={fields.findIndex((item) => item.id === field.id) === 0}
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:pointer-events-none disabled:opacity-30"
                           >
-                            <ChevronUp className="h-3.5 w-3.5" />
+                            <ChevronUp aria-hidden="true" className="h-4 w-4" />
                           </button>
-                          <GripVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          <GripVertical aria-hidden="true" className="h-4 w-4 text-muted-foreground/50" />
                           <button
+                            type="button"
                             onClick={() => moveField(field.id, "down")}
-                            className="text-muted-foreground/50 hover:text-muted-foreground p-0.5"
+                            aria-label={`${field.field_name} ↓`}
+                            disabled={fields.findIndex((item) => item.id === field.id) === fields.length - 1}
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:pointer-events-none disabled:opacity-30"
                           >
-                            <ChevronDown className="h-3.5 w-3.5" />
+                            <ChevronDown aria-hidden="true" className="h-4 w-4" />
                           </button>
                         </div>
                       </td>
@@ -733,18 +795,20 @@ export default function CustomFieldsSettingsPage() {
                       <td className="px-4 py-2.5 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1 flex-shrink-0">
                           <button
+                            type="button"
                             onClick={() => startEdit(field)}
-                            aria-label={t("customFieldsSettings.table.editAria")}
-                            className="p-1.5 text-muted-foreground hover:text-brand-600 dark:hover:text-brand-400 rounded hover:bg-muted flex-shrink-0"
+                            aria-label={`${t("customFieldsSettings.table.editAria")} ${field.field_name}`}
+                            className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/40 dark:hover:text-brand-400"
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil aria-hidden="true" className="h-4 w-4" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => setDeleteFieldTarget({ id: field.id, field_name: field.field_name })}
-                            aria-label={t("customFieldsSettings.table.deleteAria")}
-                            className="p-1.5 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 rounded hover:bg-muted flex-shrink-0"
+                            aria-label={`${t("customFieldsSettings.table.deleteAria")} ${field.field_name}`}
+                            className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 aria-hidden="true" className="h-4 w-4" />
                           </button>
                         </div>
                       </td>
@@ -754,7 +818,8 @@ export default function CustomFieldsSettingsPage() {
               </table>
             </div>
           </div>
-        ))
+        ))}
+        </div>
       )}
 
       <ConfirmDialog
@@ -771,7 +836,7 @@ export default function CustomFieldsSettingsPage() {
         onConfirm={() => deleteFieldTarget && deleteMutation.mutate(deleteFieldTarget.id)}
         onCancel={() => setDeleteFieldTarget(null)}
       />
-    </div>
+    </PageShell>
   );
 }
 

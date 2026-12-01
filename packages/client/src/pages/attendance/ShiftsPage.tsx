@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import * as Dialog from "@radix-ui/react-dialog";
 import api from "@/api/client";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowUpDown,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -13,16 +13,18 @@ import {
   Filter,
   Moon,
   Pencil,
+  Power,
   Plus,
   RotateCcw,
   Search,
   Sun,
-  Trash2,
-  Users,
+  Layers,
   X,
 } from "lucide-react";
 import { showToast } from "@/components/ui/Toast";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { FilterPanel, PageShell, StatCard, StatGrid } from "@/components/ui/PagePattern";
 
 // #1930 — Pull a human-readable message off any axios error so the form
 // surfaces it instead of silently spinning. The validator returns Zod
@@ -116,7 +118,7 @@ export default function ShiftsPage() {
       setDeleteShiftId(null);
     },
     onError: (err: any) => {
-      showToast("error", shiftErrorMessage(err, "Could not delete shift."));
+      showToast("error", shiftErrorMessage(err, t('attendance.shifts.errors.deactivate', 'Could not deactivate shift.')));
     },
   });
 
@@ -248,7 +250,7 @@ export default function ShiftsPage() {
   const handleDuplicate = (shift: any) => {
     setEditId(null);
     setForm({
-      name: `${shift.name} Copy`,
+      name: t('attendance.shifts.duplicateName', { name: shift.name, defaultValue: '{{name}} Copy' }),
       start_time: toInputTime(shift.start_time),
       end_time: toInputTime(shift.end_time),
       break_minutes: shift.break_minutes,
@@ -264,42 +266,47 @@ export default function ShiftsPage() {
   };
 
   return (
-    <div className="space-y-4 px-2">
-      <div className="flex -translate-y-2 flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
-            <CalendarDays aria-hidden="true" className="h-9 w-9" />
-          </span>
-          <div>
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground">{t('attendance.shifts.title')}</h1>
-            <p className="mt-1 text-[14px] text-muted-foreground">{t('attendance.shifts.subtitle')}</p>
-          </div>
-        </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={CalendarDays}
+        title={t('attendance.shifts.title')}
+        description={t('attendance.shifts.subtitle')}
+        actions={
         <button
           type="button"
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="inline-flex h-12 items-center gap-2 rounded-lg bg-brand-600 px-6 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 sm:w-auto"
         >
           <Plus aria-hidden="true" className="h-5 w-5" /> {t('attendance.shifts.addShift')}
         </button>
-      </div>
+        }
+      />
 
-      <div className="!mt-1.5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGrid>
         {[
           {
-            label: "Total Shifts",
+            label: t('attendance.shifts.stats.total', 'Total Shifts'),
             value: summary.total,
-            detail: summary.createdThisMonth > 0 ? `↑ ${summary.createdThisMonth} this month` : "All configured shifts",
-            icon: Users,
+            detail: summary.createdThisMonth > 0
+              ? t('attendance.shifts.stats.createdThisMonth', {
+                  count: summary.createdThisMonth,
+                  defaultValue: '↑ {{count}} this month',
+                })
+              : t('attendance.shifts.stats.allConfigured', 'All configured shifts'),
+            icon: Layers,
             card: "border-blue-200/80 dark:border-blue-900/50",
             iconBox: "bg-blue-100 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300",
             blob: "bg-blue-100/80 dark:bg-brand-950/30",
             detailClass: summary.createdThisMonth > 0 ? "text-emerald-600" : "text-muted-foreground",
           },
           {
-            label: "Active Shifts",
+            label: t('attendance.shifts.stats.active', 'Active Shifts'),
             value: summary.active,
-            detail: `${summary.total ? Math.round((summary.active / summary.total) * 100) : 0}% of total`,
+            detail: t('attendance.shifts.stats.percentOfTotal', {
+              percent: summary.total ? Math.round((summary.active / summary.total) * 100) : 0,
+              defaultValue: '{{percent}}% of total',
+            }),
             icon: Clock,
             card: "border-emerald-200/80 dark:border-emerald-900/50",
             iconBox: "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300",
@@ -307,9 +314,12 @@ export default function ShiftsPage() {
             detailClass: "text-muted-foreground",
           },
           {
-            label: "Day Shifts",
+            label: t('attendance.shifts.stats.day', 'Day Shifts'),
             value: summary.day,
-            detail: `${summary.total ? Math.round((summary.day / summary.total) * 100) : 0}% of total`,
+            detail: t('attendance.shifts.stats.percentOfTotal', {
+              percent: summary.total ? Math.round((summary.day / summary.total) * 100) : 0,
+              defaultValue: '{{percent}}% of total',
+            }),
             icon: CalendarDays,
             card: "border-blue-200/80 dark:border-blue-900/50",
             iconBox: "bg-blue-100 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300",
@@ -317,67 +327,70 @@ export default function ShiftsPage() {
             detailClass: "text-muted-foreground",
           },
           {
-            label: "Night Shifts",
+            label: t('attendance.shifts.stats.night', 'Night Shifts'),
             value: summary.night,
-            detail: `${summary.total ? Math.round((summary.night / summary.total) * 100) : 0}% of total`,
+            detail: t('attendance.shifts.stats.percentOfTotal', {
+              percent: summary.total ? Math.round((summary.night / summary.total) * 100) : 0,
+              defaultValue: '{{percent}}% of total',
+            }),
             icon: Moon,
             card: "border-violet-200/80 dark:border-violet-900/50",
             iconBox: "bg-violet-100 text-violet-600 dark:bg-violet-950/50 dark:text-violet-300",
             blob: "bg-violet-100/80 dark:bg-violet-950/30",
             detailClass: "text-muted-foreground",
           },
-        ].map(({ label, value, detail, icon: Icon, card, iconBox, blob, detailClass }) => (
-          <section key={label} className={`relative h-[106px] overflow-hidden rounded-xl border bg-card p-5 shadow-sm ${card}`}>
-            <span aria-hidden="true" className={`absolute -bottom-12 -right-5 h-24 w-36 -rotate-12 rounded-[50%] ${blob}`} />
-            <div className="relative z-10 flex items-center gap-5">
-              <span className={`inline-flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl ${iconBox}`}>
-                <Icon aria-hidden="true" className="h-8 w-8" />
-              </span>
-              <div>
-                <p className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{label}</p>
-                <p className="mt-1 text-[28px] font-bold leading-none tabular-nums text-foreground">{value}</p>
-                <p className={`mt-1.5 text-[12px] font-medium ${detailClass}`}>{detail}</p>
-              </div>
-            </div>
-          </section>
+        ].map(({ label, value, detail, icon, card }) => (
+          <StatCard
+            key={label}
+            label={label}
+            value={value}
+            detail={detail}
+            icon={icon}
+            tone={card.includes("emerald") ? "success" : card.includes("violet") ? "violet" : "brand"}
+          />
         ))}
-      </div>
+      </StatGrid>
 
-      <section className="grid grid-cols-1 items-end gap-3 lg:grid-cols-[minmax(320px,2fr)_minmax(170px,.65fr)_116px_162px]">
+      <FilterPanel className="grid grid-cols-1 items-end gap-3 lg:grid-cols-[minmax(320px,2fr)_minmax(170px,.65fr)_116px_162px]">
         <label className="relative block">
-          <span className="sr-only">Search by shift name</span>
+          <span className="sr-only">{t('attendance.shifts.filters.searchLabel', 'Search by shift name')}</span>
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
           <input
             type="search"
+            name="shift-search"
+            autoComplete="off"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Enter") applyFilters(); }}
-            placeholder="Search by shift name..."
+            placeholder={t('attendance.shifts.filters.searchPlaceholder', 'Search by shift name…')}
             className="h-11 w-full rounded-lg border border-border bg-card pl-11 pr-3 text-[14px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
           />
         </label>
         <label className="relative block min-w-0">
-          <span className="absolute -top-2 left-3 z-10 bg-background px-1 text-[11px] font-medium text-muted-foreground">Shift Type</span>
-          <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)} className="h-11 w-full rounded-lg border border-border bg-card px-3 text-[14px] text-foreground outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
-            <option value="all">All Types</option>
-            <option value="day">Day Shift</option>
-            <option value="night">Night Shift</option>
+          <span className="absolute -top-2 left-3 z-10 bg-card px-1 text-[11px] font-medium text-muted-foreground">{t('attendance.shifts.filters.type', 'Shift Type')}</span>
+          <select name="shift-type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)} className="h-11 w-full rounded-lg border border-border bg-card px-3 text-[14px] text-foreground outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20">
+            <option value="all">{t('attendance.shifts.filters.allTypes', 'All Types')}</option>
+            <option value="day">{t('attendance.shifts.filters.day', 'Day Shift')}</option>
+            <option value="night">{t('attendance.shifts.filters.night', 'Night Shift')}</option>
           </select>
         </label>
         <button type="button" onClick={resetFilters} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-brand-500 bg-card px-4 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40">
-          <RotateCcw aria-hidden="true" className="h-4 w-4" /> Reset
+          <RotateCcw aria-hidden="true" className="h-4 w-4" /> {t('common.reset')}
         </button>
         <button type="button" onClick={applyFilters} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30">
-          <Filter aria-hidden="true" className="h-4 w-4" /> Apply Filters
+          <Filter aria-hidden="true" className="h-4 w-4" /> {t('attendance.shifts.filters.apply', 'Apply Filters')}
         </button>
-      </section>
+      </FilterPanel>
 
-      {/* Modal */}
-      {showForm && (
-        <div role="dialog" aria-modal="true" aria-labelledby="shift-form-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      {/* Accessible focus-trapped create/edit dialog */}
+      <Dialog.Root open={showForm} onOpenChange={(open) => { if (!open) resetForm(); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+          <Dialog.Content asChild>
           <form
             onSubmit={handleSubmit}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card shadow-2xl"
+            aria-describedby="shift-form-description"
+            className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-border bg-card shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
@@ -386,24 +399,29 @@ export default function ShiftsPage() {
                   <Clock className="h-5 w-5 text-brand-600 dark:text-brand-400" />
                 </div>
                 <div>
-                  <h3 id="shift-form-title" className="text-base font-semibold text-foreground">{editId ? t('attendance.shifts.editShift') : t('attendance.shifts.createShift')}</h3>
-                  <p className="text-xs text-muted-foreground">{t('attendance.shifts.modalSubtitle')}</p>
+                  <Dialog.Title className="text-base font-semibold text-foreground">{editId ? t('attendance.shifts.editShift') : t('attendance.shifts.createShift')}</Dialog.Title>
+                  <Dialog.Description id="shift-form-description" className="text-xs text-muted-foreground">{t('attendance.shifts.modalSubtitle')}</Dialog.Description>
                 </div>
               </div>
-              <button type="button" onClick={resetForm} aria-label="Close shift form" className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30">
-                <X aria-hidden="true" className="h-5 w-5" />
-              </button>
+              <Dialog.Close asChild>
+                <button type="button" aria-label={t('attendance.shifts.actions.closeForm', 'Close shift form')} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30">
+                  <X aria-hidden="true" className="h-5 w-5" />
+                </button>
+              </Dialog.Close>
             </div>
 
             {/* Body */}
             <div className="px-6 py-5 space-y-5">
               {/* Shift Name */}
               <div>
-                <label className="block text-[13px] font-medium text-muted-foreground mb-1">
+                <label htmlFor="shift-name" className="block text-[13px] font-medium text-muted-foreground mb-1">
                   {t('attendance.shifts.shiftName')} <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   type="text"
+                  id="shift-name"
+                  name="shift-name"
+                  autoComplete="off"
                   value={form.name}
                   onChange={(e) => set("name", e.target.value)}
                   placeholder={t('attendance.shifts.shiftNamePlaceholder')}
@@ -414,11 +432,14 @@ export default function ShiftsPage() {
               </div>
 
               {/* Timing Row */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.startTime')}</label>
+                  <label htmlFor="shift-start-time" className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.startTime')}</label>
                   <input
                     type="time"
+                    id="shift-start-time"
+                    name="shift-start-time"
+                    autoComplete="off"
                     value={form.start_time}
                     onChange={(e) => set("start_time", e.target.value)}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
@@ -426,9 +447,12 @@ export default function ShiftsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.endTime')}</label>
+                  <label htmlFor="shift-end-time" className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.endTime')}</label>
                   <input
                     type="time"
+                    id="shift-end-time"
+                    name="shift-end-time"
+                    autoComplete="off"
                     value={form.end_time}
                     onChange={(e) => set("end_time", e.target.value)}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
@@ -438,11 +462,15 @@ export default function ShiftsPage() {
               </div>
 
               {/* Break & Grace */}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.breakLabel')}</label>
+                  <label htmlFor="shift-break-minutes" className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.breakLabel')}</label>
                   <input
                     type="number"
+                    id="shift-break-minutes"
+                    name="shift-break-minutes"
+                    autoComplete="off"
+                    inputMode="numeric"
                     value={form.break_minutes}
                     onChange={(e) => set("break_minutes", Number(e.target.value))}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
@@ -450,9 +478,13 @@ export default function ShiftsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.graceLate')}</label>
+                  <label htmlFor="shift-grace-late" className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.graceLate')}</label>
                   <input
                     type="number"
+                    id="shift-grace-late"
+                    name="shift-grace-late"
+                    autoComplete="off"
+                    inputMode="numeric"
                     value={form.grace_minutes_late}
                     onChange={(e) => set("grace_minutes_late", Number(e.target.value))}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
@@ -460,9 +492,13 @@ export default function ShiftsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.graceEarly')}</label>
+                  <label htmlFor="shift-grace-early" className="block text-[13px] font-medium text-muted-foreground mb-1">{t('attendance.shifts.graceEarly')}</label>
                   <input
                     type="number"
+                    id="shift-grace-early"
+                    name="shift-grace-early"
+                    autoComplete="off"
+                    inputMode="numeric"
                     value={form.grace_minutes_early}
                     onChange={(e) => set("grace_minutes_early", Number(e.target.value))}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
@@ -477,11 +513,15 @@ export default function ShiftsPage() {
                   record on check-out the next day. 0 = use the system
                   default (12h fallback). */}
               <div>
-                <label className="block text-[13px] font-medium text-muted-foreground mb-1">
-                  Max overtime (minutes)
+                <label htmlFor="shift-max-overtime" className="block text-[13px] font-medium text-muted-foreground mb-1">
+                  {t('attendance.shifts.maxOvertime', 'Max overtime (minutes)')}
                 </label>
                 <input
                   type="number"
+                  id="shift-max-overtime"
+                  name="shift-max-overtime"
+                  autoComplete="off"
+                  inputMode="numeric"
                   value={form.max_overtime_minutes}
                   onChange={(e) => set("max_overtime_minutes", Number(e.target.value))}
                   className="bg-card text-foreground w-full md:w-1/3 px-3 py-2 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
@@ -489,10 +529,7 @@ export default function ShiftsPage() {
                   max={1440}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  How long past the shift end an open check-in is still
-                  treated as active (so a forgotten checkout or genuine OT
-                  the next morning rolls over correctly). Set 0 for the
-                  system default (12 hours).
+                  {t('attendance.shifts.maxOvertimeHelp', 'How long past the shift end an open check-in remains active. Set 0 to use the 12-hour system default.')}
                 </p>
               </div>
 
@@ -501,7 +538,8 @@ export default function ShiftsPage() {
                   shift; tagging a night shift as default would override
                   it on every new employee. Ticking one auto-clears the
                   other. */}
-              <div className="flex items-center gap-4">
+              <fieldset className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <legend className="sr-only">{t('attendance.shifts.shiftOptions', 'Shift options')}</legend>
                 <label className="flex items-center gap-2.5 px-4 py-2.5 border border-border rounded-md cursor-pointer hover:bg-muted transition-colors">
                   <input
                     type="checkbox"
@@ -513,7 +551,7 @@ export default function ShiftsPage() {
                     }}
                     className="rounded border-border text-brand-600 dark:text-brand-400 focus:ring-brand-500"
                   />
-                  <Moon className="h-4 w-4 text-indigo-500" />
+                  <Moon aria-hidden="true" className="h-4 w-4 text-indigo-500" />
                   <span className="text-[13px] text-muted-foreground">{t('attendance.shifts.nightShift')}</span>
                 </label>
                 <label className="flex items-center gap-2.5 px-4 py-2.5 border border-border rounded-md cursor-pointer hover:bg-muted transition-colors">
@@ -527,15 +565,15 @@ export default function ShiftsPage() {
                     }}
                     className="rounded border-border text-brand-600 dark:text-brand-400 focus:ring-brand-500"
                   />
-                  <Sun className="h-4 w-4 text-amber-500" />
+                  <Sun aria-hidden="true" className="h-4 w-4 text-amber-500" />
                   <span className="text-[13px] text-muted-foreground">{t('attendance.shifts.defaultShift')}</span>
                 </label>
-              </div>
+              </fieldset>
 
               {/* Working Days */}
-              <div className="bg-muted rounded-lg p-4">
-                <label className="block text-[13px] font-medium text-muted-foreground mb-3">{t('attendance.shifts.workingDays')}</label>
-                <div className="flex gap-2 justify-between">
+              <fieldset className="rounded-lg bg-muted p-4">
+                <legend className="mb-3 block text-[13px] font-medium text-muted-foreground">{t('attendance.shifts.workingDays')}</legend>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
                   {DAY_KEYS.map((dayKey, idx) => {
                     const state = getDayState(idx);
                     return (
@@ -543,7 +581,8 @@ export default function ShiftsPage() {
                         key={idx}
                         type="button"
                         onClick={() => cycleDayState(idx)}
-                        className={`flex-1 py-3 rounded-md text-xs font-medium border-2 transition flex flex-col items-center gap-1 ${
+                        aria-label={`${t(`attendance.shifts.dayLabels.${dayKey}`)}: ${state === "full" ? t('attendance.shifts.stateFull') : state === "half" ? t('attendance.shifts.stateHalf') : t('attendance.shifts.stateOff')}`}
+                        className={`flex min-h-14 py-3 rounded-md text-xs font-medium border-2 transition-colors flex-col items-center justify-center gap-1 ${
                           state === "full"
                             ? "bg-brand-600 text-white border-brand-600 shadow-sm"
                             : state === "half"
@@ -560,29 +599,30 @@ export default function ShiftsPage() {
                   })}
                 </div>
                 <p className="text-xs text-muted-foreground mt-2 text-center">{t('attendance.shifts.cycleHint')}</p>
-              </div>
+              </fieldset>
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-muted rounded-b-lg">
+            <div className="flex flex-col-reverse justify-end gap-3 rounded-b-lg border-t border-border bg-muted px-6 py-4 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-5 py-2 text-[13px] font-medium text-muted-foreground border border-border rounded-md hover:bg-muted transition-colors"
+                className="min-h-11 w-full rounded-md border border-border px-5 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-card sm:w-auto"
               >
                 {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-5 py-2 text-[13px] font-medium text-white bg-brand-600 rounded-md hover:bg-brand-700 disabled:opacity-50 transition-colors"
+                className="min-h-11 w-full rounded-md bg-brand-600 px-5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-50 sm:w-auto"
               >
                 {isPending ? t('attendance.shifts.saving') : editId ? t('attendance.shifts.updateShift') : t('attendance.shifts.createShift')}
               </button>
             </div>
           </form>
-        </div>
-      )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* Shifts Table */}
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -591,11 +631,13 @@ export default function ShiftsPage() {
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
               <CalendarDays aria-hidden="true" className="h-5 w-5" />
             </span>
-            <h2 className="text-[18px] font-bold text-foreground">Shift List ({filteredShifts.length})</h2>
+            <h2 className="text-[18px] font-bold text-foreground">
+              {t('attendance.shifts.list.title', { count: filteredShifts.length, defaultValue: 'Shift List ({{count}})' })}
+            </h2>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground">
             <label className="flex items-center gap-2">
-              <span>Show</span>
+              <span>{t('attendance.shifts.list.show', 'Show')}</span>
               <select
                 value={pageSize}
                 onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}
@@ -603,19 +645,26 @@ export default function ShiftsPage() {
               >
                 {PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size}</option>)}
               </select>
-              <span>per page</span>
+              <span>{t('attendance.shifts.list.perPage', 'per page')}</span>
             </label>
             <span aria-hidden="true" className="h-6 w-px bg-border" />
             <span className="min-w-[72px] text-center tabular-nums">
-              {filteredShifts.length ? `${startIndex + 1}-${Math.min(startIndex + pageSize, filteredShifts.length)} of ${filteredShifts.length}` : "0 of 0"}
+              {filteredShifts.length
+                ? t('attendance.shifts.list.range', {
+                    start: startIndex + 1,
+                    end: Math.min(startIndex + pageSize, filteredShifts.length),
+                    total: filteredShifts.length,
+                    defaultValue: '{{start}}–{{end}} of {{total}}',
+                  })
+                : t('attendance.shifts.list.emptyRange', '0 of 0')}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={safePage <= 1}
-                aria-label="Previous page"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
+                aria-label={t('common.previous')}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
               >
                 <ChevronLeft aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -623,8 +672,8 @@ export default function ShiftsPage() {
                 type="button"
                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 disabled={safePage >= totalPages}
-                aria-label="Next page"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
+                aria-label={t('common.next')}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
               >
                 <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -633,21 +682,21 @@ export default function ShiftsPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-[1180px] w-full">
-            <caption className="sr-only">Shift list</caption>
+            <caption className="sr-only">{t('attendance.shifts.list.caption', 'Configured work shifts')}</caption>
             <thead className="border-b border-border bg-slate-50/90 dark:bg-slate-900/50">
               <tr>
                 <th scope="col" className="w-14 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">#</th>
                 {[
-                  { label: "Shift Name", sortable: true },
-                  { label: t('attendance.shifts.table.timing'), sortable: true },
-                  { label: t('attendance.shifts.table.break'), sortable: true },
-                  { label: t('attendance.shifts.table.workingDays'), sortable: true },
-                  { label: t('attendance.shifts.table.type'), sortable: true },
-                  { label: "Status", sortable: true },
-                  { label: t('attendance.shifts.table.actions'), sortable: false },
+                  t('attendance.shifts.table.name'),
+                  t('attendance.shifts.table.timing'),
+                  t('attendance.shifts.table.break'),
+                  t('attendance.shifts.table.workingDays'),
+                  t('attendance.shifts.table.type'),
+                  t('common.status'),
+                  t('attendance.shifts.table.actions'),
                 ].map((heading) => (
-                  <th key={heading.label} scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5">{heading.label}{heading.sortable && <ArrowUpDown aria-hidden="true" className="h-3 w-3 text-slate-400" />}</span>
+                  <th key={heading} scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {heading}
                   </th>
                 ))}
               </tr>
@@ -665,11 +714,11 @@ export default function ShiftsPage() {
                       {startIndex + index + 1}
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className="text-[13px] font-semibold text-foreground">{s.name}</span>
+                      <span className="break-words text-[13px] font-semibold text-foreground">{s.name}</span>
                       {s.is_default ? <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">{t('attendance.shifts.defaultBadge')}</span> : null}
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className="inline-flex items-center gap-2 text-[13px] tabular-nums text-slate-600 dark:text-slate-300"><Clock aria-hidden="true" className="h-4 w-4 text-brand-600" />{toInputTime(s.start_time)} - {toInputTime(s.end_time)}</span>
+                      <span className="inline-flex items-center gap-2 text-[13px] tabular-nums text-slate-600 dark:text-slate-300"><Clock aria-hidden="true" className="h-4 w-4 text-brand-600" />{toInputTime(s.start_time)}–{toInputTime(s.end_time)}</span>
                     </td>
                     <td className="px-4 py-2.5">
                       <span className="inline-flex items-center gap-2 text-[13px] tabular-nums text-slate-600 dark:text-slate-300"><Coffee aria-hidden="true" className="h-4 w-4" />{s.break_minutes}m</span>
@@ -707,21 +756,16 @@ export default function ShiftsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setDeleteShiftId(s.id)}
-                        aria-label={`Deactivate ${s.name}`}
-                        className="inline-flex items-center gap-2 rounded-full bg-emerald-50 py-1 pl-1 pr-3 text-[12px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300"
-                      >
+                      <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 py-1 pl-1 pr-3 text-[12px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                         <span aria-hidden="true" className="relative h-5 w-9 rounded-full bg-emerald-500"><span className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm" /></span>
-                        Active
-                      </button>
+                        {t('common.active')}
+                      </span>
                     </td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={() => handleEdit(s)} aria-label={`Edit ${s.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-brand-200 hover:bg-blue-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40"><Pencil aria-hidden="true" className="h-4 w-4" /></button>
-                        <button type="button" onClick={() => handleDuplicate(s)} aria-label={`Duplicate ${s.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-brand-200 hover:bg-blue-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40"><Copy aria-hidden="true" className="h-4 w-4" /></button>
-                        <button type="button" onClick={() => setDeleteShiftId(s.id)} aria-label={`Deactivate ${s.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300"><Trash2 aria-hidden="true" className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => handleEdit(s)} title={t('common.edit')} aria-label={t('attendance.shifts.actions.edit', { name: s.name, defaultValue: 'Edit {{name}}' })} className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-brand-200 hover:bg-blue-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40"><Pencil aria-hidden="true" className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => handleDuplicate(s)} title={t('attendance.shifts.actions.duplicate', 'Duplicate')} aria-label={t('attendance.shifts.actions.duplicateNamed', { name: s.name, defaultValue: 'Duplicate {{name}}' })} className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-brand-200 hover:bg-blue-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40"><Copy aria-hidden="true" className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => setDeleteShiftId(s.id)} title={t('common.deactivate', 'Deactivate')} aria-label={t('attendance.shifts.actions.deactivate', { name: s.name, defaultValue: 'Deactivate {{name}}' })} className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300"><Power aria-hidden="true" className="h-4 w-4" /></button>
                       </div>
                     </td>
                   </tr>
@@ -741,6 +785,6 @@ export default function ShiftsPage() {
         onConfirm={() => deleteShiftId !== null && deleteShift.mutate(deleteShiftId)}
         onCancel={() => setDeleteShiftId(null)}
       />
-    </div>
+    </PageShell>
   );
 }

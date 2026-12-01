@@ -25,8 +25,12 @@ import {
   ChevronRight,
   Lock,
   Sparkles,
+  UsersRound,
+  KeyRound,
 } from "lucide-react";
 import api from "@/api/client";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, StatCard, StatGrid, SurfacePanel } from "@/components/ui/PagePattern";
 
 interface Role {
   id: number;
@@ -108,87 +112,122 @@ export default function RolesPage() {
   const customRoles = roles.filter((r) => r.type === 1);
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <Shield className="h-6 w-6 text-brand-600 dark:text-brand-400" />
-            {tx("title")}
-          </h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">{tx("subtitle")}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setEditing({ role: null, mode: "create" })}
-          className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700"
-        >
-          <Plus className="h-4 w-4" /> {tx("newCustomRole")}
-        </button>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={tx("title")}
+        description={tx("subtitle")}
+        icon={Shield}
+        size="prominent"
+        actions={(
+          <button
+            type="button"
+            onClick={() => setEditing({ role: null, mode: "create" })}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:w-auto"
+          >
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            {tx("newCustomRole")}
+          </button>
+        )}
+      />
 
-      {/* System Roles */}
-      <SectionHeader
-        icon={<Lock className="h-4 w-4" />}
+      <StatGrid>
+        <StatCard
+          icon={UsersRound}
+          label={tx("totalRolesLabel")}
+          value={roles.length}
+          detail={tx("totalRolesDetail")}
+          tone="brand"
+        />
+        <StatCard
+          icon={Lock}
+          label={tx("systemRolesTitle")}
+          value={systemRoles.length}
+          detail={tx("systemRolesMetricDetail")}
+          tone="violet"
+        />
+        <StatCard
+          icon={Sparkles}
+          label={tx("customRolesTitle")}
+          value={customRoles.length}
+          detail={tx("customRolesMetricDetail")}
+          tone="success"
+        />
+        <StatCard
+          icon={KeyRound}
+          label={tx("availablePermissionsLabel")}
+          value={catalogue?.permissions.length ?? 0}
+          detail={tx("availablePermissionsDetail")}
+          tone="warning"
+        />
+      </StatGrid>
+
+      <RoleSection
+        icon={Lock}
         title={tx("systemRolesTitle") as string}
         subtitle={tx("systemRolesSubtitle") as string}
-      />
-      {isLoading ? (
-        <div className="flex items-center gap-2 text-muted-foreground text-[13px] py-6">
-          <Loader2 className="h-4 w-4 animate-spin" /> {tx("loadingRoles")}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
-          {systemRoles.length === 0 && (
-            <p className="text-[13px] text-muted-foreground col-span-2">
-              {tx("noSystemRoles")}
-            </p>
-          )}
-          {systemRoles.map((r) => (
-            <RoleCard
-              key={`sys-${r.id}`}
-              role={r}
-              displayName={localizedRoleName(r)}
-              displayDescription={localizedRoleDescription(r)}
-              isCustomized={r.organization_id !== null}
-              onEdit={() => setEditing({ role: r, mode: "edit" })}
-              onReset={r.organization_id !== null ? () => setConfirmDelete(r) : undefined}
-            />
-          ))}
-        </div>
-      )}
+        count={systemRoles.length}
+      >
+        {isLoading ? (
+          <div role="status" aria-live="polite" className="flex min-h-32 items-center justify-center gap-2 text-[13px] text-muted-foreground">
+            <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" /> {tx("loadingRoles")}
+          </div>
+        ) : systemRoles.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-border p-8 text-center text-[13px] text-muted-foreground">
+            {tx("noSystemRoles")}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            {systemRoles.map((r) => (
+              <RoleCard
+                key={`sys-${r.id}`}
+                role={r}
+                displayName={localizedRoleName(r)}
+                displayDescription={localizedRoleDescription(r)}
+                isCustomized={r.organization_id !== null}
+                onEdit={() => setEditing({ role: r, mode: "edit" })}
+                onReset={r.organization_id !== null ? () => setConfirmDelete(r) : undefined}
+              />
+            ))}
+          </div>
+        )}
+      </RoleSection>
 
-      {/* Custom Roles */}
-      <SectionHeader
-        icon={<Sparkles className="h-4 w-4" />}
+      <RoleSection
+        icon={Sparkles}
         title={tx("customRolesTitle") as string}
         subtitle={tx("customRolesSubtitle") as string}
-      />
-      {customRoles.length === 0 ? (
-        <div className="border border-dashed border-border rounded-lg p-4 text-center text-[13px] text-muted-foreground">
-          {tx("noCustomRolesPrefix")}{" "}
-          <button
-            onClick={() => setEditing({ role: null, mode: "create" })}
-            className="text-brand-600 dark:text-brand-400 hover:underline font-medium"
-          >
-            {tx("noCustomRolesCreateOne")}
-          </button>{" "}
-          {tx("noCustomRolesSuffix")}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {customRoles.map((r) => (
-            <RoleCard
-              key={`custom-${r.id}`}
-              role={r}
-              displayName={localizedRoleName(r)}
-              displayDescription={localizedRoleDescription(r)}
-              onEdit={() => setEditing({ role: r, mode: "edit" })}
-              onDelete={() => setConfirmDelete(r)}
-            />
-          ))}
-        </div>
-      )}
+        count={customRoles.length}
+      >
+        {customRoles.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center text-[13px] text-muted-foreground">
+            <Sparkles aria-hidden="true" className="mx-auto mb-3 h-7 w-7 text-brand-500" />
+            <p className="text-pretty">
+              {tx("noCustomRolesPrefix")}{" "}
+              <button
+                type="button"
+                onClick={() => setEditing({ role: null, mode: "create" })}
+                className="rounded font-semibold text-brand-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400"
+              >
+                {tx("noCustomRolesCreateOne")}
+              </button>{" "}
+              {tx("noCustomRolesSuffix")}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            {customRoles.map((r) => (
+              <RoleCard
+                key={`custom-${r.id}`}
+                role={r}
+                displayName={localizedRoleName(r)}
+                displayDescription={localizedRoleDescription(r)}
+                onEdit={() => setEditing({ role: r, mode: "edit" })}
+                onDelete={() => setConfirmDelete(r)}
+              />
+            ))}
+          </div>
+        )}
+      </RoleSection>
 
       {/* Editor modal */}
       {editing && catalogue && (
@@ -214,26 +253,42 @@ export default function RolesPage() {
           error={deleteMutation.isError ? extractApiError(deleteMutation.error) : null}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
-function SectionHeader({
+function RoleSection({
   icon,
   title,
   subtitle,
+  count,
+  children,
 }: {
-  icon: React.ReactNode;
+  icon: typeof Lock;
   title: string;
   subtitle: string;
+  count: number;
+  children: React.ReactNode;
 }) {
+  const Icon = icon;
   return (
-    <div className="mb-3">
-      <h2 className="text-[13px] font-semibold text-muted-foreground flex items-center gap-2">
-        {icon} {title}
-      </h2>
-      <p className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">{subtitle}</p>
-    </div>
+    <SurfacePanel>
+      <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+            <Icon className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-foreground">{title}</h2>
+            <p className="mt-0.5 text-pretty text-[12px] text-muted-foreground">{subtitle}</p>
+          </div>
+        </div>
+        <span className="inline-flex w-fit min-w-8 items-center justify-center rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+          {count}
+        </span>
+      </div>
+      <div className="p-4 sm:p-5">{children}</div>
+    </SurfacePanel>
   );
 }
 
@@ -264,64 +319,74 @@ function RoleCard({
   const isSystem = role.type === 0;
 
   return (
-    <div className="border border-border rounded-lg bg-card p-4 hover:border-brand-500 dark:hover:border-brand-400 transition-colors duration-150">
+    <article className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 shadow-sm transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md motion-reduce:transform-none dark:hover:border-brand-700">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${isSystem ? "bg-brand-500" : "bg-emerald-500"}`} />
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-semibold text-foreground truncate">{displayName}</h3>
-            {isSystem && (
-              <span className="text-[10px] font-semibold uppercase tracking-wide bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
-                {tx("badgeSystem")}
-              </span>
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSystem ? "bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300" : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300"}`}>
+            {isSystem ? <Lock className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="truncate text-[15px] font-semibold text-foreground">{displayName}</h3>
+              {isSystem && (
+                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {tx("badgeSystem")}
+                </span>
+              )}
+              {isCustomized && (
+                <span
+                  title={tx("badgeCustomizedTooltip") as string}
+                  className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                >
+                  {tx("badgeCustomized")}
+                </span>
+              )}
+            </div>
+            {displayDescription && (
+              <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-muted-foreground">{displayDescription}</p>
             )}
-            {isCustomized && (
-              <span
-                title={tx("badgeCustomizedTooltip") as string}
-                className="text-[10px] font-semibold uppercase tracking-wide bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded"
-              >
-                {tx("badgeCustomized")}
-              </span>
-            )}
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium tabular-nums text-muted-foreground">
+              <KeyRound aria-hidden="true" className="h-3.5 w-3.5" />
+              {tx("permissionsCount", { count: role.permissions.length })}
+            </p>
           </div>
-          {displayDescription && (
-            <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2">{displayDescription}</p>
-          )}
-          <p className="text-[11px] text-muted-foreground mt-2 tabular-nums">
-            {tx("permissionsCount", { count: role.permissions.length })}
-          </p>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={onEdit}
-            className="p-1.5 text-muted-foreground hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded"
+            aria-label={`${tx("editRoleTooltip")} ${displayName}`}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/40 dark:hover:text-brand-400"
             title={tx("editRoleTooltip") as string}
           >
-            <Pencil className="h-4 w-4" />
+            <Pencil aria-hidden="true" className="h-4 w-4" />
           </button>
           {onDelete && (
             <button
               type="button"
               onClick={onDelete}
-              className="p-1.5 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded"
+              aria-label={`${tx("deleteRoleTooltip")} ${displayName}`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
               title={tx("deleteRoleTooltip") as string}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
           {onReset && (
             <button
               type="button"
               onClick={onReset}
-              className="p-1.5 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded"
+              aria-label={`${tx("resetRoleTooltip")} ${displayName}`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-amber-50 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-amber-950/40 dark:hover:text-amber-400"
               title={tx("resetRoleTooltip") as string}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -424,12 +489,12 @@ function RoleBuilderModal({
   const totalCount = catalogue.permissions.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/40 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="role-builder-title" className="bg-card rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-foreground">
+            <h2 id="role-builder-title" className="text-lg font-semibold text-foreground">
               {mode === "create"
                 ? tx("createCustomRoleTitle")
                 : isSystemRole
@@ -443,9 +508,10 @@ function RoleBuilderModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
+            aria-label={tx("closeDialog") as string}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <X className="h-5 w-5" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
@@ -454,7 +520,7 @@ function RoleBuilderModal({
           {/* Name + description */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[13px] font-medium text-muted-foreground mb-1">
+              <label htmlFor="role-name" className="block text-[13px] font-medium text-muted-foreground mb-1">
                 {tx("roleNameLabel")}
                 {isSystemRole && (
                   <span className="text-[11px] font-normal text-muted-foreground ml-2">{tx("roleNameLocked")}</span>
@@ -462,6 +528,9 @@ function RoleBuilderModal({
               </label>
               <input
                 type="text"
+                id="role-name"
+                name="roleName"
+                autoComplete="off"
                 value={
                   isSystemRole
                     ? (t(`roles.${name}`, { defaultValue: SYSTEM_ROLE_LABELS[name] || name }) as string)
@@ -476,11 +545,14 @@ function RoleBuilderModal({
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-muted-foreground mb-1">
+              <label htmlFor="role-description" className="block text-[13px] font-medium text-muted-foreground mb-1">
                 {tx("descriptionLabel")} <span className="text-[11px] font-normal text-muted-foreground">{tx("descriptionOptional")}</span>
               </label>
               <input
                 type="text"
+                id="role-description"
+                name="roleDescription"
+                autoComplete="off"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={tx("descriptionPlaceholder") as string}
@@ -494,6 +566,9 @@ function RoleBuilderModal({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
+              name="permissionSearch"
+              autoComplete="off"
+              aria-label={tx("searchPermissionsPlaceholder") as string}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tx("searchPermissionsPlaceholder") as string}
@@ -519,7 +594,9 @@ function RoleBuilderModal({
                     <button
                       type="button"
                       onClick={() => toggleGroupOpen(group)}
-                      className="text-muted-foreground hover:text-foreground"
+                      aria-expanded={open}
+                      aria-label={`${open ? tx("collapseGroup") : tx("expandGroup")} ${group}`}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     >
                       {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                     </button>
@@ -528,6 +605,7 @@ function RoleBuilderModal({
                       checked={allOn}
                       ref={(el) => { if (el) el.indeterminate = someOn; }}
                       onChange={() => toggleGroup(perms)}
+                      aria-label={`${tx("toggleGroupPermissions")} ${group}`}
                       className="accent-brand-600"
                     />
                     <span className="font-medium text-[13px] text-foreground flex-1">{group}</span>
@@ -598,7 +676,7 @@ function RoleBuilderModal({
               className="px-4 py-2 text-[13px] font-medium text-white bg-brand-600 rounded-md hover:bg-brand-700 disabled:opacity-50 flex items-center gap-2"
             >
               {mutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
               ) : (
                 <Check className="h-4 w-4" />
               )}
@@ -642,16 +720,16 @@ function ConfirmDialog({
     : tx("deleteBody", { name: displayName });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/40 p-4">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="role-confirm-title" aria-describedby="role-confirm-description" className="bg-card rounded-2xl shadow-2xl w-full max-w-md">
         <div className="px-6 py-5">
           <div className="flex items-center gap-3 mb-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isReset ? "bg-amber-50 dark:bg-amber-950/40" : "bg-red-50 dark:bg-red-950/40"}`}>
               <AlertTriangle className={`h-5 w-5 ${isReset ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"}`} />
             </div>
-            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+            <h3 id="role-confirm-title" className="text-lg font-semibold text-foreground">{title}</h3>
           </div>
-          <p className="text-[13px] text-muted-foreground">{body}</p>
+          <p id="role-confirm-description" className="text-[13px] text-muted-foreground">{body}</p>
           {error && <p className="text-[13px] text-red-600 dark:text-red-400 mt-3">{error}</p>}
         </div>
         <div className="flex justify-end gap-2 px-6 py-3 border-t border-border">
@@ -670,7 +748,7 @@ function ConfirmDialog({
               isReset ? "bg-amber-600 hover:bg-amber-700" : "bg-red-600 hover:bg-red-700"
             }`}
           >
-            {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isPending && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />}
             {verb}
           </button>
         </div>

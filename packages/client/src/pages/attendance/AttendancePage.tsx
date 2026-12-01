@@ -23,6 +23,8 @@ import {
 import { useAttendancePolicy } from "@/lib/use-attendance-policy";
 import { showToast } from "@/components/ui/Toast";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell } from "@/components/ui/PagePattern";
 
 // Mirrors the admin dashboard's punch-timeline shape so the drill-down here
 // renders identically. The records/:id/punches endpoint is shared.
@@ -269,13 +271,13 @@ export default function AttendancePage() {
   }));
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("attendance.my.title")}</h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">{t("attendance.my.subtitle")}</p>
-        </div>
-      </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={Clock}
+        title={t("attendance.my.title")}
+        description={t("attendance.my.subtitle")}
+      />
 
       {/* Today's Status + Actions */}
       <div className="bg-card rounded-lg border border-border p-4 mb-4">
@@ -701,7 +703,7 @@ export default function AttendancePage() {
         onConfirm={() => deleteRegId !== null && deleteRegularization.mutate(deleteRegId)}
         onCancel={() => setDeleteRegId(null)}
       />
-    </div>
+    </PageShell>
   );
 }
 

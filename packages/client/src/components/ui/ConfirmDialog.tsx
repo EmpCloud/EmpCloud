@@ -20,7 +20,7 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
 type Variant = "danger" | "success" | "info";
 
-interface ConfirmDialogProps {
+export interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description?: string;
@@ -71,10 +71,10 @@ export default function ConfirmDialog({
     <Dialog.Root open={open} onOpenChange={(v) => !v && onCancel()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-card shadow-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl border border-border bg-card shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
           <div className="p-6">
             <div className="flex items-start gap-4">
-              <div className={`shrink-0 rounded-full p-2 ${style.iconBg}`}>
+              <div aria-hidden="true" className={`shrink-0 rounded-full p-2 ${style.iconBg}`}>
                 <Icon className={`h-5 w-5 ${style.iconColor}`} />
               </div>
               <div className="flex-1">
@@ -89,12 +89,12 @@ export default function ConfirmDialog({
               </div>
             </div>
           </div>
-          <div className="flex justify-end gap-3 border-t border-border bg-muted px-6 py-4 rounded-b-xl">
+          <div className="flex flex-col-reverse justify-end gap-3 rounded-b-xl border-t border-border bg-muted px-6 py-4 sm:flex-row">
             <button
               type="button"
               onClick={onCancel}
               disabled={loading}
-              className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted disabled:opacity-50"
+              className="min-h-10 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
             >
               {cancelText}
             </button>
@@ -102,9 +102,9 @@ export default function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               disabled={loading}
-              className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${style.button}`}
+              className={`min-h-10 rounded-lg px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 ${style.button}`}
             >
-              {loading ? "Working..." : confirmText}
+              {loading ? "Working…" : confirmText}
             </button>
           </div>
         </Dialog.Content>

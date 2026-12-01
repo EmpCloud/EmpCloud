@@ -339,7 +339,7 @@ export default function AssistantPage() {
   }
 
   return (
-    <section className="-m-4 flex h-[calc(100vh-4rem)] flex-col overflow-hidden bg-background md:-m-8">
+    <section className="-m-4 flex h-[calc(100%+2rem)] min-h-0 min-w-0 flex-col overflow-hidden bg-background">
       <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-2.5 md:px-6">
         <button type="button" onClick={() => setHistoryOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden" aria-label="Open chat history">
           <Menu aria-hidden="true" className="h-4 w-4" />
@@ -375,7 +375,10 @@ export default function AssistantPage() {
           </div>
           <div className="flex-1 overflow-y-auto px-2 pb-3">
             {isLoadingHistory ? (
-              <div className="flex justify-center py-8"><LoaderCircle className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+              <div className="flex justify-center py-8" role="status" aria-live="polite">
+                <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                <span className="sr-only">Loading chat history…</span>
+              </div>
             ) : conversations.length === 0 ? (
               <p className="px-3 py-8 text-center text-xs text-muted-foreground">No conversations yet</p>
             ) : conversations.map((conversation) => (
@@ -386,10 +389,10 @@ export default function AssistantPage() {
                 </button>
                 <div className="mr-1 flex shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                   <button type="button" onClick={() => openRenameConversation(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-background hover:text-foreground" aria-label={`Rename ${conversation.title || "conversation"}`}>
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
                   <button type="button" onClick={() => setDeleteTarget(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-red-50 hover:text-red-600" aria-label={`Delete ${conversation.title || "conversation"}`}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -431,7 +434,7 @@ export default function AssistantPage() {
                 >
                   {message.role === "assistant" && (
                     <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
-                      <Bot className="h-4 w-4" />
+                      <Bot aria-hidden="true" className="h-4 w-4" />
                     </div>
                   )}
                   <div
@@ -474,7 +477,7 @@ export default function AssistantPage() {
                   </div>
                   {message.role === "user" && (
                     <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <User className="h-4 w-4" />
+                      <User aria-hidden="true" className="h-4 w-4" />
                     </div>
                   )}
                 </div>
@@ -551,8 +554,8 @@ export default function AssistantPage() {
 
       <Dialog.Root open={Boolean(renameTarget)} onOpenChange={(open) => { if (!open && !isRenaming) setRenameTarget(undefined); }}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card shadow-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg border border-border bg-card shadow-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none">
             <form onSubmit={(event) => { event.preventDefault(); void saveConversationName(); }}>
               <div className="flex items-start justify-between gap-4 p-4">
                 <div>

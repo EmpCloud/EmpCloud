@@ -11,6 +11,7 @@
    Values are HSL channels (no hsl() wrapper) so Tailwind can apply opacity.
 --------------------------------------------------------------------------- */
 :root {
+  color-scheme: light;
   --background: 214 100% 98%;       /* cool blue-white — EMP Cloud canvas */
   --foreground: 222 47% 11%;        /* gray-900 — primary text */
   --card: 0 0% 100%;                /* white — surfaces/cards */
@@ -25,6 +26,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Matched to EMP Payroll's dark palette: a deeper, true-neutral gray
      (gray-950/900/800) rather than a blue-tinted slate, so the two apps
      feel consistent in dark mode. Brand accent stays EmpCloud blue. */
@@ -74,6 +76,49 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+  }
+
+  /* A consistent, accessible interaction baseline for every routed page. */
+  #main-content :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-background;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  select {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--card));
+  }
+
+  select option {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--card));
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [role="dialog"],
+  [role="alertdialog"] {
+    overscroll-behavior: contain;
   }
 
   /* Browser autofill in dark mode. Chrome/Safari force their own light-yellow
@@ -207,6 +252,20 @@
 }
 
 @layer components {
+  /* Shared route canvas. Keeps wide admin screens useful while preventing
+     unbounded line lengths and accidental horizontal overflow. */
+  .app-page {
+    @apply mx-auto w-full min-w-0 max-w-[1800px];
+  }
+
+  .app-page > * {
+    min-width: 0;
+  }
+
+  .app-page :where(section, article, form) {
+    scroll-margin-top: 1rem;
+  }
+
   /* Compact sidebar scrollbar: a slim brand-blue thumb without a heavy track.
      The WebKit width stays exact in Chrome/Edge; Firefox uses its thin preset. */
   @supports (-moz-appearance: none) {
@@ -302,5 +361,16 @@
   }
   .dark .rdp-wrap .rdp-chevron {
     fill: hsl(var(--muted-foreground));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
