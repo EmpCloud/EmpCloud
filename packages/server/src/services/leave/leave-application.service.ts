@@ -13,7 +13,7 @@ export async function applyLeave(
   orgId: number,
   userId: number,
   data: ApplyLeaveInput,
-  options?: { skipBackdateCheck?: boolean },
+  options?: { skipBackdateCheck?: boolean; allowNonWorkingDay?: boolean },
 ): Promise<LeaveApplication> {
   const db = getDB();
 
@@ -124,7 +124,7 @@ export async function applyLeave(
       }
       if (!isWeekoff) workingDays++;
     }
-    data.days_count = workingDays;
+    data.days_count = workingDays || (options?.allowNonWorkingDay && startStr === endStr ? 1 : 0);
   }
 
   if (!data.days_count || Number(data.days_count) <= 0) {

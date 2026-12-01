@@ -1531,7 +1531,7 @@ export async function getMonthlyGrid(
   // label it. Multi-day leaves are expanded across the month.
   const leaveByUser: Record<
     number,
-    Record<string, { code: string; name: string; isHalf: boolean; halfType: string | null }>
+    Record<string, { code: string; name: string; isHalf: boolean; halfType: string | null; singleDay: boolean }>
   > = {};
   try {
     const leaveRows = await db("leave_applications as la")
@@ -1567,6 +1567,7 @@ export async function getMonthlyGrid(
             name: lv.leave_name || "Leave",
             isHalf: !!Number(lv.is_half_day),
             halfType: lv.half_day_type || null,
+            singleDay: startIso === endIso,
           };
         }
         const dd = new Date(cur + "T00:00:00Z");
@@ -1649,7 +1650,7 @@ export async function getMonthlyGrid(
       //     punch — approveLeave's no-show marker) -> H  (½ paid + ½ unpaid)
       //   half-day leave + nothing worked      -> L
       const lv = leaveMap[d.date];
-      if (lv && !isWeekoff && !isHoliday) {
+      if (lv && ((!isWeekoff && !isHoliday) || (lv.singleDay && real === "L"))) {
         if (lv.isHalf) {
           // HPL ONLY when the OTHER half was genuinely worked: a full present
           // row, or any row carrying real punches / worked_minutes (this also
