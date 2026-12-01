@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/client";
 import { showToast } from "@/components/ui/Toast";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 import { Link } from "react-router-dom";
 import {
   Calendar,
@@ -211,32 +213,33 @@ export default function EventDashboardPage() {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("eventDashboard.header.title")}</h1>
-          <p className="text-muted-foreground mt-1">{t("eventDashboard.header.subtitle")}</p>
-        </div>
-        <button
-          onClick={() => {
-            // Toggling the header button always starts a fresh CREATE, even if
-            // the form was previously opened in edit mode.
-            if (showForm) {
-              resetForm();
-            } else {
-              setEditingId(null);
-              setShowForm(true);
-            }
-          }}
-          className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700"
-        >
-          <Plus className="h-4 w-4" /> {t("eventDashboard.header.createEvent")}
-        </button>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={t("eventDashboard.header.title")}
+        description={t("eventDashboard.header.subtitle")}
+        icon={CalendarDays}
+        size="prominent"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              if (showForm) {
+                resetForm();
+              } else {
+                setEditingId(null);
+                setShowForm(true);
+              }
+            }}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          >
+            <Plus aria-hidden="true" className="h-4 w-4" /> {t("eventDashboard.header.createEvent")}
+          </button>
+        }
+      />
 
       {/* Stats Cards */}
       {!isLoading && dashboard && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {([
             { label: t("eventDashboard.stats.upcomingEvents"), value: dashboard.upcoming_count, icon: Calendar, iconBg: "bg-blue-50 dark:bg-blue-950/40", iconColor: "text-blue-600 dark:text-blue-400", href: "/events" },
             { label: t("eventDashboard.stats.thisMonth"), value: dashboard.month_count, icon: CalendarDays, iconBg: "bg-green-50 dark:bg-green-950/40", iconColor: "text-green-600 dark:text-green-400", href: "/events" },
@@ -256,7 +259,7 @@ export default function EventDashboardPage() {
               </div>
             );
             const sharedClass =
-              "block text-left w-full bg-card rounded-lg border border-border p-5 transition-colors duration-150 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500";
+              "block min-h-[108px] w-full rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-colors duration-150 hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
             if ("href" in card) {
               return (
                 <Link key={card.label} to={card.href} className={sharedClass}>
@@ -282,7 +285,7 @@ export default function EventDashboardPage() {
 
       {/* Type Breakdown */}
       {dashboard?.type_breakdown?.length > 0 && (
-        <div id="type-breakdown" className="bg-card rounded-lg border border-border p-4 mb-6 scroll-mt-4">
+        <SurfacePanel id="type-breakdown" className="scroll-mt-4 p-5">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">{t("eventDashboard.typeBreakdown.title")}</h2>
           <div className="flex flex-wrap gap-3">
             {dashboard.type_breakdown.map((tb: any) => (
@@ -301,12 +304,12 @@ export default function EventDashboardPage() {
               </div>
             ))}
           </div>
-        </div>
+        </SurfacePanel>
       )}
 
       {/* Create / Edit Event Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-card rounded-lg border border-border p-4 mb-6 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <h2 className="text-base font-semibold text-foreground">
             {editingId != null ? t("eventDashboard.form.editTitle") : t("eventDashboard.form.title")}
           </h2>
@@ -495,7 +498,7 @@ export default function EventDashboardPage() {
       )}
 
       {/* Upcoming Events */}
-      <div className="bg-card rounded-lg border border-border">
+      <SurfacePanel>
         <div className="p-4 border-b border-border flex items-center justify-between">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("eventDashboard.upcoming.title")}</h2>
           <Link to="/events" className="text-xs text-brand-600 dark:text-brand-400 hover:underline">
@@ -576,7 +579,7 @@ export default function EventDashboardPage() {
             ))
           )}
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Delete confirmation modal */}
       {deleteTarget && (
@@ -633,6 +636,6 @@ export default function EventDashboardPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

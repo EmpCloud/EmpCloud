@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { PartyPopper, Gift, Award, Sparkles, CalendarDays } from "lucide-react";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
 import { useBirthdays, useAnniversaries, useDepartments } from "@/api/hooks";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
 // ---------------------------------------------------------------------------
 // Types & helpers
@@ -117,7 +119,7 @@ function ConfettiLayer() {
       {CONFETTI.map((c, i) => (
         <span
           key={i}
-          className="absolute -top-3 h-2.5 w-1.5 rounded-[1px] opacity-70 animate-[celeb-fall_3.5s_linear_infinite]"
+          className="absolute -top-3 h-2.5 w-1.5 animate-[celeb-fall_3.5s_linear_infinite] rounded-[1px] opacity-70 motion-reduce:animate-none"
           style={{ left: c.left, backgroundColor: c.color, animationDelay: c.delay }}
         />
       ))}
@@ -211,32 +213,22 @@ export default function CelebrationsPage() {
   const upcoming = filtered.filter((c) => c.daysUntil > 0);
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* ── Header — clean & light, matching the app's other page headers ── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400">
-            <PartyPopper className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("celebrations.title")}</h1>
-            <p className="text-[13px] text-muted-foreground">{t("celebrations.subtitle")}</p>
-          </div>
-        </div>
-
-        {/* Compact stat pills */}
-        {!isLoading && (
+    <PageShell>
+      <PageHeader
+        title={t("celebrations.title")}
+        description={t("celebrations.subtitle")}
+        icon={PartyPopper}
+        size="prominent"
+        actions={!isLoading ? (
           <div className="flex flex-wrap gap-2">
             <HeroStat icon={Gift} label={t("celebrations.birthdays")} value={all.filter((c) => c.kind === "birthday").length} accent="text-amber-600 dark:text-amber-400" />
             <HeroStat icon={Award} label={t("celebrations.anniversaries")} value={all.filter((c) => c.kind === "anniversary").length} accent="text-brand-600 dark:text-brand-400" />
             <HeroStat icon={Sparkles} label={t("celebrations.today")} value={all.filter((c) => c.daysUntil === 0).length} accent="text-amber-500" />
           </div>
-        )}
-      </div>
+        ) : undefined}
+      />
 
-      {/* ── Filter toggle — extra top spacing to separate it clearly from
-             the header above (a thin divider + generous gap). ──────────── */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-6 mt-2">
+      <SurfacePanel className="flex flex-wrap items-center gap-2 p-3">
         <FilterTab active={filter === "all"} onClick={() => setFilter("all")}>
           {t("celebrations.filterAll")}
         </FilterTab>
@@ -246,7 +238,7 @@ export default function CelebrationsPage() {
         <FilterTab active={filter === "anniversary"} onClick={() => setFilter("anniversary")}>
           <Award className="h-4 w-4" /> {t("celebrations.anniversaries")}
         </FilterTab>
-      </div>
+      </SurfacePanel>
 
       {isLoading ? (
         <LoadingState />
@@ -269,7 +261,7 @@ export default function CelebrationsPage() {
             </section>
           ) : (
             // No one celebrating today — a warm anchor instead of a bare list.
-            <div className="flex items-center gap-3 rounded-lg border border-border bg-gradient-to-r from-brand-50 to-white dark:from-brand-950/40 dark:to-gray-900 p-4">
+            <SurfacePanel className="flex items-center gap-3 bg-gradient-to-r from-brand-50 to-white p-5 dark:from-brand-950/40 dark:to-gray-900">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-card text-brand-600 dark:text-brand-400 shadow-sm">
                 <Sparkles className="h-5 w-5" />
               </div>
@@ -277,7 +269,7 @@ export default function CelebrationsPage() {
                 <p className="text-sm font-semibold text-foreground">{t("celebrations.noneToday")}</p>
                 <p className="text-xs text-muted-foreground">{t("celebrations.noneTodayHint")}</p>
               </div>
-            </div>
+            </SurfacePanel>
           )}
 
           {/* ── Upcoming (next 30 days) ──────────────────────────────────
@@ -309,7 +301,7 @@ export default function CelebrationsPage() {
           </section>
         </>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -329,7 +321,7 @@ function HeroStat({
   accent: string;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5">
+    <div className="flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-sm">
       <Icon className={`h-4 w-4 ${accent}`} />
       <span className="text-sm font-bold tabular-nums text-foreground">{value}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -348,8 +340,10 @@ function FilterTab({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+      aria-pressed={active}
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
         active
           ? "bg-brand-600 text-white shadow-sm"
           : "border border-border bg-card text-muted-foreground hover:bg-muted"
@@ -392,7 +386,7 @@ function TodayCard({ c, deptName, t }: { c: Celebration; deptName: string; t: TF
   const Icon = s.Icon;
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br ${s.softGrad} p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
+      className={`relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br ${s.softGrad} p-5 shadow-sm transition-shadow duration-150 motion-safe:hover:-translate-y-0.5 hover:shadow-md`}
     >
       <ConfettiLayer />
       <div className="relative flex flex-col items-center text-center">
@@ -428,7 +422,7 @@ function UpcomingRow({ c, deptName, t }: { c: Celebration; deptName: string; t: 
 
   return (
     <div
-      className={`group relative flex items-center gap-3 overflow-hidden rounded-lg border bg-card p-3.5 pl-4 hover:border-brand-400 transition-colors duration-150 ${
+      className={`group relative flex min-h-24 items-center gap-3 overflow-hidden rounded-xl border bg-card p-4 pl-5 shadow-sm transition-colors duration-150 hover:border-brand-300 ${
         soon ? "border-border" : "border-border"
       }`}
     >
