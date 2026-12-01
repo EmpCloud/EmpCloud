@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, ChevronDown, X } from "lucide-react";
@@ -105,6 +105,7 @@ export function DateRangePicker({
   compact,
 }: Props) {
   const { t } = useTranslation();
+  const triggerId = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>(() => ({
     from: parseIso(from),
@@ -288,19 +289,21 @@ export function DateRangePicker({
   return (
     <div ref={wrapRef} className={`relative inline-block ${className || ""}`}>
       {label && !compact && (
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
+        <label htmlFor={triggerId} className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
       )}
       <button
+        id={triggerId}
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+        className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+        <CalendarDays aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
         <span className={from ? "text-foreground" : "text-muted-foreground"}>{triggerLabel}</span>
         <ChevronDown
+          aria-hidden="true"
           className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>

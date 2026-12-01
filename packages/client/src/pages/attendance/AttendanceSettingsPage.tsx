@@ -38,6 +38,8 @@ import { showToast } from "@/components/ui/Toast";
 import Tooltip from "@/components/ui/Tooltip";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import GeofenceMapPicker from "@/components/maps/GeofenceMapPicker";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell } from "@/components/ui/PagePattern";
 
 type Channel = "dashboard" | "biometric" | "app";
 const ALL_CHANNELS: Channel[] = ["dashboard", "biometric", "app"];
@@ -194,17 +196,13 @@ export default function AttendanceSettingsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-5">
-          <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
-            <SettingsIcon aria-hidden="true" className="h-9 w-9" />
-          </span>
-          <div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-foreground">{t("attendanceSettings.title")}</h1>
-            <p className="mt-1 text-[14px] text-muted-foreground">{t("attendanceSettings.subtitle")}</p>
-          </div>
-        </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={SettingsIcon}
+        title={t("attendanceSettings.title")}
+        description={t("attendanceSettings.subtitle")}
+        actions={
         <button
           type="button"
           onClick={() => updateSettings.mutate({ allowed_channels: ALL_CHANNELS, geofence_advisory: false, telegram_enabled: false })}
@@ -214,7 +212,8 @@ export default function AttendanceSettingsPage() {
           <RotateCcw aria-hidden="true" className="h-4 w-4" />
           {t("attendanceSettings.resetDefault", { defaultValue: "Reset to Default" })}
         </button>
-      </header>
+        }
+      />
 
       {/* Org-level settings */}
       <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -324,7 +323,7 @@ export default function AttendanceSettingsPage() {
 
       {/* Per-user overrides */}
       <OverridesSection geofences={fencesQ.data ?? []} />
-    </div>
+    </PageShell>
   );
 }
 

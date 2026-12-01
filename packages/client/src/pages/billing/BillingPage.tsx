@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/lib/auth-store";
 import { showToast } from "@/components/ui/Toast";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 import api from "@/api/client";
 import {
   useBillingInvoices,
@@ -384,13 +386,13 @@ export default function BillingPage() {
   }, [setPaymentRestriction]);
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t('billing.title')}</h1>
-        <p className="text-[13px] text-muted-foreground mt-0.5">
-          {t('billing.subtitle')}
-        </p>
-      </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={Receipt}
+        title={t('billing.title')}
+        description={t('billing.subtitle')}
+      />
 
       {paymentRestricted && (
         <div className="mb-6 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-red-900 dark:bg-red-950/30">
@@ -413,35 +415,41 @@ export default function BillingPage() {
       )}
 
       {/* Tab bar */}
-      <div className="border-b border-border mb-6">
-        <nav className="flex gap-6 -mb-px">
+      <SurfacePanel className="overflow-x-auto">
+        <nav className="flex min-w-max gap-1 p-1.5" aria-label={t('billing.title')} role="tablist">
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
               <button
+                type="button"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-1 pb-3 text-[13px] font-medium border-b-2 transition-colors ${
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`billing-panel-${tab.id}`}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 ${
                   isActive
-                    ? "border-brand-600 text-brand-700 dark:text-brand-300"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                    ? "bg-brand-600 text-white shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon aria-hidden="true" className="h-4 w-4" />
                 {t(tab.labelKey)}
               </button>
             );
           })}
         </nav>
-      </div>
+      </SurfacePanel>
 
       {/* Tab content */}
-      {activeTab === "subscriptions" && <SubscriptionsTab />}
-      {activeTab === "invoices" && <InvoicesTab />}
-      {activeTab === "payments" && <PaymentsTab />}
-      {activeTab === "overview" && <OverviewTab />}
-    </div>
+      <div id={`billing-panel-${activeTab}`} role="tabpanel">
+        {activeTab === "subscriptions" && <SubscriptionsTab />}
+        {activeTab === "invoices" && <InvoicesTab />}
+        {activeTab === "payments" && <PaymentsTab />}
+        {activeTab === "overview" && <OverviewTab />}
+      </div>
+    </PageShell>
   );
 }
 
@@ -497,7 +505,7 @@ function SubscriptionsTab() {
   if (isLoading) return (
     <div className="space-y-4">
       {[1, 2].map((i) => (
-        <div key={i} className="bg-card rounded-lg border border-border p-4 animate-pulse">
+        <div key={i} className="rounded-xl border border-border bg-card p-5 shadow-sm animate-pulse">
           <div className="flex items-center gap-3 mb-4">
             <div className="h-10 w-10 bg-muted rounded-lg" />
             <div>
@@ -512,7 +520,7 @@ function SubscriptionsTab() {
   );
 
   return (
-    <div>
+    <div className="space-y-4">
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${isErrorToast ? "bg-red-600" : "bg-green-600"} text-white px-5 py-3 rounded-xl shadow-lg text-[13px] font-medium flex items-center gap-2`}>
           {isErrorToast ? <AlertCircle className="h-4 w-4" /> : <Check className="h-4 w-4" />}{toast}
@@ -551,30 +559,53 @@ function SubscriptionsTab() {
 
       {/* Monthly cost summary */}
       {billing && (
-        <div className="bg-card rounded-lg border border-border p-4 mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <TrendingUp className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-            <h2 className="font-semibold text-foreground">{t('billing.monthlyCost')}</h2>
+        <SurfacePanel className="relative overflow-hidden p-5">
+          <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-36 w-52 -rotate-12 rounded-[50%] bg-blue-100/70 dark:bg-brand-950/30" />
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <span aria-hidden="true" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+                <TrendingUp className="h-6 w-6" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-[13px] font-semibold text-muted-foreground">{t('billing.monthlyCost')}</h2>
+                <p className="mt-1 text-3xl font-bold tabular-nums text-foreground">
+                  {formatCurrency(billing.total_monthly_cost, billing.currency)}
+                  <span className="ml-1 text-[13px] font-normal text-muted-foreground">{t('billing.perMonth')}</span>
+                </p>
+              </div>
+            </div>
+            <div className="relative rounded-lg bg-muted/70 px-4 py-2.5 text-right">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t('billing.tabs.subscriptions')}</p>
+              <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{subscriptions?.length ?? 0}</p>
+            </div>
           </div>
-          <p className="text-3xl font-semibold tabular-nums text-foreground">
-            {formatCurrency(billing.total_monthly_cost, billing.currency)}
-            <span className="text-[13px] font-normal text-muted-foreground"> {t('billing.perMonth')}</span>
-          </p>
-        </div>
+        </SurfacePanel>
       )}
 
       {/* Subscription cards */}
       {(!subscriptions || subscriptions.length === 0) ? (
-        <div className="bg-card rounded-lg border border-border p-12 text-center">
+        <SurfacePanel className="p-12 text-center">
           <CreditCard className="h-10 w-10 text-muted-foreground/50 mx-auto mb-3" />
           <p className="text-muted-foreground">{t('billing.noSubscriptions')}</p>
-        </div>
+        </SurfacePanel>
       ) : (
-        <div className="space-y-4">
+        <SurfacePanel>
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+                <Package className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-[15px] font-semibold text-foreground">{t('billing.tabs.subscriptions')}</h2>
+                <p className="text-[11px] text-muted-foreground">{subscriptions.length} {t('billing.tabs.subscriptions').toLocaleLowerCase()}</p>
+              </div>
+            </div>
+          </div>
+          <div className="divide-y divide-border">
           {subscriptions.map((sub: any) => {
             const mod = moduleMap.get(sub.module_id) as any;
             return (
-              <div key={sub.id} className="bg-card rounded-lg border border-border p-4">
+              <article key={sub.id} className="p-5 transition-colors hover:bg-muted/30">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${moduleColors[mod?.slug]?.bg || "bg-brand-50 dark:bg-brand-950/40"}`}>
@@ -597,60 +628,65 @@ function SubscriptionsTab() {
                     {sub.status !== "cancelled" && (
                       <>
                         <button
+                          type="button"
                           onClick={() => setEditingSub(sub)}
-                          className="p-1.5 text-muted-foreground hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 rounded-md transition-colors"
+                          aria-label={`${t('billing.editTooltip')}: ${mod?.name || "Module"}`}
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40 dark:hover:text-brand-300"
                           title={t('billing.editTooltip')}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil aria-hidden="true" className="h-4 w-4" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => setCancelConfirm(sub.id)}
-                          className="p-1.5 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors"
+                          aria-label={`${t('billing.cancelTooltip')}: ${mod?.name || "Module"}`}
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 dark:hover:bg-red-950/40 dark:hover:text-red-300"
                           title={t('billing.cancelTooltip')}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 aria-hidden="true" className="h-4 w-4" />
                         </button>
                       </>
                     )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 pt-4 border-t border-border">
+                <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4 md:grid-cols-4">
                   <div>
-                    <p className="text-[11px] text-muted-foreground">{t('billing.labels.plan')}</p>
-                    <p className="text-[13px] font-medium text-foreground capitalize">{(() => { const k = `plans.${sub.plan_tier?.toLowerCase?.() ?? ""}`; const tr = t(k); return tr !== k ? tr : sub.plan_tier; })()}</p>
+                    <dt className="text-[11px] text-muted-foreground">{t('billing.labels.plan')}</dt>
+                    <dd className="text-[13px] font-medium text-foreground capitalize">{(() => { const k = `plans.${sub.plan_tier?.toLowerCase?.() ?? ""}`; const tr = t(k); return tr !== k ? tr : sub.plan_tier; })()}</dd>
                   </div>
                   <div>
-                    <p className="text-[11px] text-muted-foreground">{t('billing.labels.seats')}</p>
-                    <p className="text-[13px] font-medium text-foreground">
+                    <dt className="text-[11px] text-muted-foreground">{t('billing.labels.seats')}</dt>
+                    <dd className="text-[13px] font-medium text-foreground">
                       {sub.used_seats}/{sub.total_seats}
                       {sub.used_seats >= sub.total_seats && (
                         <span className="text-[11px] text-red-500 ml-1">{t('billing.full')}</span>
                       )}
-                    </p>
+                    </dd>
                     {/* Seat usage bar */}
                     <div className="w-full bg-muted rounded-full h-1 mt-1">
                       <div
                         className={`h-1 rounded-full ${sub.used_seats >= sub.total_seats ? "bg-red-500" : "bg-brand-500"}`}
-                        style={{ width: `${Math.min(100, (sub.used_seats / sub.total_seats) * 100)}%` }}
+                        style={{ width: `${Math.min(100, sub.total_seats > 0 ? (sub.used_seats / sub.total_seats) * 100 : 0)}%` }}
                       />
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] text-muted-foreground">{t('billing.labels.pricePerSeat')}</p>
-                    <p className="text-[13px] font-medium text-foreground">
+                    <dt className="text-[11px] text-muted-foreground">{t('billing.labels.pricePerSeat')}</dt>
+                    <dd className="text-[13px] font-medium tabular-nums text-foreground">
                       {formatCurrency(Number(sub.price_per_seat), sub.currency)}
-                    </p>
+                    </dd>
                   </div>
                   <div>
-                    <p className="text-[11px] text-muted-foreground">{t('billing.labels.billingCycle')}</p>
-                    <p className="text-[13px] font-medium text-foreground capitalize">{(() => { const k = `billing.cycles.${sub.billing_cycle}`; const tr = t(k); return tr !== k ? tr : sub.billing_cycle; })()}</p>
+                    <dt className="text-[11px] text-muted-foreground">{t('billing.labels.billingCycle')}</dt>
+                    <dd className="text-[13px] font-medium text-foreground capitalize">{(() => { const k = `billing.cycles.${sub.billing_cycle}`; const tr = t(k); return tr !== k ? tr : sub.billing_cycle; })()}</dd>
                   </div>
-                </div>
-              </div>
+                </dl>
+              </article>
             );
           })}
-        </div>
+          </div>
+        </SurfacePanel>
       )}
     </div>
   );

@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import api from "@/api/client";
 import { useStickyLocationFilter } from "@/lib/use-sticky-location";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell } from "@/components/ui/PagePattern";
 
 const ROLE_OPTIONS: { value: string; label: string }[] = [
   { value: "employee", label: "Employee" },
@@ -438,17 +440,13 @@ export default function ShiftSchedulePage() {
   });
 
   return (
-    <div className="space-y-4 px-2">
-      <div className="flex -translate-y-2 flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
-            <CalendarRange aria-hidden="true" className="h-9 w-9" />
-          </span>
-          <div>
-            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground">{t('attendance.shiftSchedule.title')}</h1>
-            <p className="mt-1 text-[14px] text-muted-foreground">{t('attendance.shiftSchedule.subtitle')}</p>
-          </div>
-        </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={CalendarRange}
+        title={t('attendance.shiftSchedule.title')}
+        description={t('attendance.shiftSchedule.subtitle')}
+        actions={
         <button
           type="button"
           onClick={() => setShowBulkAssign(true)}
@@ -456,7 +454,8 @@ export default function ShiftSchedulePage() {
         >
           <Users aria-hidden="true" className="h-5 w-5" /> {t('attendance.shiftSchedule.bulkAssign')}
         </button>
-      </div>
+        }
+      />
 
       {/* Tabs */}
       <div aria-label={t('attendance.shiftSchedule.title')} className="!mt-1.5 flex gap-2 overflow-x-auto rounded-xl border border-border bg-card px-4 shadow-sm">
@@ -1345,6 +1344,6 @@ export default function ShiftSchedulePage() {
         onConfirm={() => removeAssignmentId !== null && deleteAssignment.mutate(removeAssignmentId)}
         onCancel={() => setRemoveAssignmentId(null)}
       />
-    </div>
+    </PageShell>
   );
 }

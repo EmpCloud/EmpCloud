@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import api from "@/api/client";
-import { ShieldAlert, Eye, EyeOff, CheckCircle } from "lucide-react";
+import { ShieldAlert, Eye, EyeOff, CheckCircle, LockKeyhole, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
 const CATEGORIES = [
   { value: "fraud", label: "Fraud" },
@@ -48,18 +50,20 @@ export default function SubmitReportPage() {
 
   if (submittedCase) {
     return (
-      <div className="max-w-2xl mx-auto py-12">
-        <div className="bg-card rounded-lg shadow-sm border p-8 text-center">
-          <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold tracking-tight text-foreground mb-2">{t("submitReport.success.title")}</h2>
-          <p className="text-muted-foreground mb-6">
+      <PageShell className="mx-auto max-w-4xl pt-4">
+        <SurfacePanel className="px-6 py-10 text-center sm:px-10">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <CheckCircle aria-hidden="true" className="h-9 w-9" />
+          </span>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("submitReport.success.title")}</h1>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
             {t("submitReport.success.description")}
           </p>
-          <div className="bg-muted border-2 border-dashed border-border rounded-lg p-6 mb-6">
-            <p className="text-[13px] text-muted-foreground mb-1">{t("submitReport.success.caseNumberLabel")}</p>
-            <p className="text-3xl font-mono font-semibold tabular-nums text-brand-700 dark:text-brand-300">{submittedCase}</p>
+          <div className="mx-auto my-7 max-w-lg rounded-xl border border-dashed border-brand-300 bg-brand-50/60 p-6 dark:border-brand-800 dark:bg-brand-950/30">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("submitReport.success.caseNumberLabel")}</p>
+            <p className="mt-2 break-all font-mono text-3xl font-semibold tabular-nums text-brand-700 dark:text-brand-300" translate="no">{submittedCase}</p>
           </div>
-          <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-lg p-4 text-left">
+          <div className="mx-auto max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-900 dark:bg-amber-950/40">
             <p className="text-[13px] text-amber-800 dark:text-amber-200 font-medium">{t("submitReport.success.importantLabel")}</p>
             <ul className="text-[13px] text-amber-700 dark:text-amber-300 mt-1 list-disc list-inside space-y-1">
               <li>{t("submitReport.success.saveCaseNumber")}</li>
@@ -68,6 +72,7 @@ export default function SubmitReportPage() {
             </ul>
           </div>
           <button
+            type="button"
             onClick={() => {
               setSubmittedCase(null);
               setCategory("");
@@ -75,30 +80,44 @@ export default function SubmitReportPage() {
               setSubject("");
               setDescription("");
             }}
-            className="mt-6 px-6 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition"
+            className="mt-7 inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-600 px-6 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           >
             {t("submitReport.success.submitAnother")}
           </button>
-        </div>
-      </div>
+        </SurfacePanel>
+      </PageShell>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
-        <ShieldAlert className="h-7 w-7 text-brand-600 dark:text-brand-400" />
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("submitReport.header.title")}</h1>
-          <p className="text-[13px] text-muted-foreground">
-            {t("submitReport.header.subtitle")}
-          </p>
-        </div>
-      </div>
+    <PageShell className="mx-auto max-w-6xl">
+      <PageHeader
+        title={t("submitReport.header.title")}
+        description={t("submitReport.header.subtitle")}
+        icon={ShieldAlert}
+        size="prominent"
+      />
 
-      <div className="bg-card rounded-lg shadow-sm border p-4 space-y-6">
+      <SurfacePanel className="mx-auto w-full max-w-4xl p-5 sm:p-7">
+        <div className="mb-7 flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-card text-emerald-600 shadow-sm dark:text-emerald-300">
+            <LockKeyhole aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-foreground">{t("submitReport.anonymous.anonymousTitle")}</p>
+            <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{t("submitReport.anonymous.anonymousDescription")}</p>
+          </div>
+        </div>
+
+        <form
+          className="space-y-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitMutation.mutate({ category, severity, subject, description, is_anonymous: isAnonymous });
+          }}
+        >
         {/* Anonymous Toggle */}
-        <div className="flex items-center justify-between p-4 bg-muted rounded-lg border">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
           <div className="flex items-center gap-3">
             {isAnonymous ? (
               <EyeOff className="h-5 w-5 text-green-600 dark:text-green-400" />
@@ -118,9 +137,12 @@ export default function SubmitReportPage() {
           </div>
           <button
             type="button"
+            role="switch"
+            aria-checked={isAnonymous}
+            aria-label={isAnonymous ? t("submitReport.anonymous.anonymousTitle") : t("submitReport.anonymous.identifiedTitle")}
             onClick={() => setIsAnonymous(!isAnonymous)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-              isAnonymous ? "bg-green-500" : "bg-muted"
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
+              isAnonymous ? "border-emerald-500 bg-emerald-500" : "border-border bg-muted"
             }`}
           >
             <span
@@ -132,14 +154,18 @@ export default function SubmitReportPage() {
         </div>
 
         {/* Category */}
+        <div className="grid gap-6 md:grid-cols-2">
         <div>
-          <label className="block text-[13px] font-medium text-muted-foreground mb-1">
+          <label htmlFor="report-category" className="mb-1.5 block text-[13px] font-semibold text-foreground">
             {t("submitReport.form.categoryLabel")} <span className="text-red-500">{t("submitReport.form.required")}</span>
           </label>
           <select
+            id="report-category"
+            name="category"
+            required
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full border border-border rounded-md px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-card text-foreground"
+            className="min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-foreground focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           >
             <option value="">{t("submitReport.form.categoryPlaceholder")}</option>
             {CATEGORIES.map((c) => (
@@ -151,82 +177,75 @@ export default function SubmitReportPage() {
         </div>
 
         {/* Severity */}
-        <div>
-          <label className="block text-[13px] font-medium text-muted-foreground mb-2">
+        <fieldset>
+          <legend className="mb-2 block text-[13px] font-semibold text-foreground">
             {t("submitReport.form.severityLabel")} <span className="text-red-500">{t("submitReport.form.required")}</span>
-          </label>
-          <div className="flex gap-3">
+          </legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
             {SEVERITIES.map((s) => (
-              <button
-                key={s.value}
-                type="button"
-                onClick={() => setSeverity(s.value)}
-                className={`px-4 py-2 rounded-md text-[13px] font-medium border transition ${
-                  severity === s.value
-                    ? `${s.color} border-current ring-2 ring-offset-1 ring-offset-card`
-                    : "bg-muted text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
+              <label key={s.value} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors duration-150 focus-within:ring-2 focus-within:ring-brand-500 ${severity === s.value ? `${s.color} border-current` : "border-border bg-card text-muted-foreground hover:bg-muted"}`}>
+                <input className="sr-only" type="radio" name="severity" value={s.value} checked={severity === s.value} onChange={() => setSeverity(s.value)} />
                 {t(`submitReport.severity.${s.value}`, { defaultValue: s.label })}
-              </button>
+              </label>
             ))}
           </div>
+        </fieldset>
         </div>
 
         {/* Subject */}
         <div>
-          <label className="block text-[13px] font-medium text-muted-foreground mb-1">
+          <label htmlFor="report-subject" className="mb-1.5 block text-[13px] font-semibold text-foreground">
             {t("submitReport.form.subjectLabel")} <span className="text-red-500">{t("submitReport.form.required")}</span>
           </label>
           <input
             type="text"
+            id="report-subject"
+            name="subject"
+            required
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder={t("submitReport.form.subjectPlaceholder")}
             maxLength={255}
-            className="w-full border border-border rounded-md px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-card text-foreground"
+            className="min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           />
         </div>
 
         {/* Description */}
         <div>
-          <label className="block text-[13px] font-medium text-muted-foreground mb-1">
+          <label htmlFor="report-description" className="mb-1.5 block text-[13px] font-semibold text-foreground">
             {t("submitReport.form.descriptionLabel")} <span className="text-red-500">{t("submitReport.form.required")}</span>
           </label>
           <textarea
+            id="report-description"
+            name="description"
+            required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={6}
             placeholder={t("submitReport.form.descriptionPlaceholder")}
-            className="w-full border border-border rounded-md px-3 py-2 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-card text-foreground"
+            className="w-full resize-y rounded-lg border border-border bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           />
         </div>
 
         {/* Submit */}
-        <div className="flex justify-end pt-4 border-t">
-          <button
-            onClick={() =>
-              submitMutation.mutate({
-                category,
-                severity,
-                subject,
-                description,
-                is_anonymous: isAnonymous,
-              })
-            }
-            disabled={!category || !subject || !description || submitMutation.isPending}
-            className="px-6 py-2.5 bg-brand-600 text-white rounded-md hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition font-medium"
-          >
-            {submitMutation.isPending ? t("submitReport.actions.submitting") : t("submitReport.actions.submit")}
-          </button>
-        </div>
-
         {submitMutation.isError && (
-          <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg p-3 text-[13px] text-red-700 dark:text-red-300">
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
             {t("submitReport.error.submitFailed")}
           </div>
         )}
-      </div>
-    </div>
+
+        <div className="flex justify-end border-t border-border pt-5">
+          <button
+            type="submit"
+            disabled={!category || !subject || !description || submitMutation.isPending}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitMutation.isPending && <Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />}
+            {submitMutation.isPending ? t("submitReport.actions.submitting") : t("submitReport.actions.submit")}
+          </button>
+        </div>
+        </form>
+      </SurfacePanel>
+    </PageShell>
   );
 }

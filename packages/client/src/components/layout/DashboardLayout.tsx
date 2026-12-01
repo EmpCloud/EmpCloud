@@ -384,8 +384,13 @@ export default function DashboardLayout() {
             </div>
           </div>
         </header>
-        <main id="main-content" className="flex-1 overflow-auto bg-background p-4">
-          <Outlet />
+        <main
+          id="main-content"
+          className="flex-1 min-w-0 overflow-auto overscroll-contain bg-background p-3 sm:p-4 lg:p-5"
+        >
+          <div className="app-page">
+            <Outlet />
+          </div>
         </main>
       </div>
 

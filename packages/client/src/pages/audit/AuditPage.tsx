@@ -1,8 +1,27 @@
 import { useAuditLogs } from "@/api/hooks";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, Filter, Calendar, RotateCcw, ChevronDown } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  History,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  UserRound,
+  Workflow,
+} from "lucide-react";
 import { DateRangePicker } from "@/components/DateRangePicker";
+import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  FilterPanel,
+  PageShell,
+  StatCard,
+  StatGrid,
+  SurfacePanel,
+} from "@/components/ui/PagePattern";
 
 // Searchable single-select for the Action Type filter — the action list is long
 // (30+ values), so a plain <select> is hard to scan. Type to filter; click or
@@ -11,19 +30,23 @@ function ActionTypeSelect({
   value,
   options,
   onChange,
+  ariaLabel,
   searchPlaceholder,
   noMatchLabel,
 }: {
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  ariaLabel: string;
   searchPlaceholder: string;
   noMatchLabel: string;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const listboxId = useId();
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
 
@@ -38,7 +61,10 @@ function ActionTypeSelect({
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -72,7 +98,7 @@ function ActionTypeSelect({
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((i) => Math.min(filtered.length - 1, i + 1));
+      if (filtered.length) setActiveIndex((i) => Math.min(filtered.length - 1, i + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((i) => Math.max(0, i - 1));
@@ -86,33 +112,44 @@ function ActionTypeSelect({
   return (
     <div ref={wrapRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-left text-[13px] text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 text-left text-[13px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={listboxId}
+        aria-label={ariaLabel}
       >
         <span className="truncate">{selected?.label}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div className="absolute z-30 mt-1 w-full rounded-md border border-border bg-card shadow-lg">
           <div className="border-b border-border p-2">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search aria-hidden="true" className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 ref={inputRef}
-                type="text"
+                type="search"
+                role="combobox"
+                name="audit-action-search"
+                autoComplete="off"
+                spellCheck={false}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onInputKeyDown}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-md border border-border py-1.5 pl-8 pr-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand-500 bg-card text-foreground"
+                aria-label={searchPlaceholder}
+                aria-expanded={open}
+                aria-controls={listboxId}
+                aria-activedescendant={filtered[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
+                className="min-h-10 w-full rounded-md border border-border bg-card py-1.5 pl-8 pr-2 text-[13px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
               />
             </div>
           </div>
-          <ul role="listbox" className="max-h-60 overflow-y-auto py-1">
+          <ul id={listboxId} role="listbox" aria-label={searchPlaceholder} className="max-h-60 overflow-y-auto overscroll-contain py-1">
             {filtered.length === 0 ? (
               <li className="px-3 py-2 text-[13px] text-muted-foreground">{noMatchLabel}</li>
             ) : (
@@ -122,13 +159,14 @@ function ActionTypeSelect({
                 return (
                   <li key={o.value}>
                     <button
+                      id={`${listboxId}-${i}`}
                       ref={isActive ? activeRef : undefined}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => choose(o.value)}
                       onMouseEnter={() => setActiveIndex(i)}
-                      className={`flex w-full items-center px-3 py-1.5 text-left text-[13px] ${
+                      className={`flex min-h-10 w-full items-center px-3 py-1.5 text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/30 ${
                         isSelected ? "font-medium text-brand-700 dark:text-brand-300" : "text-muted-foreground"
                       } ${isActive ? "bg-muted" : ""}`}
                     >
@@ -193,6 +231,19 @@ export default function AuditPage() {
 
   const logs = data?.data || [];
   const meta = data?.meta;
+  const visibleUserCount = useMemo(
+    () =>
+      new Set(
+        logs
+          .map((log: any) => log.user_id || log.user_email)
+          .filter(Boolean),
+      ).size,
+    [logs],
+  );
+  const visibleSystemEvents = useMemo(
+    () => logs.filter((log: any) => !log.user_id && !log.user_email).length,
+    [logs],
+  );
 
   const hasFilters = action || startDate || endDate;
 
@@ -211,35 +262,53 @@ export default function AuditPage() {
       timeStyle: "short",
     });
 
-  return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">{tx("title")}</h1>
-        <p className="text-[13px] text-muted-foreground mt-0.5">{tx("subtitle")}</p>
-      </div>
+  const formatFilterDate = (value: string) =>
+    new Intl.DateTimeFormat(i18n.language || undefined, {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(`${value}T00:00:00Z`));
 
-      {/* Filter Controls */}
-      <div className="bg-card rounded-lg border border-border p-4 mb-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Filter className="h-4 w-4 text-muted-foreground" />
-          <span className="text-[13px] font-medium text-muted-foreground">{tx("filters")}</span>
+  return (
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={History}
+        title={tx("title")}
+        description={tx("subtitle")}
+      />
+
+      <StatGrid>
+        <StatCard icon={History} tone="brand" label={tx("stats.totalEvents", { defaultValue: "Total Events" })} value={meta?.total ?? logs.length} detail={tx("stats.allTime", { defaultValue: "Complete audit trail" })} />
+        <StatCard icon={Workflow} tone="success" label={tx("stats.visibleEvents", { defaultValue: "Visible Events" })} value={logs.length} detail={tx("stats.currentPage", { defaultValue: "On this page" })} />
+        <StatCard icon={UserRound} tone="violet" label={tx("stats.uniqueActors", { defaultValue: "Unique Actors" })} value={visibleUserCount} detail={tx("stats.currentPage", { defaultValue: "On this page" })} />
+        <StatCard icon={ShieldCheck} tone="warning" label={tx("stats.systemEvents", { defaultValue: "System Events" })} value={visibleSystemEvents} detail={tx("stats.currentPage", { defaultValue: "On this page" })} />
+      </StatGrid>
+
+      <FilterPanel>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Filter aria-hidden="true" className="h-4 w-4 text-brand-600" />
+            <h2 className="text-[14px] font-semibold text-foreground">{tx("filters")}</h2>
+          </div>
           {hasFilters && (
             <button
+              type="button"
               onClick={clearFilters}
-              className="ml-auto flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40"
             >
-              <RotateCcw className="h-3 w-3" /> {tx("clearAll")}
+              <RotateCcw aria-hidden="true" className="h-4 w-4" /> {tx("clearAll")}
             </button>
           )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {/* Action Type Filter — searchable single-select */}
           <div>
-            <label className="block text-[11px] font-medium text-muted-foreground mb-1">{tx("actionType")}</label>
+            <span className="mb-1.5 block text-[12px] font-medium text-muted-foreground">{tx("actionType")}</span>
             <ActionTypeSelect
               value={action}
               options={AUDIT_ACTION_VALUES.map((value) => ({ value, label: actionLabel(value) }))}
               onChange={(v) => { setAction(v); setPage(1); }}
+              ariaLabel={tx("actionType") as string}
               searchPlaceholder={tx("searchActions") as string}
               noMatchLabel={tx("noActionMatches") as string}
             />
@@ -249,12 +318,10 @@ export default function AuditPage() {
               Replaces the old separate From/To native date inputs; Apply drives
               start_date / end_date so the query contract is unchanged. */}
           <div>
-            <label className="block text-[11px] font-medium text-muted-foreground mb-1">
-              <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {t("attendance.dateFrom")} &mdash; {t("attendance.dateTo")}</span>
-            </label>
             <DateRangePicker
               from={startDate}
               to={endDate}
+              label={`${t("attendance.dateFrom")} — ${t("attendance.dateTo")}`}
               onApply={(f, to2) => {
                 setStartDate(f);
                 setEndDate(to2);
@@ -264,51 +331,67 @@ export default function AuditPage() {
             />
           </div>
         </div>
-      </div>
+      </FilterPanel>
 
       {/* Results Summary */}
       {hasFilters && meta && (
-        <div className="text-[13px] text-muted-foreground mb-3">
-          {tx("showingResults", { count: logs.length, total: meta.total })}
-          {action && <span className="ml-1">{tx("showingFor")} <span className="font-medium text-muted-foreground">{actionLabel(action)}</span></span>}
-          {startDate && <span className="ml-1">{tx("showingFrom")} <span className="font-medium text-muted-foreground">{startDate}</span></span>}
-          {endDate && <span className="ml-1">{tx("showingTo")} <span className="font-medium text-muted-foreground">{endDate}</span></span>}
+        <div role="status" aria-live="polite" className="flex flex-wrap gap-x-1 text-[13px] text-muted-foreground">
+          <span>{tx("showingResults", { count: logs.length, total: meta.total })}</span>
+          {action && <span>{tx("showingFor")} <strong className="font-semibold text-foreground">{actionLabel(action)}</strong></span>}
+          {startDate && <span>{tx("showingFrom")} <strong className="font-semibold text-foreground">{formatFilterDate(startDate)}</strong></span>}
+          {endDate && <span>{tx("showingTo")} <strong className="font-semibold text-foreground">{formatFilterDate(endDate)}</strong></span>}
         </div>
       )}
 
-      <div className="bg-card rounded-lg border border-border overflow-x-auto -mx-4 lg:mx-0">
-        <table className="min-w-full">
-          <thead className="bg-muted border-b border-border">
+      <SurfacePanel aria-busy={isLoading}>
+        <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+              <History className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-[18px] font-bold text-foreground">{tx("listTitle", { defaultValue: "Audit Events" })}</h2>
+              <p className="text-[12px] text-muted-foreground">{tx("recordsCount", { count: meta?.total ?? logs.length, defaultValue: "{{count}} events" })}</p>
+            </div>
+          </div>
+          {meta && meta.total_pages > 1 && (
+            <p className="text-[13px] tabular-nums text-muted-foreground">{tx("pageOf", { page: meta.page, total_pages: meta.total_pages, total: meta.total })}</p>
+          )}
+        </div>
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[900px]">
+          <caption className="sr-only">{tx("tableCaption", { defaultValue: "Organization audit events" })}</caption>
+          <thead className="border-b border-border bg-slate-50/90 dark:bg-slate-900/50">
             <tr>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{tx("colTime")}</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{tx("colAction")}</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{tx("colUser")}</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{tx("colResource")}</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{tx("colIp")}</th>
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tx("colTime")}</th>
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tx("colAction")}</th>
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tx("colUser")}</th>
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tx("colResource")}</th>
+              <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tx("colIp")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {isLoading ? (
               <>
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <tr key={i} className="animate-pulse">
-                    <td className="px-4 py-2.5"><div className="h-4 w-32 bg-muted rounded" /></td>
-                    <td className="px-4 py-2.5"><div className="h-4 w-24 bg-muted rounded-full" /></td>
-                    <td className="px-4 py-2.5"><div className="h-4 w-16 bg-muted rounded" /></td>
-                    <td className="px-4 py-2.5"><div className="h-4 w-20 bg-muted rounded" /></td>
-                    <td className="px-4 py-2.5"><div className="h-4 w-24 bg-muted rounded" /></td>
+                  <tr key={i} aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
+                    <td className="px-4 py-3"><div className="h-4 w-32 rounded bg-muted" /></td>
+                    <td className="px-4 py-3"><div className="h-6 w-24 rounded-full bg-muted" /></td>
+                    <td className="px-4 py-3"><div className="h-8 w-36 rounded bg-muted" /></td>
+                    <td className="px-4 py-3"><div className="h-4 w-20 rounded bg-muted" /></td>
+                    <td className="px-4 py-3"><div className="h-4 w-24 rounded bg-muted" /></td>
                   </tr>
                 ))}
               </>
             ) : logs.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-12 text-center">
-                  <Search className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
-                  <p className="text-muted-foreground text-[13px]">
+                <td colSpan={5} className="px-6 py-16 text-center">
+                  <Search aria-hidden="true" className="mx-auto mb-3 h-9 w-9 text-muted-foreground/50" />
+                  <p className="text-[14px] font-medium text-foreground">
                     {hasFilters ? tx("noMatchingFilters") : tx("noLogs")}
                   </p>
                   {hasFilters && (
-                    <button onClick={clearFilters} className="text-brand-600 dark:text-brand-400 text-[13px] mt-1 hover:underline">
+                    <button type="button" onClick={clearFilters} className="mt-2 min-h-10 rounded-lg px-3 text-[13px] font-semibold text-brand-600 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40">
                       {tx("clearFilters")}
                     </button>
                   )}
@@ -316,52 +399,71 @@ export default function AuditPage() {
               </tr>
             ) : (
               logs.map((log: any) => (
-                <tr key={log.id} className="hover:bg-muted/50 transition-colors">
-                  <td className="px-4 py-2.5 text-[13px] text-muted-foreground whitespace-nowrap tabular-nums">{formatDate(log.created_at)}</td>
-                  <td className="px-4 py-2.5">
-                    <span className={`text-[11px] px-2 py-1 rounded-md font-mono font-medium ${getActionStyle(log.action)}`}>
-                      {log.action}
+                <tr key={log.id} className="transition-colors hover:bg-muted/50">
+                  <td className="whitespace-nowrap px-4 py-3 text-[13px] tabular-nums text-muted-foreground">{formatDate(log.created_at)}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-md px-2.5 py-1 text-[11px] font-semibold ${getActionStyle(log.action)}`}>
+                      {actionLabel(log.action)}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-[13px] text-muted-foreground">
-                    {log.user_first_name
+                  <td className="px-4 py-3 text-[13px] text-muted-foreground">
+                    <span className="block max-w-64 truncate font-medium text-foreground">
+                      {log.user_first_name
                       ? `${log.user_first_name} ${log.user_last_name || ""}`.trim()
                       : log.user_id
                         ? (tx("userHash", { id: log.user_id }) as string)
                         : (tx("system") as string)}
+                    </span>
                     {log.user_email && (
-                      <span className="block text-[11px] text-muted-foreground">{log.user_email}</span>
+                      <span className="block max-w-64 truncate text-[11px]" title={log.user_email}>{log.user_email}</span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-[13px] text-muted-foreground">
+                  <td className="px-4 py-3 text-[13px] text-muted-foreground">
                     {log.resource_type ? (
-                      <span className="text-[11px]">
+                      <span translate="no" className="break-words text-[12px]">
                         {log.resource_type}
                         {log.resource_id && <span className="text-muted-foreground ml-1">#{log.resource_id}</span>}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground/50">--</span>
+                      <span aria-label={tx("notAvailable", { defaultValue: "Not available" }) as string} className="text-muted-foreground/50">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-[13px] text-muted-foreground font-mono tabular-nums">{log.ip_address || "--"}</td>
+                  <td translate="no" className="px-4 py-3 font-mono text-[13px] tabular-nums text-muted-foreground">{log.ip_address || "—"}</td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
+        </div>
 
         {meta && meta.total_pages > 1 && (
-          <div className="flex items-center justify-between px-4 py-2.5 border-t border-border">
-            <p className="text-[13px] text-muted-foreground tabular-nums">
+          <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[13px] tabular-nums text-muted-foreground">
               {tx("pageOf", { page: meta.page, total_pages: meta.total_pages, total: meta.total })}
             </p>
             <div className="flex gap-2">
-              <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted">{t("common.previous")}</button>
-              <button onClick={() => setPage((p) => p + 1)} disabled={page >= meta.total_pages} className="px-3 py-1 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted">{t("common.next")}</button>
+              <button
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={page === 1}
+                aria-label={t("common.previous")}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
+              >
+                <ChevronLeft aria-hidden="true" className="h-4 w-4" /> {t("common.previous")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPage((current) => current + 1)}
+                disabled={page >= meta.total_pages}
+                aria-label={t("common.next")}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
+              >
+                {t("common.next")} <ChevronRight aria-hidden="true" className="h-4 w-4" />
+              </button>
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </SurfacePanel>
+    </PageShell>
   );
 }

@@ -10,6 +10,8 @@ import { usePermissions } from "@/lib/use-permissions";
 import { useStickyLocationFilter } from "@/lib/use-sticky-location";
 import { showToast } from "@/components/ui/Toast";
 import * as XLSX from "xlsx";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell } from "@/components/ui/PagePattern";
 
 export default function AttendanceDashboardPage() {
   const { t, i18n } = useTranslation();
@@ -334,11 +336,13 @@ export default function AttendanceDashboardPage() {
   ];
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">{t('attendance.dashboardTitle')} <AiBadge label={t('attendance.aiInsights')} /></h1>
-        <p className="text-[13px] text-muted-foreground mt-0.5">{t('attendance.dashboardSubtitle')}</p>
-      </div>
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={BarChart3}
+        title={<span className="inline-flex items-center gap-2">{t('attendance.dashboardTitle')} <AiBadge label={t('attendance.aiInsights')} /></span>}
+        description={t('attendance.dashboardSubtitle')}
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-4">
@@ -1110,7 +1114,7 @@ export default function AttendanceDashboardPage() {
           t={t}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 

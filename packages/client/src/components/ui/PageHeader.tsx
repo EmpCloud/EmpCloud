@@ -15,6 +15,8 @@ type PageHeaderProps = {
     label: string;
   };
   className?: string;
+  /** Use the prominent treatment for primary module screens. */
+  size?: "default" | "prominent";
 };
 
 export function PageHeader({
@@ -25,6 +27,7 @@ export function PageHeader({
   meta,
   backLink,
   className,
+  size = "default",
 }: PageHeaderProps) {
   return (
     <header className={cn("flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between", className)}>
@@ -38,23 +41,26 @@ export function PageHeader({
             {backLink.label}
           </Link>
         )}
-        <div className="flex min-w-0 items-start gap-3">
+        <div className={cn("flex min-w-0 items-start", size === "prominent" ? "gap-4" : "gap-3")}>
           {Icon && (
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-brand-100 bg-brand-50 text-brand-600 dark:border-brand-900/60 dark:bg-brand-950/40 dark:text-brand-300"
+              className={cn(
+                "flex shrink-0 items-center justify-center border border-brand-100 bg-brand-50 text-brand-600 dark:border-brand-900/60 dark:bg-brand-950/40 dark:text-brand-300",
+                size === "prominent" ? "h-14 w-14 rounded-2xl" : "h-10 w-10 rounded-lg",
+              )}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className={cn(size === "prominent" ? "h-7 w-7" : "h-5 w-5")} />
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="text-balance text-xl font-semibold tracking-tight text-foreground">{title}</h1>
-            {description && <p className="mt-0.5 text-pretty text-[13px] text-muted-foreground">{description}</p>}
+            <h1 className={cn("text-balance font-semibold tracking-tight text-foreground", size === "prominent" ? "text-2xl" : "text-xl")}>{title}</h1>
+            {description && <p className={cn("text-pretty text-muted-foreground", size === "prominent" ? "mt-1 text-sm" : "mt-0.5 text-[13px]")}>{description}</p>}
             {meta && <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">{meta}</div>}
           </div>
         </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>}
+      {actions && <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">{actions}</div>}
     </header>
   );
 }
