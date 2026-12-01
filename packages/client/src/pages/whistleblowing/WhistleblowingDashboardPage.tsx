@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import api from "@/api/client";
-import { ShieldAlert, FileText, Clock, CheckCircle, AlertTriangle, TrendingUp } from "lucide-react";
+import { ArrowRight, CheckCircle, Clock, FileSearch, FileText, Loader2, ShieldAlert, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageShell, StatCard, StatGrid, SurfacePanel } from "@/components/ui/PagePattern";
 
 const SEVERITY_COLOR: Record<string, string> = {
   low: "bg-blue-500",
@@ -21,7 +23,7 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function WhistleblowingDashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ["whistleblowing-dashboard"],
     queryFn: () => api.get("/whistleblowing/dashboard").then((r) => r.data.data),
@@ -29,112 +31,144 @@ export default function WhistleblowingDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin h-8 w-8 border-4 border-brand-600 border-t-transparent rounded-full" />
-      </div>
+      <PageShell>
+        <PageHeader
+          title={t("whistleblowingDashboard.header.title")}
+          description={t("whistleblowingDashboard.header.subtitle")}
+          icon={ShieldAlert}
+          size="prominent"
+        />
+        <div className="flex min-h-64 flex-col items-center justify-center gap-3" role="status" aria-live="polite">
+          <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin text-brand-600 motion-reduce:animate-none" />
+          <p className="text-sm text-muted-foreground">{t("common.loading", { defaultValue: "Loading\u2026" })}</p>
+        </div>
+      </PageShell>
     );
   }
 
   if (!data) return null;
 
+  const totalReports = Number(data.total) || 0;
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language, {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    }).format(new Date(value));
+
+  const percentageOfTotal = (count: number) =>
+    totalReports > 0 ? Math.min(100, Math.round((Number(count) / totalReports) * 100)) : 0;
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="h-7 w-7 text-brand-600 dark:text-brand-400" />
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("whistleblowingDashboard.header.title")}</h1>
-            <p className="text-[13px] text-muted-foreground mt-0.5">{t("whistleblowingDashboard.header.subtitle")}</p>
-          </div>
-        </div>
-        <Link
-          to="/whistleblowing/reports"
-          className="px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition text-[13px] font-medium"
-        >
-          {t("whistleblowingDashboard.header.viewAllReports")}
-        </Link>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={t("whistleblowingDashboard.header.title")}
+        description={t("whistleblowingDashboard.header.subtitle")}
+        icon={ShieldAlert}
+        size="prominent"
+        actions={
+          <Link
+            to="/whistleblowing/reports"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          >
+            {t("whistleblowingDashboard.header.viewAllReports")}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        }
+      />
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <Link to="/whistleblowing/reports" className="block text-left w-full bg-card rounded-lg shadow-sm border p-5 hover:border-brand-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <FileText className="h-5 w-5 text-muted-foreground" />
-            <span className="text-[13px] text-muted-foreground">{t("whistleblowingDashboard.stats.totalReports")}</span>
-          </div>
-          <p className="text-3xl font-semibold tabular-nums text-foreground">{data.total}</p>
+      <StatGrid>
+        <Link to="/whistleblowing/reports" className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+          <StatCard className="h-full transition-colors duration-150 hover:border-brand-300" icon={FileText} label={t("whistleblowingDashboard.stats.totalReports")} value={totalReports} tone="brand" />
         </Link>
-        <Link to="/whistleblowing/reports" className="block text-left w-full bg-card rounded-lg shadow-sm border p-5 hover:border-brand-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <Clock className="h-5 w-5 text-yellow-500" />
-            <span className="text-[13px] text-muted-foreground">{t("whistleblowingDashboard.stats.open")}</span>
-          </div>
-          <p className="text-3xl font-semibold tabular-nums text-yellow-600 dark:text-yellow-400">{data.open}</p>
+        <Link to="/whistleblowing/reports" className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+          <StatCard className="h-full transition-colors duration-150 hover:border-amber-300" icon={Clock} label={t("whistleblowingDashboard.stats.open")} value={data.open} tone="warning" />
         </Link>
-        <Link to="/whistleblowing/reports" className="block text-left w-full bg-card rounded-lg shadow-sm border p-5 hover:border-brand-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <CheckCircle className="h-5 w-5 text-green-500" />
-            <span className="text-[13px] text-muted-foreground">{t("whistleblowingDashboard.stats.resolved")}</span>
-          </div>
-          <p className="text-3xl font-semibold tabular-nums text-green-600 dark:text-green-400">{data.resolved}</p>
+        <Link to="/whistleblowing/reports" className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+          <StatCard className="h-full transition-colors duration-150 hover:border-emerald-300" icon={CheckCircle} label={t("whistleblowingDashboard.stats.resolved")} value={data.resolved} tone="success" />
         </Link>
-        <Link to="/whistleblowing/reports" className="block text-left w-full bg-card rounded-lg shadow-sm border p-5 hover:border-brand-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <TrendingUp className="h-5 w-5 text-brand-500" />
-            <span className="text-[13px] text-muted-foreground">{t("whistleblowingDashboard.stats.avgResolution")}</span>
-          </div>
-          <p className="text-3xl font-semibold tabular-nums text-foreground">
-            {data.avg_resolution_days !== null
+        <Link to="/whistleblowing/reports" className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+          <StatCard
+            className="h-full transition-colors duration-150 hover:border-violet-300"
+            icon={TrendingUp}
+            label={t("whistleblowingDashboard.stats.avgResolution")}
+            value={data.avg_resolution_days !== null
               ? t("whistleblowingDashboard.stats.avgResolutionDays", { count: data.avg_resolution_days })
               : t("whistleblowingDashboard.stats.noValue")}
-          </p>
+            tone="violet"
+          />
         </Link>
-      </div>
+      </StatGrid>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* By Severity */}
-        <div className="bg-card rounded-lg shadow-sm border p-5">
-          <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-4">{t("whistleblowingDashboard.section.bySeverity")}</h3>
-          <div className="space-y-3">
+        <SurfacePanel>
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold text-foreground">{t("whistleblowingDashboard.section.bySeverity")}</h2>
+          </div>
+          <div className="space-y-4 p-5">
             {data.by_severity?.map((item: { severity: string; count: number }) => (
-              <div key={item.severity} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className={`h-3 w-3 rounded-full ${SEVERITY_COLOR[item.severity] || "bg-muted-foreground/40"}`} />
-                  <span className="text-[13px] text-muted-foreground capitalize">{t(`whistleblowingDashboard.severity.${item.severity}`, { defaultValue: item.severity })}</span>
+              <div key={item.severity}>
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${SEVERITY_COLOR[item.severity] || "bg-muted-foreground/40"}`} />
+                    <span className="truncate text-sm font-medium text-foreground">{t(`whistleblowingDashboard.severity.${item.severity}`, { defaultValue: item.severity })}</span>
+                  </div>
+                  <span className="text-sm font-semibold tabular-nums text-foreground">{Number(item.count)}</span>
                 </div>
-                <span className="text-[13px] font-semibold tabular-nums text-foreground">{Number(item.count)}</span>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className={`h-full rounded-full ${SEVERITY_COLOR[item.severity] || "bg-muted-foreground/40"}`} style={{ width: `${percentageOfTotal(item.count)}%` }} />
+                </div>
               </div>
             ))}
             {(!data.by_severity || data.by_severity.length === 0) && (
               <p className="text-[13px] text-muted-foreground">{t("whistleblowingDashboard.empty.noData")}</p>
             )}
           </div>
-        </div>
+        </SurfacePanel>
 
         {/* By Category */}
-        <div className="bg-card rounded-lg shadow-sm border p-5">
-          <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-4">{t("whistleblowingDashboard.section.byCategory")}</h3>
-          <div className="space-y-3">
+        <SurfacePanel>
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold text-foreground">{t("whistleblowingDashboard.section.byCategory")}</h2>
+          </div>
+          <div className="space-y-4 p-5">
             {data.by_category?.map((item: { category: string; count: number }) => (
-              <div key={item.category} className="flex items-center justify-between">
-                <span className="text-[13px] text-muted-foreground capitalize">{t(`whistleblowingDashboard.category.${item.category}`, { defaultValue: item.category.replace(/_/g, " ") })}</span>
-                <span className="text-[13px] font-semibold tabular-nums text-foreground">{Number(item.count)}</span>
+              <div key={item.category}>
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <span className="truncate text-sm font-medium text-foreground">{t(`whistleblowingDashboard.category.${item.category}`, { defaultValue: item.category.replace(/_/g, " ") })}</span>
+                  <span className="text-sm font-semibold tabular-nums text-foreground">{Number(item.count)}</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-brand-500" style={{ width: `${percentageOfTotal(item.count)}%` }} />
+                </div>
               </div>
             ))}
             {(!data.by_category || data.by_category.length === 0) && (
               <p className="text-[13px] text-muted-foreground">{t("whistleblowingDashboard.empty.noData")}</p>
             )}
           </div>
-        </div>
+        </SurfacePanel>
       </div>
 
       {/* Recent Reports */}
-      <div className="bg-card rounded-lg shadow-sm border overflow-hidden">
-        <div className="p-5 border-b">
-          <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{t("whistleblowingDashboard.section.recentReports")}</h3>
+      <SurfacePanel>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+              <FileSearch className="h-5 w-5" />
+            </span>
+            <h2 className="truncate text-base font-semibold text-foreground">{t("whistleblowingDashboard.section.recentReports")}</h2>
+          </div>
+          <Link to="/whistleblowing/reports" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-brand-600 transition-colors duration-150 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/40">
+            {t("whistleblowingDashboard.header.viewAllReports")}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
         </div>
         {data.recent && data.recent.length > 0 ? (
-          <table className="w-full">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[880px]">
             <thead className="bg-muted text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-2.5 text-left">{t("whistleblowingDashboard.table.caseNumber")}</th>
@@ -147,9 +181,9 @@ export default function WhistleblowingDashboardPage() {
             </thead>
             <tbody className="divide-y">
               {data.recent.map((r: { id: number; case_number: string; category: string; severity: string; subject: string; status: string; created_at: string }) => (
-                <tr key={r.id} className="hover:bg-muted">
+                <tr key={r.id} className="hover:bg-muted/50 transition-colors duration-150">
                   <td className="px-4 py-2.5">
-                    <Link to={`/whistleblowing/reports/${r.id}`} className="font-mono text-[13px] tabular-nums text-brand-600 dark:text-brand-400 hover:underline">
+                    <Link to={`/whistleblowing/reports/${r.id}`} translate="no" className="rounded-sm font-mono text-[13px] tabular-nums text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400">
                       {r.case_number}
                     </Link>
                   </td>
@@ -164,24 +198,27 @@ export default function WhistleblowingDashboardPage() {
                       {t(`whistleblowingDashboard.severity.${r.severity}`, { defaultValue: r.severity })}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-[13px] text-foreground max-w-xs truncate">{r.subject}</td>
+                  <td className="max-w-xs truncate px-4 py-2.5 text-[13px] font-medium text-foreground" title={r.subject}>{r.subject}</td>
                   <td className="px-4 py-2.5">
                     <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${STATUS_BADGE[r.status] || ""}`}>
                       {t(`whistleblowingDashboard.status.${r.status}`, { defaultValue: r.status.replace(/_/g, " ") })}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-[13px] text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-2.5 text-[13px] text-muted-foreground"><time dateTime={r.created_at} className="tabular-nums">{formatDate(r.created_at)}</time></td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
-          <div className="p-12 text-center text-muted-foreground">
-            <AlertTriangle className="h-8 w-8 mx-auto mb-2" />
-            <p>{t("whistleblowingDashboard.empty.noReports")}</p>
+          <div className="flex min-h-56 flex-col items-center justify-center px-6 py-12 text-center">
+            <span aria-hidden="true" className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <FileSearch className="h-6 w-6" />
+            </span>
+            <h2 className="text-base font-semibold text-foreground">{t("whistleblowingDashboard.empty.noReports")}</h2>
           </div>
         )}
-      </div>
-    </div>
+      </SurfacePanel>
+    </PageShell>
   );
 }

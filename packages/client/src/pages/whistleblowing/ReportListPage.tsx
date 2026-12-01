@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import api from "@/api/client";
 import { Link } from "react-router-dom";
-import { ShieldAlert, Search, Filter } from "lucide-react";
+import { FileSearch, Filter, Loader2, RotateCcw, Search, ShieldAlert } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { FilterPanel, PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
 const STATUS_BADGE: Record<string, string> = {
   submitted: "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300",
@@ -29,7 +31,7 @@ const CATEGORIES = [
 const SEVERITIES = ["low", "medium", "high", "critical"];
 
 export default function ReportListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -56,82 +58,154 @@ export default function ReportListPage() {
 
   const reports = data?.data || [];
   const meta = data?.meta;
+  const activeFilterCount = [statusFilter, categoryFilter, severityFilter, search].filter(Boolean).length;
+  const searchPlaceholder = t("whistleblowing.reports.search").replace("...", "\u2026");
+
+  const submitSearch = () => {
+    setSearch(searchInput.trim());
+    setPage(1);
+  };
+
+  const resetFilters = () => {
+    setStatusFilter("");
+    setCategoryFilter("");
+    setSeverityFilter("");
+    setSearch("");
+    setSearchInput("");
+    setPage(1);
+  };
+
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language, {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    }).format(new Date(value));
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="h-7 w-7 text-brand-600 dark:text-brand-400" />
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("whistleblowing.reports.title")}</h1>
-        </div>
-      </div>
+    <PageShell>
+      <PageHeader
+        title={t("whistleblowing.reports.title")}
+        icon={ShieldAlert}
+        size="prominent"
+        meta={
+          <>
+            <span className="rounded-full border border-border bg-card px-2.5 py-1 font-medium">
+              {meta?.total ?? reports.length} {t("nav.allReports")}
+            </span>
+            {activeFilterCount > 0 && (
+              <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 font-medium text-brand-700 dark:border-brand-900/60 dark:bg-brand-950/40 dark:text-brand-300">
+                {activeFilterCount} {t("whistleblowing.reports.filters").replace(":", "")}
+              </span>
+            )}
+          </>
+        }
+      />
 
       {/* Filters */}
-      <div className="bg-card rounded-lg shadow-sm border p-4 mb-4">
-        <div className="flex flex-wrap gap-3 items-center">
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-muted-foreground" />
-            <span className="text-[13px] text-muted-foreground">{t("whistleblowing.reports.filters")}</span>
-          </div>
+      <FilterPanel aria-label={t("whistleblowing.reports.filters")}>
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Filter aria-hidden="true" className="h-4 w-4 text-brand-600" />
+          <span>{t("whistleblowing.reports.filters").replace(":", "")}</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(150px,0.8fr)_minmax(170px,1fr)_minmax(150px,0.8fr)_minmax(280px,1.6fr)_auto]">
+          <label className="sr-only" htmlFor="report-status-filter">{t("whistleblowing.reports.allStatuses")}</label>
           <select
+            id="report-status-filter"
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="border border-border rounded-md px-3 py-1.5 text-[13px] bg-card text-foreground"
+            className="min-h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <option value="">{t("whistleblowing.reports.allStatuses")}</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>{t(`whistleblowing.reports.status.${s}`)}</option>
             ))}
           </select>
+          <label className="sr-only" htmlFor="report-category-filter">{t("whistleblowing.reports.allCategories")}</label>
           <select
+            id="report-category-filter"
             value={categoryFilter}
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-            className="border border-border rounded-md px-3 py-1.5 text-[13px] bg-card text-foreground"
+            className="min-h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <option value="">{t("whistleblowing.reports.allCategories")}</option>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>{t(`whistleblowing.reports.category.${c}`)}</option>
             ))}
           </select>
+          <label className="sr-only" htmlFor="report-severity-filter">{t("whistleblowing.reports.allSeverities")}</label>
           <select
+            id="report-severity-filter"
             value={severityFilter}
             onChange={(e) => { setSeverityFilter(e.target.value); setPage(1); }}
-            className="border border-border rounded-md px-3 py-1.5 text-[13px] bg-card text-foreground"
+            className="min-h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <option value="">{t("whistleblowing.reports.allSeverities")}</option>
             {SEVERITIES.map((s) => (
               <option key={s} value={s}>{t(`whistleblowing.reports.severity.${s}`)}</option>
             ))}
           </select>
-          <div className="flex gap-2 ml-auto">
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") { setSearch(searchInput); setPage(1); } }}
-              placeholder={t("whistleblowing.reports.search")}
-              className="border border-border rounded-lg px-3 py-1.5 text-[13px] w-48 bg-card text-foreground"
-            />
+          <form
+            className="flex min-w-0 gap-2 sm:col-span-2 xl:col-span-1"
+            onSubmit={(event) => { event.preventDefault(); submitSearch(); }}
+          >
+            <label className="sr-only" htmlFor="report-search">{searchPlaceholder}</label>
+            <div className="relative min-w-0 flex-1">
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                id="report-search"
+                name="report-search"
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={searchPlaceholder}
+                autoComplete="off"
+                className="min-h-11 w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              />
+            </div>
             <button
-              onClick={() => { setSearch(searchInput); setPage(1); }}
-              className="p-1.5 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition"
+              type="submit"
+              aria-label={searchPlaceholder}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-brand-600 px-3 text-white shadow-sm transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
             >
-              <Search className="h-4 w-4" />
+              <Search aria-hidden="true" className="h-4 w-4" />
             </button>
-          </div>
+          </form>
+          <button
+            type="button"
+            onClick={resetFilters}
+            disabled={activeFilterCount === 0 && !searchInput}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <RotateCcw aria-hidden="true" className="h-4 w-4" />
+            {t("common.reset", { defaultValue: "Reset" })}
+          </button>
         </div>
-      </div>
+      </FilterPanel>
 
       {/* Table */}
-      <div className="bg-card rounded-lg shadow-sm border overflow-hidden">
+      <SurfacePanel>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+              <FileSearch className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-semibold text-foreground">{t("whistleblowing.reports.title")}</h2>
+              <p className="text-xs text-muted-foreground tabular-nums">{meta?.total ?? reports.length} {t("nav.allReports")}</p>
+            </div>
+          </div>
+        </div>
         {isLoading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin h-8 w-8 border-4 border-brand-600 border-t-transparent rounded-full" />
+          <div className="flex min-h-64 flex-col items-center justify-center gap-3" role="status" aria-live="polite">
+            <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin text-brand-600 motion-reduce:animate-none" />
+            <p className="text-sm text-muted-foreground">{t("common.loading", { defaultValue: "Loading\u2026" })}</p>
           </div>
         ) : reports.length > 0 ? (
           <>
-            <table className="w-full">
-              <thead className="bg-muted text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[980px]">
+                <thead className="bg-muted text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colCase")}</th>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colCategory")}</th>
@@ -142,14 +216,15 @@ export default function ReportListPage() {
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colStatus")}</th>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colDate")}</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y">
+                </thead>
+                <tbody className="divide-y">
                 {reports.map((r: any) => (
-                  <tr key={r.id} className="hover:bg-muted/50 transition-colors">
+                  <tr key={r.id} className="hover:bg-muted/50 transition-colors duration-150">
                     <td className="px-4 py-2.5">
                       <Link
                         to={`/whistleblowing/reports/${r.id}`}
-                        className="font-mono text-[13px] tabular-nums text-brand-600 dark:text-brand-400 hover:underline"
+                        translate="no"
+                        className="rounded-sm font-mono text-[13px] tabular-nums text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400"
                       >
                         {r.case_number}
                       </Link>
@@ -162,7 +237,7 @@ export default function ReportListPage() {
                         {t(`whistleblowing.reports.severity.${r.severity}`, { defaultValue: r.severity })}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-[13px] text-foreground max-w-xs truncate">{r.subject}</td>
+                    <td className="max-w-xs truncate px-4 py-2.5 text-[13px] font-medium text-foreground" title={r.subject}>{r.subject}</td>
                     <td className="px-4 py-2.5 text-[13px]">
                       {r.is_anonymous ? (
                         <span className="text-green-600 dark:text-green-400 font-medium">{t("whistleblowing.reports.yes")}</span>
@@ -179,12 +254,13 @@ export default function ReportListPage() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-[13px] text-muted-foreground">
-                      {new Date(r.created_at).toLocaleDateString()}
+                      <time dateTime={r.created_at} className="tabular-nums">{formatDate(r.created_at)}</time>
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
 
             {/* Pagination */}
             {meta && meta.total_pages > 1 && (
@@ -196,14 +272,14 @@ export default function ReportListPage() {
                   <button
                     onClick={() => setPage(page - 1)}
                     disabled={page === 1}
-                    className="px-3 py-1 text-[13px] bg-card border rounded-md disabled:opacity-50"
+                    className="min-h-9 rounded-md border bg-card px-3 text-[13px] font-medium transition-colors duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   >
                     {t("whistleblowing.reports.previous")}
                   </button>
                   <button
                     onClick={() => setPage(page + 1)}
                     disabled={page >= meta.total_pages}
-                    className="px-3 py-1 text-[13px] bg-card border rounded-md disabled:opacity-50"
+                    className="min-h-9 rounded-md border bg-card px-3 text-[13px] font-medium transition-colors duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   >
                     {t("whistleblowing.reports.next")}
                   </button>
@@ -212,9 +288,24 @@ export default function ReportListPage() {
             )}
           </>
         ) : (
-          <div className="p-12 text-center text-muted-foreground">{t("whistleblowing.reports.noReports")}</div>
+          <div className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
+            <span aria-hidden="true" className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <FileSearch className="h-6 w-6" />
+            </span>
+            <h2 className="text-base font-semibold text-foreground">{t("whistleblowing.reports.noReports")}</h2>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                {t("common.reset", { defaultValue: "Reset" })}
+              </button>
+            )}
+          </div>
         )}
-      </div>
-    </div>
+      </SurfacePanel>
+    </PageShell>
   );
 }
