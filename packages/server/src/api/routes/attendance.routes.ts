@@ -888,7 +888,7 @@ router.post(
         // HR is recording attendance on behalf, often retroactively (an
         // employee brings sick-leave documentation a week or two later).
         // The 7-day employee-side guard does not apply here.
-        { skipBackdateCheck: true },
+        { skipBackdateCheck: true, allowNonWorkingDay: true },
       );
 
       const approved = await leaveApplicationService.approveLeave(
