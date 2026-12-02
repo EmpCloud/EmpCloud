@@ -632,23 +632,14 @@ export default function AttendanceGridPage() {
             </caption>
             <thead className="sticky top-0 z-10 bg-gray-50 dark:bg-gray-800">
               <tr>
-                <th scope="col" className="sticky left-0 z-30 w-[208px] min-w-[208px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                <th scope="col" className="sticky left-0 z-30 w-[190px] min-w-[190px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
                   {t("attendance.grid.employeeName")}
-                </th>
-                <th scope="col" className="sticky left-[208px] z-30 w-[155px] min-w-[155px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  {t("attendance.grid.location")}
-                </th>
-                <th scope="col" className="sticky left-[363px] z-30 w-[165px] min-w-[165px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  {t("attendance.grid.department")}
-                </th>
-                <th scope="col" className="sticky left-[528px] z-30 w-[137px] min-w-[137px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-left font-semibold uppercase tracking-wide text-gray-600 shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  {t("attendance.grid.employeeCode")}
                 </th>
                 {data.days.map((d) => (
                   <th
                     key={d.date}
                     scope="col"
-                    className="w-[52px] min-w-[52px] border-b border-r border-gray-200 px-1 py-2 text-center font-semibold text-gray-600 dark:border-gray-700 dark:text-gray-300"
+                    className="w-[44px] min-w-[44px] border-b border-r border-gray-200 px-0.5 py-2 text-center font-semibold text-gray-600 dark:border-gray-700 dark:text-gray-300"
                     title={d.date}
                   >
                     <span className="block text-[11px] font-bold text-gray-800 dark:text-gray-100">{d.day}</span>
@@ -693,7 +684,7 @@ export default function AttendanceGridPage() {
               {filteredEmployees.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={data.days.length + 11}
+                    colSpan={data.days.length + 8}
                     className="px-4 py-8 text-center text-gray-400 dark:text-gray-500"
                   >
                     {data.employees.length === 0
@@ -706,26 +697,11 @@ export default function AttendanceGridPage() {
                   const summary = summaryFor(emp);
                   return (
                     <tr key={emp.user_id} className="group hover:bg-gray-50 dark:hover:bg-gray-800/40">
-                      <th scope="row" className="sticky left-0 z-20 w-[208px] min-w-[208px] border-b border-r border-gray-200 bg-white px-3 py-2.5 text-left text-gray-900 group-hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:group-hover:bg-gray-800">
+                      <th scope="row" className="sticky left-0 z-20 w-[190px] min-w-[190px] border-b border-r border-gray-200 bg-white px-3 py-2.5 text-left text-gray-900 shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] group-hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:group-hover:bg-gray-800">
                         <div className="font-semibold">
                           {emp.first_name} {emp.last_name}
                         </div>
                       </th>
-                      <td className="sticky left-[208px] z-20 w-[155px] min-w-[155px] border-b border-r border-gray-200 bg-white px-3 py-2.5 text-gray-600 group-hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:group-hover:bg-gray-800">
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin aria-hidden="true" className="h-3.5 w-3.5 text-blue-500" />
-                          {emp.location || "—"}
-                        </span>
-                      </td>
-                      <td className="sticky left-[363px] z-20 w-[165px] min-w-[165px] border-b border-r border-gray-200 bg-white px-3 py-2.5 text-gray-600 group-hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:group-hover:bg-gray-800">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Building2 aria-hidden="true" className="h-3.5 w-3.5 text-blue-500" />
-                          {emp.department || "—"}
-                        </span>
-                      </td>
-                      <td className="sticky left-[528px] z-20 w-[137px] min-w-[137px] border-b border-r border-gray-200 bg-white px-3 py-2.5 font-medium tabular-nums text-gray-700 shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] group-hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:group-hover:bg-gray-800">
-                        {emp.emp_code || "—"}
-                      </td>
                       {data.days.map((d) => {
                         const stored = emp.days[d.date] || "";
                         const code = cellCode(emp.user_id, d.date, stored);
@@ -867,8 +843,8 @@ export default function AttendanceGridPage() {
                 {FOOTER_ROWS.map((row) => (
                   <tr key={row.code} className="border-t border-gray-200 dark:border-gray-700">
                     <td
-                      colSpan={4}
-                      className={`sticky left-0 z-20 min-w-[665px] border-r border-gray-200 bg-gray-50 px-3 py-1.5 text-left text-[11px] font-semibold shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] dark:border-gray-700 dark:bg-gray-800 ${row.cls}`}
+                      colSpan={1}
+                      className={`sticky left-0 z-20 min-w-[190px] border-r border-gray-200 bg-gray-50 px-3 py-1.5 text-left text-[11px] font-semibold shadow-[4px_0_8px_-6px_rgba(15,23,42,0.45)] dark:border-gray-700 dark:bg-gray-800 ${row.cls}`}
                     >
                       {t("attendance.grid.totalRow", { code: row.code, label: row.label })}
                     </td>

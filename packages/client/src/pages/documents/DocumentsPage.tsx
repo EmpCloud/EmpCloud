@@ -14,9 +14,15 @@ import {
   Clock,
   X,
   Users,
+  Download,
+  Trash2,
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { showToast } from "@/components/ui/Toast";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { PageShell } from "@/components/ui/PagePattern";
 
 // --- Hooks ---
 
@@ -121,6 +127,9 @@ export default function DocumentsPage() {
   const [activeTab, setActiveTab] = useState<DocTab>("all");
   const [rejectingId, setRejectingId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [selectedDocIds, setSelectedDocIds] = useState<number[]>([]);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [bulkDeleteIds, setBulkDeleteIds] = useState<number[]>([]);
   // Confirm-delete dialog state (replaces window.confirm for deleting a document).
   const [deleteDocId, setDeleteDocId] = useState<number | null>(null);
 
@@ -143,6 +152,30 @@ export default function DocumentsPage() {
   const verifyDoc = useVerifyDocument();
   const rejectDoc = useRejectDocument();
   const deleteDoc = useDeleteDocument();
+
+  const allVisibleSelected = docs.length > 0 && docs.every((doc: any) => selectedDocIds.includes(doc.id));
+
+  const toggleDocumentSelection = (id: number) => {
+    setSelectedDocIds((current) =>
+      current.includes(id) ? current.filter((docId) => docId !== id) : [...current, id],
+    );
+  };
+
+  const toggleAllVisibleDocuments = () => {
+    const visibleIds = docs.map((doc: any) => doc.id);
+    setSelectedDocIds((current) =>
+      allVisibleSelected
+        ? current.filter((id) => !visibleIds.includes(id))
+        : Array.from(new Set([...current, ...visibleIds])),
+    );
+  };
+
+  const downloadSelectedDocuments = async () => {
+    const selectedDocs = docs.filter((doc: any) => selectedDocIds.includes(doc.id));
+    for (const doc of selectedDocs) {
+      await handleDownload(doc.id, doc.name);
+    }
+  };
 
   // Fetch users for employee dropdown
   const [employeeSearch, setEmployeeSearch] = useState("");
@@ -247,13 +280,16 @@ export default function DocumentsPage() {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <PageShell>
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("documents.page.title")}</h1>
-          <p className="text-muted-foreground mt-1">{t("documents.page.subtitle")}</p>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight text-foreground">
+            {t("documents.page.title")}
+          </h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">{t("documents.page.subtitle")}</p>
         </div>
         <button
+          type="button"
           onClick={() => {
             setShowUpload(!showUpload);
             // Clear previous upload error/warning when toggling the form
@@ -267,70 +303,70 @@ export default function DocumentsPage() {
               setEmployeeSearch("");
             }
           }}
-          className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 sm:w-auto"
         >
-          <Upload className="h-4 w-4" /> {t("documents.page.uploadDocument")}
+          <Upload aria-hidden="true" className="h-4 w-4" /> {t("documents.page.uploadDocument")}
         </button>
-      </div>
+      </header>
 
       {/* Missing-mandatory banner — surface compliance gap without making admins hunt for it.
           Shown only when there are outstanding mandatory-doc requirements and the user is not
           already looking at the mandatory tab (so it acts as a CTA, not a redundant header). */}
       {missingCount > 0 && activeTab !== "mandatory" && (
-        <div className="mb-6 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-lg p-4 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+        <section className="flex flex-col gap-4 rounded-xl border border-rose-200 bg-rose-50/80 p-4 shadow-sm dark:border-rose-900/50 dark:bg-rose-950/30 sm:flex-row sm:items-center">
+          <span aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
+            <AlertTriangle className="h-5 w-5" />
+          </span>
           <div className="flex-1">
-            <p className="text-[13px] font-medium text-red-800 dark:text-red-200">
+            <p className="text-[14px] font-semibold text-rose-800 dark:text-rose-200">
               {t("documents.page.mandatoryOutstanding", { count: missingCount })}
             </p>
-            <p className="text-xs text-red-700 dark:text-red-300 mt-0.5">
+            <p className="mt-0.5 text-[12px] text-rose-700 dark:text-rose-300">
               {t("documents.page.mandatoryOutstandingHint")}
             </p>
           </div>
           <button
+            type="button"
             onClick={() => setActiveTab("mandatory")}
-            className="text-xs font-medium text-red-700 dark:text-red-300 hover:text-red-900 underline shrink-0"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-rose-200 bg-card px-4 text-[13px] font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-950/50"
           >
             {t("documents.page.reviewNow")}
           </button>
-        </div>
+        </section>
       )}
 
       {/* Alert Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <button onClick={() => setActiveTab("all")} className={`bg-card rounded-lg border p-4 text-left transition ${activeTab === "all" ? "border-brand-300 ring-1 ring-brand-200" : "border-border"}`}>
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-md bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center">
-              <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-semibold tabular-nums leading-none text-foreground">{meta?.total ?? 0}</p>
-              <p className="text-[13px] text-muted-foreground">{t("documents.page.totalDocuments")}</p>
-            </div>
-          </div>
-        </button>
-        <button onClick={() => setActiveTab("expiring")} className={`bg-card rounded-lg border p-4 text-left transition ${activeTab === "expiring" ? "border-orange-300 ring-1 ring-orange-200" : "border-orange-200"}`}>
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-md bg-orange-50 dark:bg-orange-950/40 flex items-center justify-center">
-              <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-semibold tabular-nums leading-none text-orange-600 dark:text-orange-400">{expiringCount}</p>
-              <p className="text-[13px] text-muted-foreground">{t("documents.page.expiring30")}</p>
-            </div>
-          </div>
-        </button>
-        <button onClick={() => setActiveTab("mandatory")} className={`bg-card rounded-lg border p-4 text-left transition ${activeTab === "mandatory" ? "border-red-300 ring-1 ring-red-200" : "border-red-200"}`}>
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-md bg-red-50 dark:bg-red-950/40 flex items-center justify-center">
-              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-semibold tabular-nums leading-none text-red-600 dark:text-red-400">{missingCount}</p>
-              <p className="text-[13px] text-muted-foreground">{t("documents.page.missingMandatory")}</p>
-            </div>
-          </div>
-        </button>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {[
+          { tab: "all" as DocTab, label: t("documents.page.totalDocuments"), value: meta?.total ?? 0, detail: t("documents.page.subtitle"), icon: FileText, border: "border-blue-200", bg: "bg-blue-50/65", iconBg: "bg-blue-100 text-blue-600", valueColor: "text-blue-900", bars: "bg-blue-300" },
+          { tab: "expiring" as DocTab, label: t("documents.page.expiring30"), value: expiringCount, detail: t("documents.page.expiringHeading"), icon: Clock, border: "border-amber-200", bg: "bg-amber-50/65", iconBg: "bg-amber-100 text-amber-600", valueColor: "text-amber-700", bars: "bg-amber-300" },
+          { tab: "mandatory" as DocTab, label: t("documents.page.missingMandatory"), value: missingCount, detail: t("documents.page.mandatoryOutstandingHint"), icon: AlertTriangle, border: "border-rose-200", bg: "bg-rose-50/65", iconBg: "bg-rose-100 text-rose-600", valueColor: "text-rose-700", bars: "bg-rose-300" },
+        ].map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.tab}
+              type="button"
+              onClick={() => setActiveTab(card.tab)}
+              aria-pressed={activeTab === card.tab}
+              className={`relative min-h-[88px] overflow-hidden rounded-xl border p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 ${card.border} ${card.bg} ${activeTab === card.tab ? "ring-2 ring-brand-500/20" : ""}`}
+            >
+              <div className="flex items-center gap-4">
+                <span className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
+                  <Icon aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className={`text-[24px] font-bold leading-none ${card.valueColor}`}>{card.value}</p>
+                  <p className="mt-1 text-[13px] font-medium text-slate-700 dark:text-slate-200">{card.label}</p>
+                  <p className="mt-0.5 max-w-[300px] truncate text-[11px] text-muted-foreground">{card.detail}</p>
+                </div>
+              </div>
+              <span aria-hidden="true" className="absolute bottom-4 right-5 flex h-7 items-end gap-1 opacity-80">
+                {[10, 16, 22, 29].map((height) => <span key={height} className={`w-1.5 rounded-t-sm ${card.bars}`} style={{ height }} />)}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Reject Modal */}
@@ -582,73 +618,140 @@ export default function DocumentsPage() {
       {/* Tab: All Documents */}
       {activeTab === "all" && (
         <>
-          {/* Filters */}
-          <div className="flex gap-4 mb-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          {/* Compact filter row mirrors the document-management reference. */}
+          <section className="rounded-xl border border-border bg-card p-3 shadow-sm">
+            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(320px,1fr)_220px_auto]">
+            <label className="relative block">
+              <span className="sr-only">{t("documents.page.searchPlaceholder")}</span>
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
               <input
-                type="text"
+                type="search"
+                autoComplete="off"
                 value={searchText}
                 onChange={(e) => { setSearchText(e.target.value); setPage(1); }}
-                className="bg-card text-foreground w-full pl-10 pr-4 py-2 border border-border rounded-md text-[13px]"
+                className="h-10 w-full rounded-lg border border-border bg-card pl-11 pr-4 text-[13px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
                 placeholder={t("documents.page.searchPlaceholder")}
               />
-            </div>
-            <select
-              value={filterCategory}
-              onChange={(e) => { setFilterCategory(e.target.value); setPage(1); }}
-              className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px]"
+            </label>
+            <label className="relative block min-w-0">
+              <span className="sr-only">{t("documents.page.fieldCategory")}</span>
+              <select
+                value={filterCategory}
+                onChange={(e) => { setFilterCategory(e.target.value); setPage(1); }}
+                className="h-10 w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              >
+                <option value="">{t("documents.page.allCategories")}</option>
+                {(categories || []).map((c: any) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowMoreFilters((current) => !current)}
+              aria-expanded={showMoreFilters}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
             >
-              <option value="">{t("documents.page.allCategories")}</option>
-              {(categories || []).map((c: any) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
+              <SlidersHorizontal aria-hidden="true" className="h-4 w-4" /> {t("documents.page.moreFilters", "More Filters")}
+            </button>
+            </div>
+            {showMoreFilters && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                <span className="mr-1 text-[12px] font-medium text-muted-foreground">{t("documents.page.quickViews", "Quick views")}</span>
+                <button type="button" onClick={() => setActiveTab("expiring")} className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[12px] font-medium text-amber-700 hover:bg-amber-100">
+                  {t("documents.page.expiring30")} ({expiringCount})
+                </button>
+                <button type="button" onClick={() => setActiveTab("mandatory")} className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-[12px] font-medium text-rose-700 hover:bg-rose-100">
+                  {t("documents.page.missingMandatory")} ({missingCount})
+                </button>
+                {(searchText || filterCategory) && (
+                  <button type="button" onClick={() => { setSearchText(""); setFilterCategory(""); setPage(1); }} className="ml-auto text-[12px] font-semibold text-brand-600 hover:text-brand-700">
+                    {t("common.reset")}
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
 
           {/* Documents Table */}
-          <div className="bg-card rounded-lg border border-border overflow-x-auto -mx-4 lg:mx-0">
-            <table className="min-w-full">
-              <thead className="bg-muted border-b border-border">
+          <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <div className="flex min-h-12 flex-wrap items-center gap-3 border-b border-border px-4 py-2.5">
+              <label className="inline-flex items-center gap-2 text-[12px] font-medium text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={allVisibleSelected}
+                  onChange={toggleAllVisibleDocuments}
+                  aria-label={t("documents.page.selectAll", "Select all documents")}
+                  className="h-4 w-4 rounded border-border text-brand-600 focus:ring-brand-500"
+                />
+                {selectedDocIds.length} {t("documents.page.selected", "selected")}
+              </label>
+              <span className="h-5 w-px bg-border" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={downloadSelectedDocuments}
+                disabled={selectedDocIds.length === 0}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-100 px-3 text-[12px] font-semibold text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-800 dark:text-slate-300"
+              >
+                <Download aria-hidden="true" className="h-3.5 w-3.5" /> {t("documents.page.download")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBulkDeleteIds(selectedDocIds)}
+                disabled={selectedDocIds.length === 0}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-100 px-3 text-[12px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-800 dark:text-slate-300"
+              >
+                <Trash2 aria-hidden="true" className="h-3.5 w-3.5" /> {t("documents.page.delete")}
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+            <table className="min-w-[1120px] w-full">
+              <caption className="sr-only">{t("documents.page.subtitle")}</caption>
+              <thead className="border-b border-border bg-slate-50/90 dark:bg-slate-900/50">
                 <tr>
-                  <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t("documents.page.colDocument")}</th>
-                  <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t("documents.page.colEmployee")}</th>
-                  <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t("documents.page.colCategory")}</th>
-                  <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t("documents.page.colExpiry")}</th>
-                  <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t("documents.page.colStatus")}</th>
-                  <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t("documents.page.colActions")}</th>
+                  <th scope="col" className="w-12 px-4 py-3 text-left">
+                    <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisibleDocuments} aria-label={t("documents.page.selectAll", "Select all documents")} className="h-4 w-4 rounded border-border text-brand-600 focus:ring-brand-500" />
+                  </th>
+                  {["colDocument", "colEmployee", "colCategory", "colExpiry", "colStatus", "colActions"].map((key) => (
+                    <th key={key} scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t(`documents.page.${key}`)}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {isLoading ? (
-                  <tr><td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">{t("documents.page.loading")}</td></tr>
+                  <tr><td colSpan={7} className="px-6 py-10 text-center text-muted-foreground">{t("documents.page.loading")}</td></tr>
                 ) : docs.length === 0 ? (
-                  <tr><td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">{t("documents.page.noDocuments")}</td></tr>
+                  <tr><td colSpan={7} className="px-6 py-10 text-center text-muted-foreground">{t("documents.page.noDocuments")}</td></tr>
                 ) : (
                   docs.map((doc: any) => (
-                    <tr key={doc.id} className="hover:bg-muted/50 transition-colors">
-                      <td className="px-4 py-2.5">
+                    <tr key={doc.id} className="h-[66px] transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/30">
+                      <td className="px-4 py-3">
+                        <input type="checkbox" checked={selectedDocIds.includes(doc.id)} onChange={() => toggleDocumentSelection(doc.id)} aria-label={`${t("documents.page.select", "Select")} ${doc.name}`} className="h-4 w-4 rounded border-border text-brand-600 focus:ring-brand-500" />
+                      </td>
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <FileText className="h-5 w-5 text-muted-foreground" />
+                          <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+                            <FileText className="h-4 w-4" />
+                          </span>
                           <div>
                             <p className="text-sm font-medium text-foreground">{doc.name}</p>
                             <p className="text-xs text-muted-foreground">{doc.mime_type} &middot; {doc.file_size ? `${(doc.file_size / 1024).toFixed(0)} KB` : ""}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 text-sm text-muted-foreground">
+                      <td className="px-4 py-3 text-sm text-muted-foreground">
                         {doc.user_first_name} {doc.user_last_name}
                         {doc.user_emp_code && <span className="text-muted-foreground ml-1">({doc.user_emp_code})</span>}
                       </td>
-                      <td className="px-4 py-2.5">
-                        <span className="text-[11px] bg-muted text-muted-foreground px-2 py-0.5 rounded-md">{doc.category_name}</span>
+                      <td className="px-4 py-3">
+                        <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-medium text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">{doc.category_name}</span>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-3">
                         <span className={`text-sm ${getExpiryClass(doc.expires_at)}`}>
                           {doc.expires_at ? new Date(doc.expires_at).toLocaleDateString() : "--"}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-3">
                         {getStatusBadge(doc)}
                         {doc.verification_status === "rejected" && doc.rejection_reason && (
                           <p className="text-xs text-red-500 mt-1 max-w-[200px] truncate" title={doc.rejection_reason}>
@@ -656,43 +759,54 @@ export default function DocumentsPage() {
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-2.5">
-                        <div className="flex items-center gap-2">
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                           <button
+                            type="button"
                             onClick={() => handleDownload(doc.id, doc.name)}
-                            className="text-xs text-brand-600 dark:text-brand-400 hover:text-brand-800 font-medium"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:text-brand-400"
                           >
+                            <Download aria-hidden="true" className="h-3.5 w-3.5" />
                             {t("documents.page.download")}
                           </button>
                           {isHR && !doc.is_verified && doc.verification_status !== "rejected" && (
                             <>
                               <button
+                                type="button"
                                 onClick={() => verifyDoc.mutate({ id: doc.id, is_verified: true })}
-                                className="text-xs text-green-600 dark:text-green-400 hover:text-green-800 font-medium"
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-emerald-600 transition-colors hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:text-emerald-400"
                               >
+                                <CheckCircle aria-hidden="true" className="h-3.5 w-3.5" />
                                 {t("documents.page.verify")}
                               </button>
                               <button
+                                type="button"
                                 onClick={() => setRejectingId(doc.id)}
-                                className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 font-medium"
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-rose-600 transition-colors hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 dark:text-rose-400"
                               >
+                                <XCircle aria-hidden="true" className="h-3.5 w-3.5" />
                                 {t("documents.page.reject")}
                               </button>
                             </>
                           )}
                           {isHR && doc.verification_status === "rejected" && (
                             <button
+                              type="button"
                               onClick={() => verifyDoc.mutate({ id: doc.id, is_verified: true })}
-                              className="text-xs text-green-600 dark:text-green-400 hover:text-green-800 font-medium"
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-emerald-600 transition-colors hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:text-emerald-400"
                             >
+                              <CheckCircle aria-hidden="true" className="h-3.5 w-3.5" />
                               {t("documents.page.verify")}
                             </button>
                           )}
                           {isHR && (
                             <button
+                              type="button"
                               onClick={() => setDeleteDocId(doc.id)}
-                              className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 font-medium"
+                              aria-label={`${t("documents.page.delete")}: ${doc.name}`}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-xs font-semibold text-rose-600 transition-colors hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 dark:text-rose-400"
                             >
+                              <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                               {t("documents.page.delete")}
                             </button>
                           )}
@@ -703,32 +817,37 @@ export default function DocumentsPage() {
                 )}
               </tbody>
             </table>
+            </div>
 
             {/* Pagination */}
-            {meta && meta.total_pages > 1 && (
-              <div className="flex items-center justify-between px-6 py-3 border-t border-border">
+              <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-4 py-3 sm:flex-row">
                 <p className="text-[13px] text-muted-foreground">
-                  {t("documents.page.pageOf", { page: meta.page, total_pages: meta.total_pages, total: meta.total })}
+                  {t("documents.page.pageOf", { page: meta?.page || 1, total_pages: meta?.total_pages || 1, total: meta?.total || 0 })}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="mr-2 rounded-lg border border-border bg-card px-3 py-2 text-[12px] text-muted-foreground">10 {t("documents.page.perPage", "per page")}</span>
                   <button
+                    type="button"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="bg-card text-foreground px-3 py-1.5 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted transition-colors"
+                    aria-label={t("documents.page.previous")}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
                   >
-                    {t("documents.page.previous")}
+                    <ChevronLeft aria-hidden="true" className="h-4 w-4" />
                   </button>
+                  <span className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg bg-brand-600 px-3 text-[13px] font-semibold text-white">{meta?.page || 1}</span>
                   <button
+                    type="button"
                     onClick={() => setPage((p) => p + 1)}
-                    disabled={page >= meta.total_pages}
-                    className="bg-card text-foreground px-3 py-1.5 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted transition-colors"
+                    disabled={!meta || page >= meta.total_pages}
+                    aria-label={t("documents.page.next")}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
                   >
-                    {t("documents.page.next")}
+                    <ChevronRight aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>
               </div>
-            )}
-          </div>
+          </section>
         </>
       )}
 
@@ -748,6 +867,23 @@ export default function DocumentsPage() {
         }}
         onCancel={() => setDeleteDocId(null)}
       />
-    </div>
+      <ConfirmDialog
+        open={bulkDeleteIds.length > 0}
+        title={t("documents.page.deleteTitle")}
+        description={t("documents.page.deleteSelectedDesc", {
+          count: bulkDeleteIds.length,
+          defaultValue: `Delete ${bulkDeleteIds.length} selected document(s)? This action cannot be undone.`,
+        })}
+        confirmText={t("documents.page.delete")}
+        variant="danger"
+        loading={deleteDoc.isPending}
+        onConfirm={async () => {
+          await Promise.all(bulkDeleteIds.map((id) => deleteDoc.mutateAsync(id)));
+          setSelectedDocIds([]);
+          setBulkDeleteIds([]);
+        }}
+        onCancel={() => setBulkDeleteIds([])}
+      />
+    </PageShell>
   );
 }
