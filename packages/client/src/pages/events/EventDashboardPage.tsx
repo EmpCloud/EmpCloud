@@ -18,6 +18,8 @@ import {
   Trash2,
   Pencil,
   Loader2,
+  ArrowRight,
+  CalendarX2,
 } from "lucide-react";
 
 const EVENT_TYPES = [
@@ -45,7 +47,7 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
 };
 
 export default function EventDashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showForm, setShowForm] = useState(false);
   // When set, the form is editing an existing event (PUT) rather than creating one (POST).
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -170,6 +172,12 @@ export default function EventDashboardPage() {
 
   const [dateError, setDateError] = useState("");
 
+  const openCreateForm = () => {
+    setEditingId(null);
+    setShowForm(true);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setDateError("");
@@ -226,8 +234,7 @@ export default function EventDashboardPage() {
               if (showForm) {
                 resetForm();
               } else {
-                setEditingId(null);
-                setShowForm(true);
+                openCreateForm();
               }
             }}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
@@ -238,28 +245,42 @@ export default function EventDashboardPage() {
       />
 
       {/* Stats Cards */}
-      {!isLoading && dashboard && (
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("eventDashboard.upcoming.loading")}>
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="h-[124px] animate-pulse rounded-xl border border-border bg-card p-5">
+              <div className="mb-5 h-10 w-10 rounded-lg bg-muted" />
+              <div className="mb-2 h-6 w-12 rounded bg-muted" />
+              <div className="h-3 w-28 rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+      ) : dashboard ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {([
-            { label: t("eventDashboard.stats.upcomingEvents"), value: dashboard.upcoming_count, icon: Calendar, iconBg: "bg-blue-50 dark:bg-blue-950/40", iconColor: "text-blue-600 dark:text-blue-400", href: "/events" },
-            { label: t("eventDashboard.stats.thisMonth"), value: dashboard.month_count, icon: CalendarDays, iconBg: "bg-green-50 dark:bg-green-950/40", iconColor: "text-green-600 dark:text-green-400", href: "/events" },
-            { label: t("eventDashboard.stats.totalRsvps"), value: dashboard.total_attendees, icon: Users, iconBg: "bg-purple-50 dark:bg-purple-950/40", iconColor: "text-purple-600 dark:text-purple-400", href: "/events/my" },
-            { label: t("eventDashboard.stats.eventTypes"), value: dashboard.type_breakdown?.length || 0, icon: TrendingUp, iconBg: "bg-amber-50 dark:bg-amber-950/40", iconColor: "text-amber-600 dark:text-amber-400", anchorId: "type-breakdown" },
+            { label: t("eventDashboard.stats.upcomingEvents"), value: dashboard.upcoming_count, icon: Calendar, iconBg: "bg-blue-100/80 dark:bg-blue-950/50", iconColor: "text-blue-600 dark:text-blue-400", cardTone: "border-blue-200/80 bg-gradient-to-br from-blue-50/70 to-card dark:border-blue-900/60 dark:from-blue-950/20", accent: "bg-blue-500", href: "/events" },
+            { label: t("eventDashboard.stats.thisMonth"), value: dashboard.month_count, icon: CalendarDays, iconBg: "bg-emerald-100/80 dark:bg-emerald-950/50", iconColor: "text-emerald-600 dark:text-emerald-400", cardTone: "border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 to-card dark:border-emerald-900/60 dark:from-emerald-950/20", accent: "bg-emerald-500", href: "/events" },
+            { label: t("eventDashboard.stats.totalRsvps"), value: dashboard.total_attendees, icon: Users, iconBg: "bg-violet-100/80 dark:bg-violet-950/50", iconColor: "text-violet-600 dark:text-violet-400", cardTone: "border-violet-200/80 bg-gradient-to-br from-violet-50/70 to-card dark:border-violet-900/60 dark:from-violet-950/20", accent: "bg-violet-500", href: "/events/my" },
+            { label: t("eventDashboard.stats.eventTypes"), value: dashboard.type_breakdown?.length || 0, icon: TrendingUp, iconBg: "bg-amber-100/80 dark:bg-amber-950/50", iconColor: "text-amber-600 dark:text-amber-400", cardTone: "border-amber-200/80 bg-gradient-to-br from-amber-50/70 to-card dark:border-amber-900/60 dark:from-amber-950/20", accent: "bg-amber-500", anchorId: "type-breakdown" },
           ] as const).map((card) => {
             const Icon = card.icon;
             const content = (
-              <div className="flex items-center gap-3 mb-2">
-                <div className={`h-10 w-10 rounded-md ${card.iconBg} flex items-center justify-center`}>
-                  <Icon className={`h-5 w-5 ${card.iconColor}`} />
+              <div className="relative z-10 flex h-full flex-col justify-between gap-4">
+                <div className="flex items-start justify-between">
+                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.iconBg}`}>
+                    <Icon aria-hidden="true" className={`h-5 w-5 ${card.iconColor}`} />
+                  </div>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">{card.label}</p>
-                  <p className="text-xl font-semibold tabular-nums text-foreground">{card.value}</p>
+                  <p className="text-2xl font-bold tabular-nums text-foreground">{card.value}</p>
+                  <p className="mt-0.5 text-sm font-medium text-muted-foreground">{card.label}</p>
                 </div>
+                <span aria-hidden="true" className={`absolute -bottom-5 -right-5 h-20 w-20 rounded-full opacity-[0.08] ${card.accent}`} />
               </div>
             );
             const sharedClass =
-              "block min-h-[108px] w-full rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-colors duration-150 hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+              `group relative block min-h-[124px] w-full overflow-hidden rounded-xl border p-5 text-left shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${card.cardTone}`;
             if ("href" in card) {
               return (
                 <Link key={card.label} to={card.href} className={sharedClass}>
@@ -281,26 +302,43 @@ export default function EventDashboardPage() {
             );
           })}
         </div>
-      )}
+      ) : null}
 
       {/* Type Breakdown */}
       {dashboard?.type_breakdown?.length > 0 && (
         <SurfacePanel id="type-breakdown" className="scroll-mt-4 p-5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">{t("eventDashboard.typeBreakdown.title")}</h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+              <TrendingUp aria-hidden="true" className="h-4 w-4" />
+            </div>
+            <h2 className="text-sm font-semibold text-foreground">{t("eventDashboard.typeBreakdown.title")}</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {dashboard.type_breakdown.map((tb: any) => (
               <div
                 key={tb.event_type}
-                className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-md"
+                className="rounded-lg border border-border bg-muted/30 p-3"
               >
-                <span className="text-sm font-medium text-muted-foreground">
-                  {t(`eventDashboard.eventType.${tb.event_type}`, {
-                    defaultValue: EVENT_TYPE_LABELS[tb.event_type] || tb.event_type,
-                  })}
-                </span>
-                <span className="text-[11px] tabular-nums bg-brand-100 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 px-2 py-0.5 rounded-md font-semibold">
-                  {tb.count}
-                </span>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium text-foreground">
+                    {t(`eventDashboard.eventType.${tb.event_type}`, {
+                      defaultValue: EVENT_TYPE_LABELS[tb.event_type] || tb.event_type,
+                    })}
+                  </span>
+                  <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">{tb.count}</span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={Math.max(...dashboard.type_breakdown.map((item: any) => Number(item.count) || 0), 1)}
+                  aria-valuenow={Number(tb.count) || 0}
+                  className="h-1.5 overflow-hidden rounded-full bg-muted"
+                >
+                  <div
+                    className="h-full rounded-full bg-brand-500"
+                    style={{ width: `${Math.max(6, ((Number(tb.count) || 0) / Math.max(...dashboard.type_breakdown.map((item: any) => Number(item.count) || 0), 1)) * 100)}%` }}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -501,16 +539,35 @@ export default function EventDashboardPage() {
       <SurfacePanel>
         <div className="p-4 border-b border-border flex items-center justify-between">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("eventDashboard.upcoming.title")}</h2>
-          <Link to="/events" className="text-xs text-brand-600 dark:text-brand-400 hover:underline">
-            {t("eventDashboard.upcoming.viewAll")}
+          <Link to="/events" className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-brand-600 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400 dark:hover:bg-brand-950/30">
+            {t("eventDashboard.upcoming.viewAll")} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div className="divide-y divide-border">
           {isLoading ? (
             <div className="p-6 text-center text-muted-foreground text-sm">{t("eventDashboard.upcoming.loading")}</div>
           ) : !dashboard?.upcoming_events?.length ? (
-            <div className="p-6 text-center text-muted-foreground text-sm">
-              {t("eventDashboard.upcoming.empty")}
+            <div className="flex min-h-[230px] flex-col items-center justify-center px-6 py-10 text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+                <CalendarX2 aria-hidden="true" className="h-7 w-7" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground">{t("eventDashboard.upcoming.empty")}</h3>
+              <p className="mt-1 max-w-md text-sm text-muted-foreground">{t("eventDashboard.header.subtitle")}</p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={openCreateForm}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                >
+                  <Plus aria-hidden="true" className="h-4 w-4" /> {t("eventDashboard.header.createEvent")}
+                </button>
+                <Link
+                  to="/events"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
+                  {t("eventDashboard.upcoming.viewAll")} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           ) : (
             dashboard.upcoming_events.map((event: any) => (
@@ -525,7 +582,7 @@ export default function EventDashboardPage() {
                   <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {new Date(event.start_date).toLocaleDateString("en-US", {
+                      {new Date(event.start_date).toLocaleDateString(i18n.resolvedLanguage || i18n.language || undefined, {
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",
