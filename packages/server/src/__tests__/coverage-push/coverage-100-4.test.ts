@@ -2193,6 +2193,8 @@ describe("Survey service — deep coverage", () => {
     expect(typeof dash.avg_response_rate).toBe("number");
     expect(typeof dash.user_count).toBe("number");
     expect(Array.isArray(dash.recent_surveys)).toBe(true);
+    expect(dash.response_trend).toHaveLength(5);
+    expect(dash.response_trend.every((point) => typeof point.responses === "number")).toBe(true);
     // enps_score might be a number or null
     if (dash.enps_score !== null) {
       expect(typeof dash.enps_score).toBe("number");

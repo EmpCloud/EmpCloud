@@ -408,6 +408,8 @@ describe("survey.service", () => {
       expect(result).toHaveProperty("active_count");
       expect(result).toHaveProperty("total_count");
       expect(result).toHaveProperty("avg_response_rate");
+      expect(result.response_trend).toHaveLength(5);
+      expect(result.response_trend.every((point) => typeof point.responses === "number")).toBe(true);
     });
   });
 });

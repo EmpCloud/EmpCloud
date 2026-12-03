@@ -18,6 +18,7 @@ import { closeDB, initDB } from "./connection.js";
 
 const TICKET_MARKER = "[UI Demo]";
 const ARTICLE_SLUG_PREFIX = "ui-demo-";
+const SURVEY_MARKER = "[UI Demo Survey]";
 const REQUIRED_TABLES = [
   "organizations",
   "users",
@@ -25,6 +26,10 @@ const REQUIRED_TABLES = [
   "ticket_comments",
   "knowledge_base_articles",
   "kb_article_ratings",
+  "surveys",
+  "survey_questions",
+  "survey_responses",
+  "survey_answers",
 ] as const;
 
 type SeedContext = {
@@ -48,6 +53,37 @@ type SeedSummary = {
   tickets: number;
   comments: number;
   articles: number;
+  surveys: number;
+  surveyQuestions: number;
+  surveyResponses: number;
+  surveyAnswers: number;
+};
+
+type HelpdeskSeedSummary = Pick<
+  SeedSummary,
+  "tickets" | "comments" | "articles"
+>;
+
+type SurveySeedSummary = Pick<
+  SeedSummary,
+  "surveys" | "surveyQuestions" | "surveyResponses" | "surveyAnswers"
+>;
+
+type SurveySeed = {
+  title: string;
+  type: "pulse" | "enps" | "engagement" | "custom" | "onboarding" | "exit_survey";
+  status: "draft" | "active" | "closed";
+  createdDaysAgo: number;
+  isAnonymous: boolean;
+  ratings: number[];
+  responseDaysAgo: number[];
+};
+
+type SurveyQuestionSeed = {
+  text: string;
+  type: "rating_1_5" | "enps_0_10" | "yes_no" | "multiple_choice" | "text";
+  options?: string[];
+  required?: boolean;
 };
 
 function assertLocalSeedAllowed(): void {
@@ -145,6 +181,370 @@ async function removePriorHelpdeskDemoData(
       .whereIn("id", articleIds)
       .delete();
   }
+}
+
+async function removePriorSurveyDemoData(
+  trx: Knex.Transaction,
+  orgId: number,
+): Promise<void> {
+  const priorSurveys = await trx("surveys")
+    .where({ organization_id: orgId })
+    .where("description", "like", `${SURVEY_MARKER}%`)
+    .select("id");
+  const surveyIds = priorSurveys.map((survey) => Number(survey.id));
+  if (surveyIds.length === 0) return;
+
+  const priorResponses = await trx("survey_responses")
+    .where({ organization_id: orgId })
+    .whereIn("survey_id", surveyIds)
+    .select("id");
+  const responseIds = priorResponses.map((response) => Number(response.id));
+
+  if (responseIds.length > 0) {
+    await trx("survey_answers")
+      .where({ organization_id: orgId })
+      .whereIn("response_id", responseIds)
+      .delete();
+  }
+  await trx("survey_responses")
+    .where({ organization_id: orgId })
+    .whereIn("survey_id", surveyIds)
+    .delete();
+  await trx("survey_questions")
+    .where({ organization_id: orgId })
+    .whereIn("survey_id", surveyIds)
+    .delete();
+  await trx("surveys")
+    .where({ organization_id: orgId })
+    .whereIn("id", surveyIds)
+    .delete();
+}
+
+function buildSurveySeeds(): SurveySeed[] {
+  return [
+    {
+      title: "Career Growth Check-in",
+      type: "pulse",
+      status: "draft",
+      createdDaysAgo: 45,
+      isAnonymous: true,
+      ratings: [],
+      responseDaysAgo: [],
+    },
+    {
+      title: "Remote Work Preferences",
+      type: "custom",
+      status: "draft",
+      createdDaysAgo: 42,
+      isAnonymous: true,
+      ratings: [],
+      responseDaysAgo: [],
+    },
+    {
+      title: "Benefits Feedback",
+      type: "engagement",
+      status: "draft",
+      createdDaysAgo: 39,
+      isAnonymous: true,
+      ratings: [],
+      responseDaysAgo: [],
+    },
+    {
+      title: "Wellness Program Interest",
+      type: "custom",
+      status: "draft",
+      createdDaysAgo: 36,
+      isAnonymous: false,
+      ratings: [],
+      responseDaysAgo: [],
+    },
+    {
+      title: "Exit Experience Survey",
+      type: "exit_survey",
+      status: "closed",
+      createdDaysAgo: 20,
+      isAnonymous: true,
+      ratings: [4, 5, 3, 4],
+      responseDaysAgo: [2, 6, 11, 16],
+    },
+    {
+      title: "Manager Effectiveness Pulse",
+      type: "pulse",
+      status: "closed",
+      createdDaysAgo: 23,
+      isAnonymous: true,
+      ratings: [4, 4, 5, 3, 4],
+      responseDaysAgo: [1, 4, 8, 12, 18],
+    },
+    {
+      title: "Workplace Culture Pulse",
+      type: "pulse",
+      status: "closed",
+      createdDaysAgo: 26,
+      isAnonymous: true,
+      ratings: [4, 5, 4, 3, 4, 5],
+      responseDaysAgo: [2, 5, 9, 14, 19, 23],
+    },
+    {
+      title: "Quarterly Engagement Survey",
+      type: "engagement",
+      status: "closed",
+      createdDaysAgo: 28,
+      isAnonymous: false,
+      ratings: [5, 4, 4, 3, 5, 4, 4],
+      responseDaysAgo: [1, 3, 6, 10, 13, 18, 24],
+    },
+    {
+      title: "Learning Needs Survey",
+      type: "custom",
+      status: "active",
+      createdDaysAgo: 29,
+      isAnonymous: false,
+      ratings: [4, 5, 4, 3, 5],
+      responseDaysAgo: [2, 9, 17, 24, 27],
+    },
+    {
+      title: "New Hire Onboarding Check-in",
+      type: "onboarding",
+      status: "active",
+      createdDaysAgo: 30,
+      isAnonymous: false,
+      ratings: [5, 4, 5, 4, 3],
+      responseDaysAgo: [1, 7, 14, 21, 27],
+    },
+    {
+      title: "Employee Experience Pulse",
+      type: "pulse",
+      status: "active",
+      createdDaysAgo: 32,
+      isAnonymous: true,
+      ratings: [4, 5, 4, 3, 5, 4, 5],
+      responseDaysAgo: [0, 1, 4, 8, 15, 22, 27],
+    },
+    {
+      title: "Employee Advocacy eNPS",
+      type: "enps",
+      status: "active",
+      createdDaysAgo: 34,
+      isAnonymous: true,
+      ratings: [10, 9, 10, 9, 10, 9],
+      responseDaysAgo: [0, 2, 5, 9, 16, 23],
+    },
+  ];
+}
+
+function buildSurveyQuestions(seed: SurveySeed): SurveyQuestionSeed[] {
+  if (seed.type === "enps") {
+    return [
+      {
+        text: "How likely are you to recommend this organization as a place to work?",
+        type: "enps_0_10",
+      },
+      {
+        text: "What is the main reason for your score?",
+        type: "text",
+        required: false,
+      },
+    ];
+  }
+
+  if (seed.type === "onboarding") {
+    return [
+      {
+        text: "How satisfied are you with your onboarding experience?",
+        type: "rating_1_5",
+      },
+      {
+        text: "Did you receive the tools and access needed for your role?",
+        type: "yes_no",
+      },
+      {
+        text: "What would have made your first weeks better?",
+        type: "text",
+        required: false,
+      },
+    ];
+  }
+
+  if (seed.type === "exit_survey") {
+    return [
+      {
+        text: "How would you rate your overall employee experience?",
+        type: "rating_1_5",
+      },
+      {
+        text: "What most influenced your decision to leave?",
+        type: "multiple_choice",
+        options: ["Career growth", "Compensation", "Role fit", "Personal reasons"],
+      },
+      {
+        text: "What should the organization improve?",
+        type: "text",
+        required: false,
+      },
+    ];
+  }
+
+  return [
+    {
+      text: `How satisfied are you with ${seed.title.toLowerCase()}?`,
+      type: "rating_1_5",
+    },
+    {
+      text: "Which area should receive the most attention?",
+      type: "multiple_choice",
+      options: ["Communication", "Tools and processes", "Manager support", "Growth opportunities"],
+    },
+    {
+      text: "Share one suggestion that would improve your experience.",
+      type: "text",
+      required: false,
+    },
+  ];
+}
+
+function surveyAnswerValue(
+  question: SurveyQuestionSeed,
+  seed: SurveySeed,
+  responseIndex: number,
+): { rating_value: number | null; text_value: string | null } {
+  if (question.type === "rating_1_5" || question.type === "enps_0_10") {
+    return {
+      rating_value: seed.ratings[responseIndex] ?? null,
+      text_value: null,
+    };
+  }
+
+  if (question.type === "yes_no") {
+    return {
+      rating_value: null,
+      text_value: responseIndex % 4 === 3 ? "no" : "yes",
+    };
+  }
+
+  if (question.type === "multiple_choice") {
+    const options = question.options ?? [];
+    return {
+      rating_value: null,
+      text_value: options[responseIndex % options.length] ?? null,
+    };
+  }
+
+  const comments = [
+    "Clear communication and regular follow-up would make the experience even better.",
+    "The current process works well and the team has been supportive.",
+    "More self-service guidance would help employees complete tasks faster.",
+    "I would value more opportunities for feedback and professional development.",
+  ];
+  return {
+    rating_value: null,
+    text_value: comments[responseIndex % comments.length] ?? null,
+  };
+}
+
+async function seedSurveyDemoData(
+  trx: Knex.Transaction,
+  context: SeedContext,
+): Promise<SurveySeedSummary> {
+  await removePriorSurveyDemoData(trx, context.orgId);
+
+  let questionCount = 0;
+  let responseCount = 0;
+  let answerCount = 0;
+  const surveySeeds = buildSurveySeeds();
+
+  for (const seed of surveySeeds) {
+    if (seed.ratings.length !== seed.responseDaysAgo.length) {
+      throw new Error(`Survey seed response data is inconsistent for ${seed.title}`);
+    }
+
+    const createdAt = hoursFrom(context.now, -(seed.createdDaysAgo * 24));
+    const startDate = seed.status === "draft" ? null : hoursFrom(createdAt, 24);
+    const endDate =
+      seed.status === "draft"
+        ? null
+        : seed.status === "closed"
+          ? hoursFrom(context.now, -24)
+          : hoursFrom(context.now, 14 * 24);
+    const [surveyIdValue] = await trx("surveys").insert({
+      organization_id: context.orgId,
+      title: seed.title,
+      description: `${SURVEY_MARKER} Realistic local sample data for UI validation.`,
+      type: seed.type,
+      status: seed.status,
+      is_anonymous: seed.isAnonymous,
+      start_date: startDate,
+      end_date: endDate,
+      target_type: "all",
+      target_ids: null,
+      recurrence: "none",
+      created_by: context.ownerId,
+      response_count: 0,
+      created_at: createdAt,
+      updated_at: createdAt,
+    });
+    const surveyId = Number(surveyIdValue);
+
+    const questions = buildSurveyQuestions(seed);
+    const insertedQuestions: Array<SurveyQuestionSeed & { id: number }> = [];
+    for (const [index, question] of questions.entries()) {
+      const [questionIdValue] = await trx("survey_questions").insert({
+        survey_id: surveyId,
+        organization_id: context.orgId,
+        question_text: question.text,
+        question_type: question.type,
+        options: question.options ? JSON.stringify(question.options) : null,
+        is_required: question.required ?? true,
+        sort_order: index,
+        created_at: createdAt,
+      });
+      insertedQuestions.push({ ...question, id: Number(questionIdValue) });
+      questionCount++;
+    }
+
+    for (const [index, daysAgo] of seed.responseDaysAgo.entries()) {
+      const submittedAt = hoursFrom(context.now, -(daysAgo * 24));
+      const [responseIdValue] = await trx("survey_responses").insert({
+        survey_id: surveyId,
+        organization_id: context.orgId,
+        user_id: seed.isAnonymous ? null : assignee(context, index),
+        anonymous_id: seed.isAnonymous
+          ? `ui-demo-survey-${surveyId}-${index + 1}`
+          : null,
+        submitted_at: submittedAt,
+        created_at: submittedAt,
+      });
+      const responseId = Number(responseIdValue);
+      responseCount++;
+
+      for (const question of insertedQuestions) {
+        await trx("survey_answers").insert({
+          response_id: responseId,
+          question_id: question.id,
+          organization_id: context.orgId,
+          ...surveyAnswerValue(question, seed, index),
+          created_at: submittedAt,
+        });
+        answerCount++;
+      }
+    }
+
+    if (seed.responseDaysAgo.length > 0) {
+      await trx("surveys")
+        .where({ id: surveyId, organization_id: context.orgId })
+        .update({
+          response_count: seed.responseDaysAgo.length,
+          updated_at: context.now,
+        });
+    }
+  }
+
+  return {
+    surveys: surveySeeds.length,
+    surveyQuestions: questionCount,
+    surveyResponses: responseCount,
+    surveyAnswers: answerCount,
+  };
 }
 
 function buildTicketSeeds(context: SeedContext): TicketSeed[] {
@@ -563,7 +963,7 @@ function buildArticleRows(context: SeedContext): Array<Record<string, unknown>> 
 async function seedHelpdeskDemoData(
   trx: Knex.Transaction,
   context: SeedContext,
-): Promise<SeedSummary> {
+): Promise<HelpdeskSeedSummary> {
   await removePriorHelpdeskDemoData(trx, context.orgId);
 
   let commentCount = 0;
@@ -631,12 +1031,13 @@ async function run(): Promise<void> {
       };
 
       const helpdeskSummary = await seedHelpdeskDemoData(trx, context);
+      const surveySummary = await seedSurveyDemoData(trx, context);
 
       // Keep additional page-specific seeders inside this transaction. For
       // example, a future seedLeaveDemoData(trx, context) can be added here
       // without weakening the local-only guard or partial-write protection.
 
-      return helpdeskSummary;
+      return { ...helpdeskSummary, ...surveySummary } satisfies SeedSummary;
     });
 
     logger.info("Local UI demo data seeded", {

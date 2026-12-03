@@ -674,6 +674,38 @@ export async function getSurveyDashboard(orgId: number) {
     .orderBy("created_at", "desc")
     .limit(10);
 
+  // Five weekly points covering the last 30 calendar days. Aggregating in
+  // JavaScript keeps this portable across the database engines supported by
+  // local development and production, while the bounded query stays small.
+  const trendEnd = new Date();
+  trendEnd.setUTCHours(23, 59, 59, 999);
+  const trendStart = new Date(trendEnd);
+  trendStart.setUTCDate(trendStart.getUTCDate() - 28);
+  trendStart.setUTCHours(0, 0, 0, 0);
+
+  const recentResponses = await db("survey_responses")
+    .where({ organization_id: orgId })
+    .where("submitted_at", ">=", trendStart)
+    .where("submitted_at", "<=", trendEnd)
+    .select("submitted_at");
+
+  const responseTrend = Array.from({ length: 5 }, (_, index) => {
+    const date = new Date(trendStart);
+    date.setUTCDate(date.getUTCDate() + index * 7);
+    return { date: date.toISOString().slice(0, 10), responses: 0 };
+  });
+
+  for (const response of recentResponses) {
+    const submittedAt = new Date(response.submitted_at).getTime();
+    if (!Number.isFinite(submittedAt)) continue;
+    const bucket = Math.min(
+      4,
+      Math.max(0, Math.floor((submittedAt - trendStart.getTime()) / (7 * 24 * 60 * 60 * 1000)))
+    );
+    const point = responseTrend[bucket];
+    if (point) point.responses += 1;
+  }
+
   return {
     active_count: Number(active_count),
     total_count: Number(total_count),
@@ -684,6 +716,7 @@ export async function getSurveyDashboard(orgId: number) {
     enps_score: enpsScore,
     user_count: Number(user_count),
     recent_surveys: recentSurveys,
+    response_trend: responseTrend,
   };
 }
 
