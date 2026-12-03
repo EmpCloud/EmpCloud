@@ -1,13 +1,34 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/client";
 import { useAuthStore } from "@/lib/auth-store";
 import { usePermissions } from "@/lib/use-permissions";
-import { Megaphone, Plus, Check, AlertTriangle, AlertCircle, Info, ChevronDown, ChevronUp, Trash2, Pencil } from "lucide-react";
+import {
+  Megaphone,
+  Plus,
+  Check,
+  AlertTriangle,
+  AlertCircle,
+  Info,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
+  Pencil,
+  Radio,
+  Clock3,
+  Archive,
+  Search,
+  SlidersHorizontal,
+  CalendarDays,
+} from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { showToast } from "@/components/ui/Toast";
 import RichTextEditor, { isRichTextEmpty } from "@/components/ui/RichTextEditor";
+import { PageShell } from "@/components/ui/PagePattern";
+import { cn } from "@/lib/utils";
 
 // Roles for the targeting dropdown. Labels come from i18n
 // (announcements.page.roles.*).
@@ -23,11 +44,93 @@ const PRIORITY_CONFIG: Record<string, { color: string; icon: typeof Info }> = {
 };
 
 const HR_ROLES = ["hr_admin", "org_admin", "super_admin"];
+const ANNOUNCEMENTS_PER_PAGE = 10;
+const ANNOUNCEMENTS_PER_PAGE_OPTIONS = [10, 25, 50];
 
-function useAnnouncements(page: number) {
+type AnnouncementStatus = "active" | "scheduled" | "archived";
+type AnnouncementFilter = "all" | AnnouncementStatus;
+
+function getAnnouncementStatus(announcement: any): AnnouncementStatus {
+  const now = Date.now();
+  const publishTime = announcement.published_at
+    ? new Date(announcement.published_at).getTime()
+    : null;
+  const expiryTime = announcement.expires_at
+    ? new Date(announcement.expires_at).getTime()
+    : null;
+
+  if (announcement.is_active === false || (expiryTime !== null && expiryTime <= now)) {
+    return "archived";
+  }
+  if (publishTime !== null && publishTime > now) return "scheduled";
+  return "active";
+}
+
+function stripHtml(value: string) {
+  return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function MetricBars({ tone }: { tone: "blue" | "green" | "amber" | "rose" }) {
+  const tones = {
+    blue: "bg-blue-400",
+    green: "bg-emerald-400",
+    amber: "bg-amber-300",
+    rose: "bg-rose-300",
+  };
+
+  return (
+    <span aria-hidden="true" className="absolute bottom-4 right-4 flex items-end gap-1 opacity-70">
+      {[10, 15, 21, 27, 34].map((height) => (
+        <span key={height} className={cn("w-1.5 rounded-sm", tones[tone])} style={{ height }} />
+      ))}
+    </span>
+  );
+}
+
+function AnnouncementMetric({
+  label,
+  value,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: number;
+  icon: typeof Megaphone;
+  tone: "blue" | "green" | "amber" | "rose";
+}) {
+  const tones = {
+    blue: "border-blue-100 bg-gradient-to-br from-white to-blue-50/80 text-blue-600 dark:from-card dark:to-blue-950/20",
+    green: "border-emerald-100 bg-gradient-to-br from-white to-emerald-50/80 text-emerald-600 dark:from-card dark:to-emerald-950/20",
+    amber: "border-amber-100 bg-gradient-to-br from-white to-amber-50/80 text-amber-600 dark:from-card dark:to-amber-950/20",
+    rose: "border-rose-100 bg-gradient-to-br from-white to-rose-50/80 text-rose-600 dark:from-card dark:to-rose-950/20",
+  };
+  const iconTones = {
+    blue: "bg-blue-100/80 text-blue-600 dark:bg-blue-950/50",
+    green: "bg-emerald-100/80 text-emerald-600 dark:bg-emerald-950/50",
+    amber: "bg-amber-100/80 text-amber-600 dark:bg-amber-950/50",
+    rose: "bg-rose-100/80 text-rose-600 dark:bg-rose-950/50",
+  };
+
+  return (
+    <section className={cn("relative min-h-[88px] overflow-hidden rounded-xl border p-4 shadow-sm", tones[tone])}>
+      <div className="relative z-10 flex items-center gap-3">
+        <span className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", iconTones[tone])}>
+          <Icon aria-hidden="true" className="h-5 w-5" />
+        </span>
+        <div>
+          <p className="text-2xl font-bold leading-none tabular-nums text-foreground">{value}</p>
+          <p className="mt-1.5 text-xs font-medium text-muted-foreground">{label}</p>
+        </div>
+      </div>
+      <MetricBars tone={tone} />
+    </section>
+  );
+}
+
+function useAnnouncements(page: number, perPage: number) {
   return useQuery({
-    queryKey: ["announcements", page],
-    queryFn: () => api.get("/announcements", { params: { page } }).then((r) => r.data),
+    queryKey: ["announcements", page, perPage],
+    queryFn: () => api.get("/announcements", { params: { page, per_page: perPage } }).then((r) => r.data),
   });
 }
 
@@ -84,16 +187,22 @@ function useDeleteAnnouncement() {
 }
 
 export default function AnnouncementsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(ANNOUNCEMENTS_PER_PAGE);
   const [showForm, setShowForm] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<AnnouncementFilter>("all");
+  const [priorityFilter, setPriorityFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState<"latest" | "oldest">("latest");
+  const [showFilters, setShowFilters] = useState(false);
   // When set, the form is editing this announcement id; null = create mode.
   const [editId, setEditId] = useState<number | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   // Confirm-delete dialog state (replaces window.confirm). Holds the
   // announcement awaiting confirmation so the dialog can show its title.
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; title: string } | null>(null);
-  const { data, isLoading } = useAnnouncements(page);
+  const { data, isLoading } = useAnnouncements(page, perPage);
   const { data: unreadCount } = useUnreadCount();
   const createAnnouncement = useCreateAnnouncement();
   const updateAnnouncement = useUpdateAnnouncement();
@@ -106,9 +215,53 @@ export default function AnnouncementsPage() {
   // UI must accept the same custom-role permission grants.
   const { has } = usePermissions();
   const canManage = isHR || has("announcements:manage");
+  const canCreate = isHR || has("announcements:create") || has("announcements:manage");
   const deleteAnnouncement = useDeleteAnnouncement();
   const announcements = data?.data || [];
   const meta = data?.meta;
+
+  // The current API intentionally returns only published, non-expired active
+  // announcements. Keep the UI future-ready for additional states without
+  // inventing scheduled/archived records that are not returned by the API.
+  const visibleStatusCounts = useMemo(() => {
+    const counts: Record<AnnouncementStatus, number> = { active: 0, scheduled: 0, archived: 0 };
+    announcements.forEach((announcement: any) => {
+      counts[getAnnouncementStatus(announcement)] += 1;
+    });
+    if (counts.scheduled === 0 && counts.archived === 0 && typeof meta?.total === "number") {
+      counts.active = meta.total;
+    }
+    return counts;
+  }, [announcements, meta?.total]);
+
+  const totalAnnouncements = typeof meta?.total === "number" ? meta.total : announcements.length;
+  const filteredAnnouncements = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase(i18n.language);
+    return [...announcements]
+      .filter((announcement: any) => {
+        if (statusFilter !== "all" && getAnnouncementStatus(announcement) !== statusFilter) return false;
+        if (priorityFilter !== "all" && announcement.priority !== priorityFilter) return false;
+        if (!query) return true;
+        const haystack = `${announcement.title || ""} ${stripHtml(announcement.content || "")}`.toLocaleLowerCase(i18n.language);
+        return haystack.includes(query);
+      })
+      .sort((left: any, right: any) => {
+        const leftTime = left.published_at ? new Date(left.published_at).getTime() : 0;
+        const rightTime = right.published_at ? new Date(right.published_at).getTime() : 0;
+        return sortOrder === "latest" ? rightTime - leftTime : leftTime - rightTime;
+      });
+  }, [announcements, i18n.language, priorityFilter, searchQuery, sortOrder, statusFilter]);
+
+  const formatPublishedAt = (value: string | null | undefined) => {
+    if (!value) return t("announcements.page.draft");
+    return new Intl.DateTimeFormat(i18n.language, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(value));
+  };
 
   // Form state
   const [title, setTitle] = useState("");
@@ -120,7 +273,7 @@ export default function AnnouncementsPage() {
   const { data: departments, isLoading: deptLoading } = useQuery({
     queryKey: ["departments"],
     queryFn: () => api.get("/organizations/me/departments").then((r) => r.data.data),
-    enabled: !!isHR && targetType === "department",
+    enabled: !!canCreate && targetType === "department",
   });
   const [selectedTargetIds, setSelectedTargetIds] = useState<string[]>([]);
   const [expiresAt, setExpiresAt] = useState("");
@@ -204,33 +357,82 @@ export default function AnnouncementsPage() {
     await markAsRead.mutateAsync(id);
   };
 
+  const statusTabs: Array<{ value: AnnouncementFilter; label: string; count: number }> = [
+    { value: "all", label: t("common.all"), count: totalAnnouncements },
+    { value: "active", label: t("announcements.page.active"), count: visibleStatusCounts.active },
+    { value: "scheduled", label: t("announcements.page.scheduled"), count: visibleStatusCounts.scheduled },
+    { value: "archived", label: t("announcements.page.archived"), count: visibleStatusCounts.archived },
+  ];
+
+  const showingFrom = totalAnnouncements === 0 ? 0 : (Math.max(1, meta?.page || page) - 1) * perPage + 1;
+  const showingTo = Math.min((meta?.page || page) * perPage, totalAnnouncements);
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("announcements.page.title")}</h1>
-            {typeof unreadCount === "number" && unreadCount > 0 && (
-              <span className="inline-flex items-center justify-center h-6 min-w-[1.5rem] px-2 text-[11px] tabular-nums font-bold text-white bg-red-500 rounded-full">
-                {unreadCount}
-              </span>
-            )}
+    <PageShell>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-brand-600 dark:border-blue-900/50 dark:bg-blue-950/40">
+            <Megaphone aria-hidden="true" className="h-6 w-6" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                {t("announcements.page.title")}
+              </h1>
+              {typeof unreadCount === "number" && unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} ${t("announcements.page.new")}`}
+                  className="inline-flex min-w-6 items-center justify-center rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white"
+                >
+                  {unreadCount}
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-sm text-muted-foreground">{t("announcements.page.subtitle")}</p>
           </div>
-          <p className="text-muted-foreground mt-1">{t("announcements.page.subtitle")}</p>
         </div>
-        {isHR && (
+        {canCreate && (
           <button
+            type="button"
             onClick={() => (showForm ? closeForm() : (setEditId(null), resetForm(), setShowForm(true)))}
-            className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           >
-            <Plus className="h-4 w-4" /> {t("announcements.page.newAnnouncement")}
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            {t("announcements.page.newAnnouncement")}
           </button>
         )}
+      </header>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AnnouncementMetric
+          label={t("announcements.page.totalAnnouncements")}
+          value={totalAnnouncements}
+          icon={Megaphone}
+          tone="blue"
+        />
+        <AnnouncementMetric
+          label={t("announcements.page.active")}
+          value={visibleStatusCounts.active}
+          icon={Radio}
+          tone="green"
+        />
+        <AnnouncementMetric
+          label={t("announcements.page.scheduled")}
+          value={visibleStatusCounts.scheduled}
+          icon={Clock3}
+          tone="amber"
+        />
+        <AnnouncementMetric
+          label={t("announcements.page.archived")}
+          value={visibleStatusCounts.archived}
+          icon={Archive}
+          tone="rose"
+        />
       </div>
 
       {/* Create Announcement Form */}
-      {showForm && isHR && (
-        <form onSubmit={handleSubmit} className="bg-card rounded-lg border border-border p-4 mb-6 space-y-4">
+      {showForm && canCreate && (
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm">
           <h2 className="text-base font-semibold text-foreground">
             {editId != null ? t("announcements.page.editTitle") : t("announcements.page.createTitle")}
           </h2>
@@ -368,174 +570,321 @@ export default function AnnouncementsPage() {
         </form>
       )}
 
-      {/* Announcement Cards */}
-      <div className="space-y-4">
+      <section className="rounded-xl border border-border bg-card p-3 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label={t("announcements.page.title")}>
+            {statusTabs.map((tab) => (
+              <button
+                key={tab.value}
+                id={`announcement-tab-${tab.value}`}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === tab.value}
+                aria-controls="announcement-results"
+                onClick={() => {
+                  setStatusFilter(tab.value);
+                  setPage(1);
+                }}
+                className={cn(
+                  "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
+                  statusFilter === tab.value
+                    ? "bg-blue-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                )}
+              >
+                {tab.label}
+                <span
+                  className={cn(
+                    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] tabular-nums",
+                    statusFilter === tab.value ? "bg-white text-brand-700 shadow-sm dark:bg-card" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <label className="relative block min-w-0 sm:w-80">
+              <span className="sr-only">{t("announcements.page.searchPlaceholder")}</span>
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setPage(1);
+                }}
+                placeholder={t("announcements.page.searchPlaceholder")}
+                className="min-h-10 w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand-400 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-950/50"
+              />
+            </label>
+            <button
+              type="button"
+              aria-expanded={showFilters}
+              aria-controls="announcement-priority-filter"
+              onClick={() => setShowFilters((current) => !current)}
+              className={cn(
+                "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
+                showFilters || priorityFilter !== "all"
+                  ? "border-brand-200 bg-blue-50 text-brand-700 dark:border-brand-900/50 dark:bg-brand-950/40"
+                  : "border-border bg-card text-foreground hover:bg-muted/50",
+              )}
+            >
+              <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
+              {t("announcements.page.filters")}
+            </button>
+            <label className="relative block">
+              <span className="sr-only">{t("announcements.page.latestFirst")}</span>
+              <select
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value as "latest" | "oldest")}
+                className="min-h-10 appearance-none rounded-lg border border-border bg-card py-2 pl-3 pr-9 text-sm font-medium text-foreground outline-none transition-colors focus:border-brand-400 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-950/50"
+              >
+                <option value="latest">{t("announcements.page.latestFirst")}</option>
+                <option value="oldest">{t("announcements.page.oldestFirst")}</option>
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            </label>
+          </div>
+        </div>
+
+        {showFilters && (
+          <div id="announcement-priority-filter" className="mt-3 flex flex-wrap items-end gap-3 border-t border-border pt-3">
+            <label className="min-w-56 text-xs font-semibold text-muted-foreground">
+              {t("announcements.page.filterPriority")}
+              <select
+                value={priorityFilter}
+                onChange={(event) => {
+                  setPriorityFilter(event.target.value);
+                  setPage(1);
+                }}
+                className="mt-1 min-h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-normal text-foreground outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-950/50"
+              >
+                <option value="all">{t("announcements.page.allPriorities")}</option>
+                <option value="urgent">{t("announcements.page.priority.urgent")}</option>
+                <option value="high">{t("announcements.page.priority.high")}</option>
+                <option value="normal">{t("announcements.page.priority.normal")}</option>
+                <option value="low">{t("announcements.page.priority.low")}</option>
+              </select>
+            </label>
+            {priorityFilter !== "all" && (
+              <button
+                type="button"
+                onClick={() => setPriorityFilter("all")}
+                className="min-h-10 rounded-lg border border-border px-3 text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+              >
+                {t("common.reset")}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      <div
+        id="announcement-results"
+        className="space-y-3"
+        role="tabpanel"
+        aria-labelledby={`announcement-tab-${statusFilter}`}
+      >
         {isLoading ? (
-          <div className="bg-card rounded-lg border border-border p-8 text-center text-muted-foreground">
+          <div aria-live="polite" className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
             {t("announcements.page.loading")}
           </div>
         ) : announcements.length === 0 ? (
-          <div className="bg-card rounded-lg border border-border p-8 text-center text-muted-foreground">
+          <div aria-live="polite" className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
             {t("announcements.page.empty")}
           </div>
+        ) : filteredAnnouncements.length === 0 ? (
+          <div aria-live="polite" className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
+            {t("announcements.page.noMatches")}
+          </div>
         ) : (
-          announcements.map((a: any) => {
+          filteredAnnouncements.map((a: any) => {
             const config = PRIORITY_CONFIG[a.priority] || PRIORITY_CONFIG.normal;
             const PriorityIcon = config.icon;
             const isRead = !!a.read_at;
             const isExpanded = expandedId === a.id;
+            const status = getAnnouncementStatus(a);
+            const announcementContent = a.content || "";
 
             return (
-              <div
+              <article
                 key={a.id}
-                className={`bg-card rounded-lg border overflow-hidden hover:border-brand-400 transition-colors duration-150 ${
-                  isRead ? "border-border" : "border-brand-300 shadow-sm"
-                }`}
+                className={cn(
+                  "overflow-hidden rounded-xl border bg-card shadow-sm transition-colors hover:border-brand-300",
+                  isRead ? "border-border" : "border-brand-200",
+                )}
               >
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-2">
-                        {/* Priority Badge */}
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md border ${config.color}`}>
-                          <PriorityIcon className="h-3 w-3" />
-                          {t(`announcements.page.priority.${a.priority}`, { defaultValue: a.priority })}
+                <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
+                  <span className="inline-flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 text-brand-600 dark:from-brand-950/50 dark:to-blue-950/30">
+                    <Megaphone aria-hidden="true" className="h-10 w-10 -rotate-12" />
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", config.color)}>
+                        <PriorityIcon aria-hidden="true" className="h-3 w-3" />
+                        {t(`announcements.page.priority.${a.priority}`, { defaultValue: a.priority })}
+                      </span>
+                      {!isRead && (
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+                          {t("announcements.page.new")}
                         </span>
-
-                        {/* Unread indicator */}
-                        {!isRead && (
-                          <span className="inline-flex items-center text-xs font-medium text-brand-600 dark:text-brand-400">
-                            {t("announcements.page.new")}
-                          </span>
-                        )}
-
-                        {/* Target badge */}
-                        {a.target_type !== "all" && (
-                          <span className="text-xs text-muted-foreground capitalize">
-                            {a.target_type}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className={`text-base font-semibold ${isRead ? "text-muted-foreground" : "text-foreground"}`}>
-                        {a.title}
-                      </h3>
-
-                      {/* Content is sanitized server-side via sanitizeHtml()
-                          before insert/update, so it's safe to render as
-                          HTML here. Was previously rendered as plain text,
-                          which caused authored markup to leak as literal
-                          <p>...</p> tags to readers (#1634). */}
-                      <div
-                        className={`rich-text mt-1 ${
-                          isExpanded ? "" : "line-clamp-2"
-                        } ${isRead ? "text-muted-foreground" : "text-muted-foreground"}`}
-                        dangerouslySetInnerHTML={{ __html: a.content || "" }}
-                      />
-
-                      {(a.content.length > 120 || (a.content.match(/\n/g) || []).length > 2) && (
-                        <button
-                          onClick={(e) => { e.stopPropagation(); setExpandedId(isExpanded ? null : a.id); }}
-                          className="mt-1 text-xs text-brand-600 dark:text-brand-400 hover:text-brand-700 flex items-center gap-1"
-                        >
-                          {isExpanded ? (
-                            <>{t("announcements.page.showLess")} <ChevronUp className="h-3 w-3" /></>
-                          ) : (
-                            <>{t("announcements.page.readMore")} <ChevronDown className="h-3 w-3" /></>
-                          )}
-                        </button>
+                      )}
+                      {a.target_type !== "all" && (
+                        <span className="text-xs text-muted-foreground">
+                          {a.target_type === "department"
+                            ? t("announcements.page.targetDepartment")
+                            : a.target_type === "role"
+                              ? t("announcements.page.targetRole")
+                              : a.target_type}
+                        </span>
                       )}
                     </div>
 
-                    <div className="flex-shrink-0 flex items-center gap-2">
-                      {/* Mark as read button */}
-                      {!isRead && (
-                        <button
-                          onClick={() => handleMarkRead(a.id)}
-                          disabled={markAsRead.isPending}
-                          className="flex items-center gap-1.5 text-xs font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 border border-brand-200 dark:border-brand-900/50 px-3 py-1.5 rounded-md hover:bg-brand-50 dark:hover:bg-brand-950/40 disabled:opacity-50"
-                        >
-                          <Check className="h-3.5 w-3.5" /> {t("announcements.page.markRead")}
-                        </button>
-                      )}
-                      {canManage && (
-                        <button
-                          onClick={() => startEdit(a)}
-                          title={t("announcements.page.editTitle")}
-                          aria-label={t("announcements.page.editAria", { title: a.title })}
-                          className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-brand-700 border border-border px-3 py-1.5 rounded-md hover:bg-brand-50 dark:hover:bg-brand-950/40"
-                        >
-                          <Pencil className="h-3.5 w-3.5" /> {t("announcements.page.edit")}
-                        </button>
-                      )}
-                      {canManage && (
-                        <button
-                          onClick={() => setDeleteTarget({ id: a.id, title: a.title })}
-                          disabled={deleteAnnouncement.isPending}
-                          title={t("announcements.page.deleteTitle")}
-                          aria-label={t("announcements.page.deleteAria", { title: a.title })}
-                          className="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:text-red-700 border border-red-200 dark:border-red-900/50 px-3 py-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" /> {t("announcements.page.delete")}
-                        </button>
+                    <h2 className="truncate text-base font-bold text-foreground">{a.title}</h2>
+                    <div
+                      className={cn("rich-text mt-1 text-sm text-muted-foreground", !isExpanded && "line-clamp-2")}
+                      dangerouslySetInnerHTML={{ __html: announcementContent }}
+                    />
+                    {(announcementContent.length > 120 || (announcementContent.match(/\n/g) || []).length > 2) && (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setExpandedId(isExpanded ? null : a.id);
+                        }}
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                      >
+                        {isExpanded ? t("announcements.page.showLess") : t("announcements.page.readMore")}
+                        {isExpanded ? <ChevronUp aria-hidden="true" className="h-3 w-3" /> : <ChevronDown aria-hidden="true" className="h-3 w-3" />}
+                      </button>
+                    )}
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+                        {formatPublishedAt(a.published_at)}
+                      </span>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold",
+                          status === "active" && "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
+                          status === "scheduled" && "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
+                          status === "archived" && "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+                        )}
+                      >
+                        {status === "active" && <Check aria-hidden="true" className="h-3 w-3" />}
+                        {status === "scheduled" && <Clock3 aria-hidden="true" className="h-3 w-3" />}
+                        {status === "archived" && <Archive aria-hidden="true" className="h-3 w-3" />}
+                        {t(`announcements.page.${status}`)}
+                      </span>
+                      {a.expires_at && (
+                        <span>
+                          {t("announcements.page.expires", {
+                            date: new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric" }).format(new Date(a.expires_at)),
+                          })}
+                        </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Footer */}
-                  <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
-                    <span>
-                      {a.published_at
-                        ? new Date(a.published_at).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                        : t("announcements.page.draft")}
-                    </span>
-                    {a.expires_at && (
-                      <span>
-                        {t("announcements.page.expires", { date: new Date(a.expires_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) })}
-                      </span>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 lg:self-start">
+                    {!isRead && (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkRead(a.id)}
+                        disabled={markAsRead.isPending}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand-200 px-3 text-xs font-semibold text-brand-700 transition-colors hover:bg-blue-50 disabled:opacity-50 dark:border-brand-900/50 dark:hover:bg-brand-950/40"
+                      >
+                        <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                        {t("announcements.page.markRead")}
+                      </button>
                     )}
-                    {isRead && a.read_at && (
-                      <span className="flex items-center gap-1 text-green-500">
-                        <Check className="h-3 w-3" /> {t("announcements.page.read")}
-                      </span>
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => startEdit(a)}
+                        aria-label={t("announcements.page.editAria", { title: a.title })}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                      >
+                        <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                        {t("announcements.page.edit")}
+                      </button>
+                    )}
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ id: a.id, title: a.title })}
+                        disabled={deleteAnnouncement.isPending}
+                        aria-label={t("announcements.page.deleteAria", { title: a.title })}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50/50 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-400"
+                      >
+                        <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                        {t("announcements.page.delete")}
+                      </button>
                     )}
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })
         )}
       </div>
 
-      {/* Pagination */}
-      {meta && meta.total_pages > 1 && (
-        <div className="flex items-center justify-between mt-6">
-          <p className="text-sm text-muted-foreground">
-            {t("announcements.page.pageOf", { page: meta.page, total_pages: meta.total_pages, total: meta.total })}
+      {meta && !isLoading && totalAnnouncements > 0 && (
+        <footer className="flex flex-col gap-3 px-0.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-medium text-muted-foreground">
+            {t("announcements.page.showingRange", {
+              from: showingFrom,
+              to: showingTo,
+              total: totalAnnouncements,
+            })}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative block">
+              <span className="sr-only">{t("announcements.page.perPage", { count: perPage })}</span>
+              <select
+                value={perPage}
+                onChange={(event) => {
+                  setPerPage(Number(event.target.value));
+                  setPage(1);
+                }}
+                className="min-h-9 appearance-none rounded-lg border border-border bg-card py-1.5 pl-3 pr-8 text-sm font-medium text-foreground outline-none transition-colors focus:border-brand-400 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-950/50"
+              >
+                {ANNOUNCEMENTS_PER_PAGE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {t("announcements.page.perPage", { count: option })}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            </label>
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              type="button"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={page === 1}
-              className="bg-card text-foreground px-3 py-1.5 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted transition-colors"
+              aria-label={t("announcements.page.previous")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {t("announcements.page.previous")}
+              <ChevronLeft aria-hidden="true" className="h-4 w-4" />
             </button>
+            <span className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg bg-brand-600 px-3 text-sm font-bold text-white shadow-sm">
+              {meta.page}
+            </span>
             <button
-              onClick={() => setPage((p) => p + 1)}
+              type="button"
+              onClick={() => setPage((current) => current + 1)}
               disabled={page >= meta.total_pages}
-              className="bg-card text-foreground px-3 py-1.5 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted transition-colors"
+              aria-label={t("announcements.page.next")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {t("announcements.page.next")}
+              <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
-        </div>
+        </footer>
       )}
 
       <ConfirmDialog
@@ -554,6 +903,6 @@ export default function AnnouncementsPage() {
         }}
         onCancel={() => setDeleteTarget(null)}
       />
-    </div>
+    </PageShell>
   );
 }
