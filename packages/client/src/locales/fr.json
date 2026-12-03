@@ -3044,6 +3044,38 @@
   "surveyRespond": {
     "title": "Enquêtes",
     "subtitle": "Complétez les enquêtes actives et consultez vos réponses précédentes.",
+    "createSurvey": "Créer une enquête",
+    "metrics": {
+      "active": "Actives",
+      "responses": "Réponses",
+      "responseRate": "Taux de réponse",
+      "total": "Total"
+    },
+    "tabs": {
+      "label": "Statut des enquêtes",
+      "active": "Actives",
+      "pending": "En attente",
+      "completed": "Terminées",
+      "all": "Toutes"
+    },
+    "searchLabel": "Rechercher des enquêtes",
+    "searchPlaceholder": "Rechercher des enquêtes...",
+    "sortLabel": "Trier les enquêtes",
+    "sort": {
+      "newest": "Plus récentes",
+      "oldest": "Plus anciennes",
+      "dueSoon": "Échéance proche"
+    },
+    "viewLabel": "Affichage des enquêtes",
+    "gridView": "Vue en grille",
+    "listView": "Vue en liste",
+    "loadError": "Impossible de charger les enquêtes. Veuillez réessayer.",
+    "noMatches": "Aucune enquête correspondante",
+    "noMatchesHint": "Essayez un autre terme de recherche.",
+    "completedSurveys": "Enquêtes terminées ({{count}})",
+    "viewAll": "Tout afficher",
+    "responseLoadError": "Impossible de charger les réponses. Veuillez réessayer.",
+    "noResponses": "Aucune réponse pour le moment.",
     "pending": "Enquêtes en attente",
     "noActive": "Aucune enquête active",
     "noActiveHint": "Revenez plus tard pour de nouvelles enquêtes à compléter.",

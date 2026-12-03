@@ -3075,6 +3075,38 @@
   "surveyRespond": {
     "title": "Umfragen",
     "subtitle": "Schließen Sie aktive Umfragen ab und sehen Sie sich Ihre früheren Antworten an.",
+    "createSurvey": "Umfrage erstellen",
+    "metrics": {
+      "active": "Aktiv",
+      "responses": "Antworten",
+      "responseRate": "Rücklaufquote",
+      "total": "Gesamt"
+    },
+    "tabs": {
+      "label": "Umfragestatus",
+      "active": "Aktiv",
+      "pending": "Ausstehend",
+      "completed": "Abgeschlossen",
+      "all": "Alle"
+    },
+    "searchLabel": "Umfragen durchsuchen",
+    "searchPlaceholder": "Umfragen suchen...",
+    "sortLabel": "Umfragen sortieren",
+    "sort": {
+      "newest": "Neueste",
+      "oldest": "Älteste",
+      "dueSoon": "Bald fällig"
+    },
+    "viewLabel": "Umfrageansicht",
+    "gridView": "Rasteransicht",
+    "listView": "Listenansicht",
+    "loadError": "Umfragen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "noMatches": "Keine passenden Umfragen",
+    "noMatchesHint": "Versuchen Sie es mit einem anderen Suchbegriff.",
+    "completedSurveys": "Abgeschlossene Umfragen ({{count}})",
+    "viewAll": "Alle anzeigen",
+    "responseLoadError": "Antworten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "noResponses": "Noch keine Antworten.",
     "pending": "Ausstehende Umfragen",
     "noActive": "Keine aktiven Umfragen",
     "noActiveHint": "Schauen Sie später wieder vorbei für neue Umfragen.",

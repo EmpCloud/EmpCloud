@@ -3075,6 +3075,38 @@
   "surveyRespond": {
     "title": "Encuestas",
     "subtitle": "Completa las encuestas activas y consulta tus respuestas anteriores.",
+    "createSurvey": "Crear encuesta",
+    "metrics": {
+      "active": "Activas",
+      "responses": "Respuestas",
+      "responseRate": "Tasa de respuesta",
+      "total": "Total"
+    },
+    "tabs": {
+      "label": "Estado de la encuesta",
+      "active": "Activas",
+      "pending": "Pendientes",
+      "completed": "Completadas",
+      "all": "Todas"
+    },
+    "searchLabel": "Buscar encuestas",
+    "searchPlaceholder": "Buscar encuestas...",
+    "sortLabel": "Ordenar encuestas",
+    "sort": {
+      "newest": "Más recientes",
+      "oldest": "Más antiguas",
+      "dueSoon": "Próximas a vencer"
+    },
+    "viewLabel": "Vista de encuestas",
+    "gridView": "Vista de cuadrícula",
+    "listView": "Vista de lista",
+    "loadError": "No se pudieron cargar las encuestas. Inténtalo de nuevo.",
+    "noMatches": "No hay encuestas coincidentes",
+    "noMatchesHint": "Prueba con otro término de búsqueda.",
+    "completedSurveys": "Encuestas completadas ({{count}})",
+    "viewAll": "Ver todas",
+    "responseLoadError": "No se pudieron cargar las respuestas. Inténtalo de nuevo.",
+    "noResponses": "Aún no hay respuestas.",
     "pending": "Encuestas Pendientes",
     "noActive": "No hay encuestas activas",
     "noActiveHint": "Vuelve más tarde para completar nuevas encuestas.",

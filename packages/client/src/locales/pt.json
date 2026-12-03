@@ -3044,6 +3044,38 @@
   "surveyRespond": {
     "title": "Pesquisas",
     "subtitle": "Responda às pesquisas ativas e veja suas respostas anteriores.",
+    "createSurvey": "Criar pesquisa",
+    "metrics": {
+      "active": "Ativas",
+      "responses": "Respostas",
+      "responseRate": "Taxa de resposta",
+      "total": "Total"
+    },
+    "tabs": {
+      "label": "Status da pesquisa",
+      "active": "Ativas",
+      "pending": "Pendentes",
+      "completed": "Concluídas",
+      "all": "Todas"
+    },
+    "searchLabel": "Pesquisar pesquisas",
+    "searchPlaceholder": "Pesquisar pesquisas...",
+    "sortLabel": "Ordenar pesquisas",
+    "sort": {
+      "newest": "Mais recentes",
+      "oldest": "Mais antigas",
+      "dueSoon": "Prazo mais próximo"
+    },
+    "viewLabel": "Exibição das pesquisas",
+    "gridView": "Exibição em grade",
+    "listView": "Exibição em lista",
+    "loadError": "Não foi possível carregar as pesquisas. Tente novamente.",
+    "noMatches": "Nenhuma pesquisa correspondente",
+    "noMatchesHint": "Tente usar outro termo de pesquisa.",
+    "completedSurveys": "Pesquisas concluídas ({{count}})",
+    "viewAll": "Ver todas",
+    "responseLoadError": "Não foi possível carregar as respostas. Tente novamente.",
+    "noResponses": "Ainda não há respostas.",
     "pending": "Pesquisas Pendentes",
     "noActive": "Nenhuma pesquisa ativa",
     "noActiveHint": "Volte mais tarde para novas pesquisas a responder.",

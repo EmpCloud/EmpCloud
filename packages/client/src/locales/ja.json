@@ -3044,6 +3044,38 @@
   "surveyRespond": {
     "title": "アンケート",
     "subtitle": "実施中のアンケートに回答し、過去の回答を確認できます。",
+    "createSurvey": "アンケートを作成",
+    "metrics": {
+      "active": "実施中",
+      "responses": "回答数",
+      "responseRate": "回答率",
+      "total": "合計"
+    },
+    "tabs": {
+      "label": "アンケートのステータス",
+      "active": "実施中",
+      "pending": "未回答",
+      "completed": "完了",
+      "all": "すべて"
+    },
+    "searchLabel": "アンケートを検索",
+    "searchPlaceholder": "アンケートを検索...",
+    "sortLabel": "アンケートを並べ替え",
+    "sort": {
+      "newest": "新しい順",
+      "oldest": "古い順",
+      "dueSoon": "期限が近い順"
+    },
+    "viewLabel": "表示形式",
+    "gridView": "グリッド表示",
+    "listView": "リスト表示",
+    "loadError": "アンケートを読み込めませんでした。もう一度お試しください。",
+    "noMatches": "一致するアンケートがありません",
+    "noMatchesHint": "別の検索語をお試しください。",
+    "completedSurveys": "完了したアンケート（{{count}}件）",
+    "viewAll": "すべて表示",
+    "responseLoadError": "回答を読み込めませんでした。もう一度お試しください。",
+    "noResponses": "まだ回答はありません。",
     "pending": "未回答のアンケート",
     "noActive": "実施中のアンケートはありません",
     "noActiveHint": "新しいアンケートは後でご確認ください。",

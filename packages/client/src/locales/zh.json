@@ -3044,6 +3044,38 @@
   "surveyRespond": {
     "title": "调查",
     "subtitle": "完成进行中的调查并查看您过往的回复。",
+    "createSurvey": "创建调查",
+    "metrics": {
+      "active": "进行中",
+      "responses": "回复数",
+      "responseRate": "回复率",
+      "total": "总数"
+    },
+    "tabs": {
+      "label": "调查状态",
+      "active": "进行中",
+      "pending": "待完成",
+      "completed": "已完成",
+      "all": "全部"
+    },
+    "searchLabel": "搜索调查",
+    "searchPlaceholder": "搜索调查...",
+    "sortLabel": "调查排序",
+    "sort": {
+      "newest": "最新",
+      "oldest": "最早",
+      "dueSoon": "即将截止"
+    },
+    "viewLabel": "调查视图",
+    "gridView": "网格视图",
+    "listView": "列表视图",
+    "loadError": "无法加载调查。请重试。",
+    "noMatches": "没有匹配的调查",
+    "noMatchesHint": "请尝试其他搜索词。",
+    "completedSurveys": "已完成的调查（{{count}}）",
+    "viewAll": "查看全部",
+    "responseLoadError": "无法加载回复。请重试。",
+    "noResponses": "暂无回复。",
     "pending": "待完成的调查",
     "noActive": "暂无进行中的调查",
     "noActiveHint": "请稍后再来查看新的待完成调查。",

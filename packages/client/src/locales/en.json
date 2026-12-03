@@ -3071,6 +3071,38 @@
   "surveyRespond": {
     "title": "Surveys",
     "subtitle": "Complete active surveys and view your past responses.",
+    "createSurvey": "Create Survey",
+    "metrics": {
+      "active": "Active",
+      "responses": "Responses",
+      "responseRate": "Response Rate",
+      "total": "Total"
+    },
+    "tabs": {
+      "label": "Survey status",
+      "active": "Active",
+      "pending": "Pending",
+      "completed": "Completed",
+      "all": "All"
+    },
+    "searchLabel": "Search surveys",
+    "searchPlaceholder": "Search surveys...",
+    "sortLabel": "Sort surveys",
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "dueSoon": "Due soon"
+    },
+    "viewLabel": "Survey view",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "loadError": "Failed to load surveys. Please try again.",
+    "noMatches": "No matching surveys",
+    "noMatchesHint": "Try a different search term.",
+    "completedSurveys": "Completed surveys ({{count}})",
+    "viewAll": "View all",
+    "responseLoadError": "Failed to load responses. Please try again.",
+    "noResponses": "No responses yet.",
     "pending": "Pending Surveys",
     "noActive": "No active surveys",
     "noActiveHint": "Check back later for new surveys to complete.",
