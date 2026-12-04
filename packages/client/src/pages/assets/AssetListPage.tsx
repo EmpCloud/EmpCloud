@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
@@ -16,8 +16,12 @@ import {
   Upload,
   Download,
   ChevronDown,
+  MoreVertical,
+  RotateCcw,
 } from "lucide-react";
 import { showToast } from "@/components/ui/Toast";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { FilterPanel, PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
 const STATUS_COLORS: Record<string, string> = {
   available: "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300",
@@ -39,7 +43,7 @@ const STATUSES = ["available", "assigned", "in_repair", "retired", "lost", "dama
 const CONDITIONS = ["new", "good", "fair", "poor"];
 
 export default function AssetListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // #1531 — Seed `statusFilter` from ?status= so deep-links from the Asset
   // Dashboard top cards land on a pre-filtered list instead of showing every
   // asset. Whitelisted against known values so a bad URL doesn't wedge the
@@ -49,14 +53,19 @@ export default function AssetListPage() {
     const raw = searchParams.get("status") || "";
     return ["available", "assigned", "in_repair", "retired", "lost", "damaged"].includes(raw) ? raw : "";
   })();
+  const initialAssignee = searchParams.get("assigned_to") || "";
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [assignedToFilter, setAssignedToFilter] = useState(initialAssignee);
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [showForm, setShowForm] = useState(false);
   const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement>(null);
+  const selectAllRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isHR = user && ["hr_admin", "org_admin", "super_admin"].includes(user.role);
@@ -70,8 +79,15 @@ export default function AssetListPage() {
         setShowExportMenu(false);
       }
     }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setShowExportMenu(false);
+    }
     document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [showExportMenu]);
 
   // Form state
@@ -93,16 +109,17 @@ export default function AssetListPage() {
     queryFn: () => api.get("/assets/categories").then((r) => r.data.data),
   });
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["assets", page, statusFilter, categoryFilter, search],
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["assets", page, pageSize, statusFilter, categoryFilter, assignedToFilter, search],
     queryFn: () =>
       api
         .get("/assets", {
           params: {
             page,
-            per_page: 20,
+            per_page: pageSize,
             ...(statusFilter && { status: statusFilter }),
             ...(categoryFilter && { category_id: Number(categoryFilter) }),
+            ...(assignedToFilter && { assigned_to: assignedToFilter }),
             ...(search && { search }),
           },
         })
@@ -158,6 +175,49 @@ export default function AssetListPage() {
 
   const assets = data?.data || [];
   const meta = data?.meta;
+  const locale = i18n.resolvedLanguage || i18n.language || undefined;
+  const totalPages = Math.max(1, Number(meta?.total_pages || 1));
+  const totalAssets = Number(meta?.total || 0);
+  const firstVisible = totalAssets === 0 ? 0 : (page - 1) * pageSize + 1;
+  const lastVisible = Math.min(page * pageSize, totalAssets);
+  const allVisibleSelected = assets.length > 0 && assets.every((asset: any) => selectedIds.has(asset.id));
+  const someVisibleSelected = assets.some((asset: any) => selectedIds.has(asset.id));
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someVisibleSelected && !allVisibleSelected;
+    }
+  }, [someVisibleSelected, allVisibleSelected]);
+
+  const paginationPages = useMemo(() => {
+    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
+    const start = Math.min(Math.max(page - 2, 1), totalPages - 4);
+    return Array.from({ length: 5 }, (_, index) => start + index);
+  }, [page, totalPages]);
+
+  function formatDate(value: unknown) {
+    if (!value) return "-";
+    const raw = String(value);
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+    const date = dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      : new Date(raw);
+    if (Number.isNaN(date.getTime())) return raw;
+    return new Intl.DateTimeFormat(locale, {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(date);
+  }
+
+  function resetFilters() {
+    setSearch("");
+    setStatusFilter("");
+    setCategoryFilter("");
+    setAssignedToFilter("");
+    setSelectedIds(new Set());
+    setPage(1);
+  }
 
   // Client-side CSV export of the currently-filtered list. We already have
   // every visible row in memory (React Query's cache), so a server round-
@@ -229,6 +289,7 @@ export default function AssetListPage() {
           format: "pdf",
           ...(statusFilter && { status: statusFilter }),
           ...(categoryFilter && { category_id: Number(categoryFilter) }),
+          ...(assignedToFilter && { assigned_to: assignedToFilter }),
           ...(search && { search }),
         },
         responseType: "blob",
@@ -248,36 +309,44 @@ export default function AssetListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("assets.list.title")}</h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">{t("assets.list.subtitle")}</p>
-        </div>
-        {isHR && (
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Export dropdown — CSV is client-side from the in-memory list,
-                PDF is a server round-trip that respects the same filters. */}
+    <PageShell>
+      <PageHeader
+        size="prominent"
+        icon={Package}
+        title={t("assets.list.title")}
+        description={t("assets.list.subtitle")}
+        actions={isHR ? (
+          <div className="flex flex-wrap items-center gap-2">
             <div className="relative" ref={exportMenuRef}>
               <button
-                onClick={() => setShowExportMenu((v) => !v)}
-                className="inline-flex items-center gap-2 px-3 py-2 border border-border text-muted-foreground rounded-md hover:bg-muted text-[13px] font-medium"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={showExportMenu}
+                onClick={() => setShowExportMenu((value) => !value)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <Download className="h-4 w-4" />
+                <Download aria-hidden="true" className="h-4 w-4" />
                 {t("assets.list.export")}
-                <ChevronDown className="h-3.5 w-3.5" />
+                <ChevronDown aria-hidden="true" className="h-4 w-4" />
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 mt-1 w-48 bg-card rounded-md shadow-lg border border-border z-40">
+                <div
+                  role="menu"
+                  className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-lg border border-border bg-card shadow-xl"
+                >
                   <button
+                    type="button"
+                    role="menuitem"
                     onClick={exportCsv}
-                    className="w-full text-left px-4 py-2 text-sm text-muted-foreground hover:bg-muted rounded-t-md"
+                    className="w-full px-4 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                   >
                     {t("assets.list.exportCsv")}
                   </button>
                   <button
+                    type="button"
+                    role="menuitem"
                     onClick={exportPdf}
-                    className="w-full text-left px-4 py-2 text-sm text-muted-foreground hover:bg-muted rounded-b-md border-t border-border"
+                    className="w-full border-t border-border px-4 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                   >
                     {t("assets.list.exportPdf")}
                   </button>
@@ -285,160 +354,293 @@ export default function AssetListPage() {
               )}
             </div>
             <button
+              type="button"
               onClick={() => setShowBulkUpload(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-border text-muted-foreground rounded-md hover:bg-muted text-[13px] font-medium"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <Upload className="h-4 w-4" />
+              <Upload aria-hidden="true" className="h-4 w-4" />
               {t("assets.list.bulkUpload")}
             </button>
             <button
+              type="button"
               onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-md hover:bg-brand-700 transition-colors text-sm font-medium"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus aria-hidden="true" className="h-4 w-4" />
               {t("assets.list.addAsset")}
             </button>
           </div>
-        )}
-      </div>
+        ) : undefined}
+      />
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder={t("assets.list.searchPlaceholder")}
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="bg-card text-foreground w-full pl-10 pr-4 py-2 border border-border rounded-md text-[13px] focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-          />
+      <FilterPanel aria-label={t("assets.list.filters", { defaultValue: "Asset filters" })}>
+        <div className="grid gap-3 lg:grid-cols-[minmax(320px,1fr)_210px_210px_auto]">
+          <label className="relative block">
+            <span className="sr-only">{t("assets.list.searchPlaceholder")}</span>
+            <Search aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              placeholder={t("assets.list.searchPlaceholder")}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              className="h-11 w-full rounded-lg border border-border bg-background pl-10 pr-4 text-sm text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:ring-2 focus:ring-brand-500"
+            />
+          </label>
+          <select
+            aria-label={t("assets.list.statusFilter", { defaultValue: "Filter by status" })}
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setPage(1);
+            }}
+            className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="">{t("assets.list.allStatuses")}</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>{t(`assets.list.status.${status}`)}</option>
+            ))}
+          </select>
+          <select
+            aria-label={t("assets.list.categoryFilter", { defaultValue: "Filter by category" })}
+            value={categoryFilter}
+            onChange={(event) => {
+              setCategoryFilter(event.target.value);
+              setPage(1);
+            }}
+            className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="">{t("assets.list.allCategories")}</option>
+            {(categories || []).map((category: any) => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <RotateCcw aria-hidden="true" className="h-4 w-4" />
+            {t("assets.list.reset", { defaultValue: "Reset" })}
+          </button>
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px] focus:outline-none focus:ring-2 focus:ring-brand-500"
-        >
-          <option value="">{t("assets.list.allStatuses")}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>{t(`assets.list.status.${s}`)}</option>
-          ))}
-        </select>
-        <select
-          value={categoryFilter}
-          onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-          className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px] focus:outline-none focus:ring-2 focus:ring-brand-500"
-        >
-          <option value="">{t("assets.list.allCategories")}</option>
-          {(categories || []).map((c: any) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </div>
-
-      {/* Table */}
-      {isLoading ? (
-        <div className="flex items-center justify-center h-48">
-          <div className="text-muted-foreground">{t("assets.list.loading")}</div>
-        </div>
-      ) : assets.length === 0 ? (
-        <div className="text-center py-16">
-          <Package className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-          <p className="text-muted-foreground">{t("assets.list.empty")}</p>
-        </div>
-      ) : (
-        <div className="bg-card rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-muted border-b border-border">
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colTag")}</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colName")}</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colCategory")}</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colStatus")}</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colAssignedTo")}</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colCondition")}</th>
-                  <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("assets.list.colWarranty")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {assets.map((asset: any) => {
-                  const warrantyExpired = asset.warranty_expiry && new Date(asset.warranty_expiry) < new Date();
-                  return (
-                    <tr key={asset.id} className="border-b border-border hover:bg-muted/50 transition-colors">
-                      <td className="px-4 py-2.5">
-                        <Link to={`/assets/${asset.id}`} className="font-medium text-brand-600 dark:text-brand-400 hover:underline">
-                          {asset.asset_tag}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-2.5 text-foreground">{asset.name}</td>
-                      <td className="px-4 py-2.5 text-muted-foreground">{asset.category_name || "-"}</td>
-                      <td className="px-4 py-2.5">
-                        <span className={`inline-flex px-2 py-0.5 rounded-md text-[11px] font-medium ${STATUS_COLORS[asset.status] || "bg-muted"}`}>
-                          {t(`assets.list.status.${asset.status}`, { defaultValue: asset.status.replace(/_/g, " ") })}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-muted-foreground">{asset.assigned_to_name || "-"}</td>
-                      <td className="px-4 py-2.5">
-                        <span className={`inline-flex px-2 py-0.5 rounded-md text-[11px] font-medium ${CONDITION_COLORS[asset.condition_status] || "bg-muted"}`}>
-                          {t(`assets.list.condition.${asset.condition_status}`, { defaultValue: asset.condition_status })}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5">
-                        {asset.warranty_expiry ? (
-                          <span className={`flex items-center gap-1 ${warrantyExpired ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
-                            {warrantyExpired && <AlertTriangle className="h-3 w-3" />}
-                            {new Date(asset.warranty_expiry).toLocaleDateString()}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        {assignedToFilter && (
+          <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+            <span>{t("assets.list.assigneeFilter", { defaultValue: "Filtered by assignee" })}: {assignedToFilter}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setAssignedToFilter("");
+                setPage(1);
+              }}
+              className="font-semibold text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            >
+              {t("assets.list.clear", { defaultValue: "Clear" })}
+            </button>
           </div>
+        )}
+      </FilterPanel>
 
-          {/* Pagination */}
-          {meta && meta.total_pages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-border">
-              {/* #1534 — Show the per-page count alongside the total. Previously
-                  only "Page N of M (T total)" was rendered, so admins couldn't
-                  tell how many rows were in view. */}
-              <p className="text-[13px] tabular-nums text-muted-foreground">
-                {t("assets.list.showing", { shown: assets.length, total: meta.total, page: meta.page, total_pages: meta.total_pages })}
+      <SurfacePanel aria-busy={isLoading}>
+        {isLoading ? (
+          <div role="status" className="flex min-h-52 items-center justify-center px-6 py-14 text-sm text-muted-foreground">
+            {t("assets.list.loading")}
+          </div>
+        ) : isError ? (
+          <div role="alert" className="flex min-h-52 flex-col items-center justify-center gap-3 px-6 py-14 text-center">
+            <AlertTriangle aria-hidden="true" className="h-9 w-9 text-rose-500" />
+            <p className="text-sm font-medium text-foreground">{t("assets.list.loadFailed", { defaultValue: "Unable to load assets." })}</p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            >
+              {t("common.retry", { defaultValue: "Retry" })}
+            </button>
+          </div>
+        ) : assets.length === 0 ? (
+          <div className="flex min-h-52 flex-col items-center justify-center px-6 py-14 text-center">
+            <span aria-hidden="true" className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+              <Package className="h-6 w-6" />
+            </span>
+            <p className="text-sm font-medium text-muted-foreground">{t("assets.list.empty")}</p>
+          </div>
+        ) : (
+          <>
+            {selectedIds.size > 0 && (
+              <div className="border-b border-border bg-brand-50/70 px-4 py-2.5 text-sm font-medium text-brand-700 dark:bg-brand-950/30 dark:text-brand-300">
+                {t("assets.list.selected", { count: selectedIds.size, defaultValue: `${selectedIds.size} selected` })}
+              </div>
+            )}
+            <div className="max-w-full overflow-x-auto overscroll-x-contain">
+              <table className="w-full min-w-[1120px] border-collapse text-sm">
+                <caption className="sr-only">{t("assets.list.tableCaption", { defaultValue: "Organization assets" })}</caption>
+                <thead>
+                  <tr className="border-b border-border bg-muted/70">
+                    <th scope="col" className="w-12 px-4 py-3 text-left">
+                      <input
+                        ref={selectAllRef}
+                        type="checkbox"
+                        aria-label={t("assets.list.selectAll", { defaultValue: "Select all assets on this page" })}
+                        checked={allVisibleSelected}
+                        onChange={(event) => {
+                          setSelectedIds((current) => {
+                            const next = new Set(current);
+                            assets.forEach((asset: any) => event.target.checked ? next.add(asset.id) : next.delete(asset.id));
+                            return next;
+                          });
+                        }}
+                        className="h-4 w-4 rounded border-border accent-brand-600"
+                      />
+                    </th>
+                    {["colTag", "colName", "colCategory", "colStatus", "colAssignedTo", "colCondition", "colWarranty", "actions"].map((key) => (
+                      <th key={key} scope="col" className="whitespace-nowrap px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {t(`assets.list.${key}`, { defaultValue: key === "actions" ? "Actions" : key })}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {assets.map((asset: any) => {
+                    const status = String(asset.status || "");
+                    const condition = String(asset.condition_status || "");
+                    const warrantyExpired = Boolean(asset.warranty_expiry && new Date(asset.warranty_expiry) < new Date());
+                    const rowSelected = selectedIds.has(asset.id);
+                    return (
+                      <tr key={asset.id} className={`transition-colors hover:bg-muted/45 ${rowSelected ? "bg-brand-50/50 dark:bg-brand-950/20" : ""}`}>
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            aria-label={t("assets.list.selectAsset", { name: asset.name, defaultValue: `Select ${asset.name}` })}
+                            checked={rowSelected}
+                            onChange={(event) => {
+                              setSelectedIds((current) => {
+                                const next = new Set(current);
+                                event.target.checked ? next.add(asset.id) : next.delete(asset.id);
+                                return next;
+                              });
+                            }}
+                            className="h-4 w-4 rounded border-border accent-brand-600"
+                          />
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <Link to={`/assets/${asset.id}`} className="font-semibold text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400">
+                            {asset.asset_tag}
+                          </Link>
+                        </td>
+                        <td className="max-w-[220px] truncate px-4 py-3 font-medium text-foreground">{asset.name}</td>
+                        <td className="max-w-[180px] truncate px-4 py-3 text-muted-foreground">{asset.category_name || "-"}</td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_COLORS[status] || "bg-muted text-muted-foreground"}`}>
+                            {t(`assets.list.status.${status}`, { defaultValue: status.replace(/_/g, " ") || "-" })}
+                          </span>
+                        </td>
+                        <td className="max-w-[180px] truncate px-4 py-3 text-muted-foreground">{asset.assigned_to_name || "-"}</td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${CONDITION_COLORS[condition] || "bg-muted text-muted-foreground"}`}>
+                            {t(`assets.list.condition.${condition}`, { defaultValue: condition || "-" })}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          {asset.warranty_expiry ? (
+                            <span className={`inline-flex items-center gap-1.5 ${warrantyExpired ? "font-semibold text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
+                              {warrantyExpired && <AlertTriangle aria-hidden="true" className="h-4 w-4" />}
+                              {formatDate(asset.warranty_expiry)}
+                            </span>
+                          ) : "-"}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Link
+                            to={`/assets/${asset.id}`}
+                            aria-label={t("assets.list.viewAsset", { name: asset.name, defaultValue: `View ${asset.name}` })}
+                            title={t("assets.list.viewAsset", { name: asset.name, defaultValue: `View ${asset.name}` })}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                          >
+                            <MoreVertical aria-hidden="true" className="h-4 w-4" />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs tabular-nums text-muted-foreground">
+                {t("assets.list.range", { first: firstVisible, last: lastVisible, total: totalAssets, defaultValue: `Showing ${firstVisible}-${lastVisible} of ${totalAssets} assets` })}
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {t("assets.list.rowsPerPage", { defaultValue: "Rows per page" })}
+                  <select
+                    aria-label={t("assets.list.rowsPerPage", { defaultValue: "Rows per page" })}
+                    value={pageSize}
+                    onChange={(event) => {
+                      setPageSize(Number(event.target.value));
+                      setSelectedIds(new Set());
+                      setPage(1);
+                    }}
+                    className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand-500"
+                  >
+                    {[15, 30, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+                  </select>
+                </label>
                 <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="p-1.5 rounded border border-border hover:bg-muted disabled:opacity-40"
+                  type="button"
+                  aria-label={t("common.previousPage", { defaultValue: "Previous page" })}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  disabled={page <= 1}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft aria-hidden="true" className="h-4 w-4" />
                 </button>
+                {paginationPages.map((pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    aria-current={pageNumber === page ? "page" : undefined}
+                    aria-label={t("common.goToPage", { page: pageNumber, defaultValue: `Go to page ${pageNumber}` })}
+                    onClick={() => setPage(pageNumber)}
+                    className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-semibold ${pageNumber === page ? "bg-brand-600 text-white" : "border border-border text-muted-foreground hover:bg-muted"}`}
+                  >
+                    {pageNumber}
+                  </button>
+                ))}
                 <button
-                  onClick={() => setPage((p) => Math.min(meta.total_pages, p + 1))}
-                  disabled={page === meta.total_pages}
-                  className="p-1.5 rounded border border-border hover:bg-muted disabled:opacity-40"
+                  type="button"
+                  aria-label={t("common.nextPage", { defaultValue: "Next page" })}
+                  onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                  disabled={page >= totalPages}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight aria-hidden="true" className="h-4 w-4" />
                 </button>
               </div>
             </div>
-          )}
-        </div>
-      )}
+          </>
+        )}
+      </SurfacePanel>
 
       {/* Create Asset Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+        <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-asset-title"
+            className="bg-card rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto mx-4"
+          >
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-              <h2 className="text-lg font-semibold text-foreground">{t("assets.list.addModalTitle")}</h2>
-              <button onClick={() => setShowForm(false)} className="p-1 rounded hover:bg-muted">
-                <X className="h-5 w-5 text-muted-foreground" />
+              <h2 id="add-asset-title" className="text-lg font-semibold text-foreground">{t("assets.list.addModalTitle")}</h2>
+              <button
+                type="button"
+                aria-label={t("common.close", { defaultValue: "Close" })}
+                onClick={() => setShowForm(false)}
+                className="p-1 rounded hover:bg-muted"
+              >
+                <X aria-hidden="true" className="h-5 w-5 text-muted-foreground" />
               </button>
             </div>
             <form onSubmit={handleCreate} className="p-6 space-y-4">
@@ -599,6 +801,6 @@ export default function AssetListPage() {
       {showBulkUpload && (
         <AssetBulkUploadModal onClose={() => setShowBulkUpload(false)} />
       )}
-    </div>
+    </PageShell>
   );
 }
