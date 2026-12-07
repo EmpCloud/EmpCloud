@@ -4,6 +4,7 @@ vi.mock("../db/connection", () => ({ getDB: vi.fn() }));
 
 import {
   createProgram,
+  deleteProgram,
   getProgram,
   updateProgram,
   listPrograms,
@@ -67,6 +68,23 @@ describe("wellness.service", () => {
     db = mock.db;
     chain = mock.chain;
     mockedGetDB.mockReturnValue(db);
+  });
+
+  describe("deleteProgram", () => {
+    it("deactivates the organization's program and records an audit entry", async () => {
+      db.transaction = vi.fn(async (work: any) => work(db));
+      await deleteProgram(7, 42, 12);
+      expect(chain.where).toHaveBeenCalledWith({ id: 42, organization_id: 7, is_active: true });
+      expect(chain.update).toHaveBeenCalledWith(expect.objectContaining({ is_active: false }));
+      expect(chain.insert).toHaveBeenCalledWith(expect.objectContaining({ action: "wellness_program_deleted", organization_id: 7, user_id: 12, resource_id: "42" }));
+    });
+
+    it("rejects a missing or inaccessible program without recording an audit entry", async () => {
+      db.transaction = vi.fn(async (work: any) => work(db));
+      chain.update.mockResolvedValueOnce(0);
+      await expect(deleteProgram(7, 42, 12)).rejects.toThrow("Active wellness program");
+      expect(chain.insert).not.toHaveBeenCalled();
+    });
   });
 
   // -----------------------------------------------------------------------
@@ -163,7 +181,7 @@ describe("wellness.service", () => {
       chain.first.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return { id: 1, max_participants: 10, enrolled_count: 2, is_active: true };
-        return undefined; // no existing enrollment
+        return callCount === 2 ? undefined : { id: 50 };
       });
       chain.insert.mockReturnValue([50]);
 
@@ -177,7 +195,7 @@ describe("wellness.service", () => {
       chain.first.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return { id: 1, max_participants: null, enrolled_count: 100, is_active: true };
-        return undefined;
+        return callCount === 2 ? undefined : { id: 51 };
       });
       chain.insert.mockReturnValue([51]);
 

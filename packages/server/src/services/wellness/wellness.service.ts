@@ -142,6 +142,23 @@ export async function updateProgram(
 // Enrollments
 // ---------------------------------------------------------------------------
 
+export async function deleteProgram(orgId: number, programId: number, userId: number) {
+  await getDB().transaction(async (trx) => {
+    const changed = await trx("wellness_programs")
+      .where({ id: programId, organization_id: orgId, is_active: true })
+      .update({ is_active: false, updated_at: new Date() });
+    if (!changed) throw new NotFoundError("Active wellness program");
+    await trx("audit_logs").insert({
+      organization_id: orgId,
+      user_id: userId,
+      action: "wellness_program_deleted",
+      resource_type: "wellness_program",
+      resource_id: String(programId),
+      created_at: new Date(),
+    });
+  });
+}
+
 export async function enrollInProgram(
   orgId: number,
   programId: number,

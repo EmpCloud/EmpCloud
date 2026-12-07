@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import api from "@/api/client";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { usePermissions } from "@/lib/use-permissions";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { showToast } from "@/components/ui/Toast";
 import {
@@ -286,6 +287,7 @@ export default function SurveyListPage() {
   const [typeFilter, setTypeFilter] = useState("");
   const [dateFilter, setDateFilter] = useState<DateFilter>("");
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const { has } = usePermissions();
   const [deleteSurveyId, setDeleteSurveyId] = useState<number | null>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
@@ -722,16 +724,7 @@ export default function SurveyListPage() {
                               >
                                 <Play aria-hidden="true" className="h-4 w-4" />
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteSurveyId(survey.id)}
-                                disabled={deleteMutation.isPending}
-                                aria-label={`${t("surveys.list.titleDelete")} ${survey.title}`}
-                                title={t("surveys.list.titleDelete")}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-500 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50 dark:hover:bg-rose-950/50"
-                              >
-                                <Trash2 aria-hidden="true" className="h-4 w-4" />
-                              </button>
+
                             </>
                           )}
                           {survey.status === "active" && (
@@ -778,6 +771,16 @@ export default function SurveyListPage() {
                               </button>
                             </>
                           )}
+                          {has("surveys:manage") && <button
+                            type="button"
+                            onClick={() => setDeleteSurveyId(survey.id)}
+                            disabled={deleteMutation.isPending}
+                            aria-label={`${t("surveys.list.titleDelete")} ${survey.title}`}
+                            title={t("surveys.list.titleDelete")}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-500 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50 dark:hover:bg-rose-950/50"
+                          >
+                            <Trash2 aria-hidden="true" className="h-4 w-4" />
+                          </button>}
                         </div>
                       </td>
                     </tr>
@@ -853,9 +856,7 @@ export default function SurveyListPage() {
       <ConfirmDialog
         open={deleteSurveyId !== null}
         title={t("surveys.list.confirmDelete")}
-        description={t("surveys.list.deleteDescription", {
-          defaultValue: "This draft survey will be permanently removed. This cannot be undone.",
-        })}
+        description="This permanently deletes the survey, its questions, and all responses. This cannot be undone."
         confirmText={t("common.delete")}
         cancelText={t("common.cancel")}
         variant="danger"

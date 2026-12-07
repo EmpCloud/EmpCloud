@@ -20,6 +20,9 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { showToast } from "@/components/ui/Toast";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { usePermissions } from "@/lib/use-permissions";
+import { Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FilterPanel, PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
@@ -69,6 +72,17 @@ export default function AssetListPage() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isHR = user && ["hr_admin", "org_admin", "super_admin"].includes(user.role);
+  const { has } = usePermissions();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
+  const removeAsset = useMutation({
+    mutationFn: (id: number) => api.delete(`/assets/${id}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["assets"] });
+      setDeleteTarget(null);
+      showToast("success", "Asset retired");
+    },
+    onError: (error: any) => showToast("error", error?.response?.data?.error?.message || "Unable to delete asset"),
+  });
 
   // Close export dropdown on outside click so it behaves like every other
   // menu in the app.
@@ -560,6 +574,7 @@ export default function AssetListPage() {
                           >
                             <MoreVertical aria-hidden="true" className="h-4 w-4" />
                           </Link>
+                          {has("assets:manage") && <button type="button" onClick={() => setDeleteTarget({ id: asset.id, name: asset.name })} aria-label={`Delete ${asset.name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:hover:bg-rose-950/40"><Trash2 aria-hidden="true" className="h-4 w-4" /></button>}
                         </td>
                       </tr>
                     );
@@ -801,6 +816,7 @@ export default function AssetListPage() {
       {showBulkUpload && (
         <AssetBulkUploadModal onClose={() => setShowBulkUpload(false)} />
       )}
+      <ConfirmDialog open={Boolean(deleteTarget)} title="Delete asset?" description={`?${deleteTarget?.name}? will be retired. Assigned assets must be returned before they can be deleted.`} confirmText="Delete" variant="danger" loading={removeAsset.isPending} onConfirm={() => { if (deleteTarget) removeAsset.mutate(deleteTarget.id); }} onCancel={() => { if (!removeAsset.isPending) setDeleteTarget(null); }} />
     </PageShell>
   );
 }

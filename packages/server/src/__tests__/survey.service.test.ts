@@ -220,9 +220,10 @@ describe("survey.service", () => {
   // deleteSurvey
   // -----------------------------------------------------------------------
   describe("deleteSurvey", () => {
-    it("throws ForbiddenError when not draft", async () => {
-      chain._firstResult = { id: 1, status: "active" };
-      await expect(deleteSurvey(1, 1)).rejects.toThrow("Only draft surveys can be deleted");
+    it.each(["active", "closed", "archived"])("deletes a %s survey", async (status) => {
+      chain._firstResult = { id: 1, status };
+      await deleteSurvey(1, 1);
+      expect(chain.delete).toHaveBeenCalled();
     });
 
     it("deletes draft survey", async () => {
