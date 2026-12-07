@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { usePermissions } from "@/lib/use-permissions";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { showToast } from "@/components/ui/Toast";
 import api from "@/api/client";
 import { Link } from "react-router-dom";
 import {
@@ -16,6 +19,7 @@ import {
   ChevronRight,
   Trophy,
   ArrowRight,
+  Trash2,
 } from "lucide-react";
 
 const PROGRAM_TYPE_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
@@ -36,6 +40,19 @@ export default function WellnessPage() {
   // #1375 — Surface enroll errors and confirmations inline
   const [enrollMessage, setEnrollMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const queryClient = useQueryClient();
+  const { has } = usePermissions();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; title: string } | null>(null);
+  const removeProgram = useMutation({
+    mutationFn: (id: number) => api.delete(`/wellness/programs/${id}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["wellness-programs"] });
+      void queryClient.invalidateQueries({ queryKey: ["wellness-dashboard"] });
+      void queryClient.invalidateQueries({ queryKey: ["wellness-summary"] });
+      setDeleteTarget(null);
+      showToast("success", "Program deactivated");
+    },
+    onError: (error: any) => showToast("error", error?.response?.data?.error?.message || "Unable to delete program"),
+  });
 
   // Programs list
   const { data: programsData, isLoading } = useQuery({
@@ -248,7 +265,10 @@ export default function WellnessPage() {
                   )}
                 </div>
 
-                <h3 className="text-base font-semibold text-foreground mb-2">{program.title}</h3>
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <h3 className="text-base font-semibold text-foreground">{program.title}</h3>
+                  {has("wellness:manage") && <button type="button" onClick={() => setDeleteTarget({ id: program.id, title: program.title })} aria-label={`Delete ${program.title}`} className="rounded-md p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-950/40"><Trash2 aria-hidden="true" className="h-4 w-4" /></button>}
+                </div>
                 {program.description && (
                   <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{program.description}</p>
                 )}
@@ -312,6 +332,7 @@ export default function WellnessPage() {
           </button>
         </div>
       )}
+      <ConfirmDialog open={Boolean(deleteTarget)} title="Delete program?" description={`?${deleteTarget?.title}? will be deactivated and removed from available programs. Existing enrollment records will be retained.`} confirmText="Delete" variant="danger" loading={removeProgram.isPending} onConfirm={() => { if (deleteTarget) removeProgram.mutate(deleteTarget.id); }} onCancel={() => { if (!removeProgram.isPending) setDeleteTarget(null); }} />
     </div>
   );
 }

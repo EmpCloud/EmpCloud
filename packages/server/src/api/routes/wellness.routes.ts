@@ -227,6 +227,14 @@ router.put("/programs/:id", authenticate, requirePermission("wellness:manage"), 
   } catch (err) { next(err); }
 });
 
+// DELETE /api/v1/wellness/programs/:id ? deactivate a program
+router.delete("/programs/:id", authenticate, requirePermission("wellness:manage"), async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await wellnessService.deleteProgram(req.user!.org_id, paramInt(req.params.id), req.user!.sub);
+    sendSuccess(res, { message: "Program deactivated" });
+  } catch (err) { next(err); }
+});
+
 // POST /api/v1/wellness/programs/:id/enroll — Enroll in program
 router.post("/programs/:id/enroll", authenticate, async (req: Request, res: Response, next: NextFunction) => {
   try {

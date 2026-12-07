@@ -274,7 +274,7 @@ export async function closeSurvey(orgId: number, surveyId: number) {
 }
 
 // ---------------------------------------------------------------------------
-// Delete Survey (draft only)
+// Delete Survey
 // ---------------------------------------------------------------------------
 
 export async function deleteSurvey(
@@ -287,12 +287,8 @@ export async function deleteSurvey(
     .where({ id: surveyId, organization_id: orgId })
     .first();
   if (!existing) throw new NotFoundError("Survey");
-  if (existing.status !== "draft") {
-    throw new ForbiddenError("Only draft surveys can be deleted");
-  }
-
-  // Cascading deletes handle questions
-  await db("surveys").where({ id: surveyId }).delete();
+  // Deleting the survey cascades to its questions and responses.
+  await db("surveys").where({ id: surveyId, organization_id: orgId }).delete();
 }
 
 // ---------------------------------------------------------------------------

@@ -247,7 +247,7 @@ router.post("/:id/close", authenticate, requirePermission("surveys:manage"), asy
   } catch (err) { next(err); }
 });
 
-// DELETE /api/v1/surveys/:id — Delete draft survey (HR)
+// DELETE /api/v1/surveys/:id — Delete survey (HR)
 router.delete("/:id", authenticate, requirePermission("surveys:manage"), async (req: Request, res: Response, next: NextFunction) => {
   try {
     await surveyService.deleteSurvey(
