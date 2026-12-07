@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
 import api from "@/api/client";
 import { useAuthStore } from "@/lib/auth-store";
+import { usePermissions } from "@/lib/use-permissions";
 import RichTextEditor, { isRichTextEmpty } from "@/components/ui/RichTextEditor";
 import {
   ArrowUpDown,
@@ -156,6 +157,8 @@ export default function KnowledgeBasePage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const isHR = user && HR_ROLES.includes(user.role);
+  const { has } = usePermissions();
+  const canManage = has("helpdesk:manage_settings");
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);
@@ -496,16 +499,16 @@ export default function KnowledgeBasePage() {
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             {t("kb.backToKb")}
           </button>
-          {isHR && (
+          {(isHR || canManage) && (
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {isHR && <button
                 type="button"
                 onClick={() => startEdit(selectedArticle)}
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" /> {t("kb.edit")}
-              </button>
-              <button
+              </button>}
+              {canManage && <button
                 type="button"
                 onClick={() => {
                   setDeleteTarget({ id: selectedArticle.id, title: selectedArticle.title });
@@ -514,7 +517,7 @@ export default function KnowledgeBasePage() {
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-200 bg-card px-3 text-[13px] font-medium text-red-600 shadow-sm transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" /> {t("kb.delete")}
-              </button>
+              </button>}
             </div>
           )}
         </div>
@@ -1052,6 +1055,17 @@ export default function KnowledgeBasePage() {
                       className={`h-3.5 w-3.5 ${article.is_featured ? "fill-brand-500 text-brand-500" : ""}`}
                     />
                   </span>
+                  {canManage && (
+                    <button
+                      type="button"
+                      aria-label={t("kb.deleteArticleTooltip")}
+                      title={t("kb.deleteArticleTooltip")}
+                      onClick={() => { setDeleteTarget({ id: article.id, title: article.title }); setDeleteError(null); }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-red-950/40"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
                   {isHR ? (
                     <button
                       type="button"
