@@ -1,5 +1,5 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { Bot, Download, LoaderCircle, Menu, MessageSquare, Mic, Pencil, Plus, Send, Sparkles, Square, Trash2, User, Volume2, X } from "lucide-react";
+import { Bot, Download, LoaderCircle, Menu, MessageSquare, Mic, Pencil, Plus, Send, Sparkles, Square, Trash2, User, Volume2, X, CalendarDays, CalendarClock, Wallet, ArrowUpRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import api from "@/api/client";
 import { useAuthStore } from "@/lib/auth-store";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useAssistantVoice } from "./assistant-voice";
 
 type ChatMessage = {
@@ -27,10 +28,10 @@ type ConversationDetail = Conversation & {
 };
 
 const SUGGESTED_QUESTIONS = [
-  "What is my leave balance?",
-  "Show my attendance for this month",
-  "What is my shift schedule this week?",
-  "What was my net pay last month?",
+  { label: "Leave balance", question: "What is my leave balance?", icon: CalendarDays },
+  { label: "Attendance", question: "Show my attendance for this month", icon: CalendarClock },
+  { label: "Shift schedule", question: "What is my shift schedule this week?", icon: CalendarClock },
+  { label: "Net pay", question: "What was my net pay last month?", icon: Wallet },
 ];
 
 function AssistantAnswer({ children }: { children: string }) {
@@ -339,41 +340,36 @@ export default function AssistantPage() {
   }
 
   return (
-    <section className="-m-4 flex h-[calc(100%+2rem)] min-h-0 min-w-0 flex-col overflow-hidden bg-background">
-      <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-2.5 md:px-6">
-        <button type="button" onClick={() => setHistoryOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden" aria-label="Open chat history">
-          <Menu aria-hidden="true" className="h-4 w-4" />
-        </button>
-        <div aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-600 text-white shadow-sm">
-          <Sparkles className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">HR Assistant</h1>
-          <p className="text-[13px] text-muted-foreground">Ask questions about your live HR data</p>
-        </div>
-        <button type="button" onClick={newChat} className="ml-auto inline-flex min-h-9 items-center gap-2 rounded-md border border-border px-3 text-[13px] font-medium text-foreground transition-colors duration-150 hover:border-brand-300 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-          <Plus aria-hidden="true" className="h-4 w-4" />
-          <span className="hidden sm:inline">New chat</span>
-        </button>
-      </header>
+    <section className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] min-w-0 flex-col gap-4 px-2 pb-6">
+      <PageHeader
+        size="prominent"
+        icon={Sparkles}
+        title="HR Assistant"
+        description="Ask questions about your live HR data"
+        actions={
+          <>
+            <button type="button" onClick={() => setHistoryOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden" aria-label="Open chat history">
+              <Menu aria-hidden="true" className="h-4 w-4" /> Chat history
+            </button>
+            <button type="button" onClick={newChat} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+              <Plus aria-hidden="true" className="h-4 w-4" /> New chat
+            </button>
+          </>
+        }
+      />
 
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         {historyOpen && <button type="button" className="absolute inset-0 z-20 bg-black/30 md:hidden" onClick={() => setHistoryOpen(false)} aria-label="Close chat history overlay" />}
-        <aside className={`${historyOpen ? "flex" : "hidden"} absolute inset-y-0 left-0 z-30 w-72 flex-col border-r border-border bg-card md:static md:flex md:w-64`} aria-label="Chat history">
-          <div className="flex items-center justify-between border-b px-4 py-3">
+        <aside className={`${historyOpen ? "flex" : "hidden"} absolute inset-y-0 left-0 z-30 w-72 flex-col border-r border-border bg-card md:static md:flex md:w-72`} aria-label="Chat history">
+          <div className="flex items-center justify-between border-b border-border px-5 py-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <MessageSquare aria-hidden="true" className="h-4 w-4" /> Chat history
+              <MessageSquare aria-hidden="true" className="h-4 w-4 text-brand-600" /> Chat history
             </div>
             <button type="button" onClick={() => setHistoryOpen(false)} className="rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden" aria-label="Close chat history">
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
-          <div className="p-3">
-            <button type="button" onClick={newChat} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-3 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-              <Plus aria-hidden="true" className="h-4 w-4" /> New chat
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto px-2 pb-3">
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
             {isLoadingHistory ? (
               <div className="flex justify-center py-8" role="status" aria-live="polite">
                 <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin text-muted-foreground motion-reduce:animate-none" />
@@ -382,10 +378,10 @@ export default function AssistantPage() {
             ) : conversations.length === 0 ? (
               <p className="px-3 py-8 text-center text-xs text-muted-foreground">No conversations yet</p>
             ) : conversations.map((conversation) => (
-              <div key={conversation.id} className={`group mb-1 flex items-center rounded-md ${conversationId === conversation.id ? "bg-brand-50 text-brand-700 dark:bg-brand-950/30 dark:text-brand-300" : "hover:bg-muted"}`}>
-                <button type="button" onClick={() => void openConversation(conversation.id)} className="min-w-0 flex-1 px-3 py-2.5 text-left" disabled={isOpeningConversation}>
+              <div key={conversation.id} className={`group mb-1.5 flex items-center rounded-xl border border-transparent ${conversationId === conversation.id ? "border-brand-100 bg-brand-50 text-brand-700 dark:border-brand-900 dark:bg-brand-950/30 dark:text-brand-300" : "hover:bg-muted"}`}>
+                <button type="button" onClick={() => void openConversation(conversation.id)} className="min-w-0 flex-1 px-3 py-3 text-left" disabled={isOpeningConversation}>
                   <span className="block truncate text-sm font-medium">{conversation.title || "Untitled chat"}</span>
-                  <span className="block text-xs text-muted-foreground">{conversation.message_count} messages</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{conversation.message_count} messages</span>
                 </button>
                 <div className="mr-1 flex shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                   <button type="button" onClick={() => openRenameConversation(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-background hover:text-foreground" aria-label={`Rename ${conversation.title || "conversation"}`}>
@@ -400,27 +396,37 @@ export default function AssistantPage() {
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto">
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background/60">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 py-6 md:px-8">
           {messages.length === 0 ? (
-            <div className="m-auto flex w-full max-w-2xl flex-col items-center py-10 text-center">
-              <div aria-hidden="true" className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
-                <Bot className="h-6 w-6" />
+            <div className="m-auto w-full max-w-3xl py-8">
+              <div className="rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 via-card to-card px-6 py-8 dark:border-brand-900/50 dark:from-brand-950/30 sm:px-8">
+                <div aria-hidden="true" className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
+                  <Sparkles className="h-6 w-6" />
+                </div>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground">How can I help you today?</h2>
+                <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
+                  Ask about your attendance, leave, payroll, or productivity.
+                </p>
               </div>
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">How can I help?</h2>
-              <p className="mt-1.5 max-w-md text-[13px] text-muted-foreground">
-                Get quick answers from attendance, leave, payroll, and productivity data you have permission to view.
-              </p>
-              <div className="mt-7 grid w-full gap-2 sm:grid-cols-2">
-                {SUGGESTED_QUESTIONS.map((question) => (
+              <p className="mb-3 mt-7 text-sm font-semibold text-foreground">Try asking</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {SUGGESTED_QUESTIONS.map(({ label, question, icon: Icon }) => (
                   <button
                     key={question}
                     type="button"
                     onClick={() => void sendMessage(question)}
-                    className="rounded-lg border border-border bg-card px-3 py-2.5 text-left text-[13px] text-foreground transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/20"
+                    className="group flex min-h-[88px] items-start gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/20"
                   >
-                    {question}
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+                      <Icon aria-hidden="true" className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-foreground">{label}</span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">{question}</span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-brand-600" />
                   </button>
                 ))}
               </div>
@@ -438,7 +444,7 @@ export default function AssistantPage() {
                     </div>
                   )}
                   <div
-                    className={`rounded-lg px-3.5 py-2.5 text-[13px] leading-5 ${
+                    className={`rounded-2xl px-4 py-3 text-sm leading-6 ${
                       message.role === "user"
                         ? "max-w-[85%] whitespace-pre-wrap rounded-br-md bg-brand-600 text-white md:max-w-[75%]"
                         : "min-w-0 max-w-[calc(100%-2.75rem)] rounded-bl-md border bg-card text-foreground shadow-sm md:max-w-[90%]"
@@ -488,7 +494,7 @@ export default function AssistantPage() {
         </div>
       </div>
 
-      <div className="border-t bg-card/95 px-4 py-3 backdrop-blur md:px-6 md:py-4">
+      <div className="shrink-0 border-t border-border bg-card px-4 py-3 md:px-6 md:py-4">
         <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl">
           {error && <p className="mb-2 text-sm text-red-600" role="alert">{error}</p>}
           {voice.enabled && (
@@ -496,7 +502,7 @@ export default function AssistantPage() {
               {voiceStatus}
             </p>
           )}
-          <div className="flex items-end gap-2 rounded-lg border border-border bg-background p-1.5 shadow-sm focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-100 dark:focus-within:ring-brand-950">
+          <div className="flex items-end gap-2 rounded-xl border border-border bg-background p-2 shadow-sm focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-100 dark:focus-within:ring-brand-950">
             <button
               type="button"
               onClick={toggleVoiceMode}

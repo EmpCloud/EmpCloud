@@ -3,7 +3,7 @@
 // =============================================================================
 
 import { getDB } from "../../db/connection.js";
-import { NotFoundError, ForbiddenError } from "../../utils/errors.js";
+import { NotFoundError, ForbiddenError, ValidationError } from "../../utils/errors.js";
 import { sanitizeHtml } from "../../utils/sanitize-html.js";
 import type {
   CreateForumCategoryInput,
@@ -59,8 +59,10 @@ export async function listCategories(orgId: number) {
     .orderBy("forum_categories.sort_order", "asc")
     .orderBy("forum_categories.name", "asc");
 
-  // Auto-seed default categories if none exist for this organization
+  // Inactive categories record an organization's deliberate removals.
   if (categories.length === 0) {
+    const existing = await db("forum_categories").where({ organization_id: orgId }).first("id");
+    if (existing) return categories;
     const defaults = [
       { name: "General", description: "General discussions and conversations", icon: "💬", sort_order: 1 },
       { name: "Questions", description: "Ask questions and get answers from colleagues", icon: "❓", sort_order: 2 },
@@ -765,6 +767,9 @@ async function getOrCreateDefaultCategory(orgId: number): Promise<number> {
     .orderBy("sort_order", "asc")
     .first();
   if (existing) return existing.id;
+
+  const removed = await db("forum_categories").where({ organization_id: orgId }).first("id");
+  if (removed) throw new ValidationError("Create an active forum category before posting.");
 
   const [id] = await db("forum_categories").insert({
     organization_id: orgId,

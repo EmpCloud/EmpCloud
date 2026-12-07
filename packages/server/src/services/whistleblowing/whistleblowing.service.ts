@@ -7,6 +7,21 @@ import crypto from "crypto";
 import { getDB } from "../../db/connection.js";
 import { NotFoundError, ValidationError } from "../../utils/errors.js";
 
+export async function deleteReport(orgId: number, reportId: number, userId: number) {
+  await getDB().transaction(async (trx) => {
+    const deleted = await trx("whistleblower_reports").where({ id: reportId, organization_id: orgId }).delete();
+    if (!deleted) throw new NotFoundError("Report");
+    await trx("audit_logs").insert({
+      organization_id: orgId,
+      user_id: userId,
+      action: "whistleblower_report_deleted",
+      resource_type: "whistleblower_report",
+      resource_id: String(reportId),
+      created_at: new Date(),
+    });
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

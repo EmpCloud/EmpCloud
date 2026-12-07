@@ -68,6 +68,16 @@ router.post(
   }
 );
 
+// DELETE /api/v1/helpdesk/tickets/:id ? helpdesk administrators
+router.delete("/tickets/:id", authenticate, requirePermission("helpdesk:manage_settings"), async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await helpdeskService.deleteTicket(req.user!.org_id, paramInt(req.params.id), req.user!.sub);
+    sendSuccess(res, { message: "Ticket deleted" });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/v1/helpdesk/tickets/my — My tickets (employee view)
 router.get(
   "/tickets/my",

@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePermissions } from "@/lib/use-permissions";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { showToast } from "@/components/ui/Toast";
 import { useTranslation } from "react-i18next";
 import api from "@/api/client";
 import { Link } from "react-router-dom";
-import { FileSearch, Filter, Loader2, RotateCcw, Search, ShieldAlert } from "lucide-react";
+import { FileSearch, Filter, Loader2, RotateCcw, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FilterPanel, PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 
@@ -32,6 +35,19 @@ const SEVERITIES = ["low", "medium", "high", "critical"];
 
 export default function ReportListPage() {
   const { t, i18n } = useTranslation();
+  const { has } = usePermissions();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; caseNumber: string } | null>(null);
+  const queryClient = useQueryClient();
+  const removeReport = useMutation({
+    mutationFn: (id: number) => api.delete(`/whistleblowing/reports/${id}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["whistleblowing-dashboard"] });
+      void queryClient.invalidateQueries({ queryKey: ["whistleblowing-reports"] });
+      setDeleteTarget(null);
+      showToast("success", "Report deleted");
+    },
+    onError: (error: any) => showToast("error", error?.response?.data?.error?.message || "Unable to delete report"),
+  });
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -215,6 +231,7 @@ export default function ReportListPage() {
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colInvestigator")}</th>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colStatus")}</th>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colDate")}</th>
+                  {has("whistleblowing:manage") && <th className="px-4 py-2.5 text-left">Actions</th>}
                 </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -256,6 +273,7 @@ export default function ReportListPage() {
                     <td className="px-4 py-2.5 text-[13px] text-muted-foreground">
                       <time dateTime={r.created_at} className="tabular-nums">{formatDate(r.created_at)}</time>
                     </td>
+                    {has("whistleblowing:manage") && <td className="px-4 py-2.5"><button type="button" onClick={() => setDeleteTarget({ id: r.id, caseNumber: r.case_number })} aria-label={`Delete report ${r.case_number}`} className="rounded-md p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"><Trash2 aria-hidden="true" className="h-4 w-4" /></button></td>}
                   </tr>
                 ))}
                 </tbody>
@@ -306,6 +324,7 @@ export default function ReportListPage() {
           </div>
         )}
       </SurfacePanel>
+      <ConfirmDialog open={Boolean(deleteTarget)} title="Delete report?" description={`Report ${deleteTarget?.caseNumber || ""} and its updates will be permanently deleted.`} confirmText="Delete" variant="danger" loading={removeReport.isPending} onConfirm={() => { if (deleteTarget) removeReport.mutate(deleteTarget.id); }} onCancel={() => { if (!removeReport.isPending) setDeleteTarget(null); }} />
     </PageShell>
   );
 }

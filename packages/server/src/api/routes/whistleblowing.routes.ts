@@ -107,6 +107,14 @@ router.get("/reports/:id", authenticate, requirePermission("whistleblowing:view"
   } catch (err) { next(err); }
 });
 
+// DELETE /api/v1/whistleblowing/reports/:id ? authorized report managers
+router.delete("/reports/:id", authenticate, requirePermission("whistleblowing:manage"), async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await wbService.deleteReport(req.user!.org_id, paramInt(req.params.id), req.user!.sub);
+    sendSuccess(res, { message: "Report deleted" });
+  } catch (err) { next(err); }
+});
+
 // POST /api/v1/whistleblowing/reports/:id/assign — Assign investigator (HR)
 router.post("/reports/:id/assign", authenticate, requirePermission("whistleblowing:assign"), async (req: Request, res: Response, next: NextFunction) => {
   try {
