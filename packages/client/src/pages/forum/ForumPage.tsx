@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { showToast } from "@/components/ui/Toast";
 import { Link } from "react-router-dom";
 import api from "@/api/client";
 import { useAuthStore } from "@/lib/auth-store";
+import { usePermissions } from "@/lib/use-permissions";
 import {
   localizeForumCategoryDescription,
   localizeForumCategoryName,
@@ -22,6 +25,7 @@ import {
   MessagesSquare,
   BarChart3,
   AlertCircle,
+  Trash2,
 } from "lucide-react";
 
 const HR_ROLES = ["hr_admin", "org_admin", "super_admin"];
@@ -78,12 +82,24 @@ function timeAgo(dateStr: string, t: TFn, locale: string) {
 export default function ForumPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage || i18n.language || "en";
+  const [deleteCategory, setDeleteCategory] = useState<{ id: number; name: string } | null>(null);
+  const queryClient = useQueryClient();
+  const removeCategory = useMutation({
+    mutationFn: (id: number) => api.delete(`/forum/categories/${id}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["forum-categories"] });
+      setDeleteCategory(null);
+      showToast("success", "Category deleted");
+    },
+    onError: (error: any) => showToast("error", error?.response?.data?.error?.message || "Unable to delete category"),
+  });
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("recent");
   const { data: categories, isLoading: loadingCats, isError: catsError } = useCategories();
   const { data: postsData, isLoading: loadingPosts, isError: postsError } = useRecentPosts(search, sortBy);
   const user = useAuthStore((s) => s.user);
   const isHR = user && HR_ROLES.includes(user.role);
+  const { has } = usePermissions();
 
   const posts = postsData?.data || [];
 
@@ -128,10 +144,10 @@ export default function ForumPage() {
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {categories.map((cat: any) => (
+              <div key={cat.id} className="relative">
               <Link
-                key={cat.id}
                 to={`/forum/category/${cat.id}`}
-                className="bg-card rounded-lg border border-border p-4 hover:border-brand-400 transition-colors duration-150 group"
+                className="block h-full bg-card rounded-lg border border-border p-4 pr-12 hover:border-brand-400 transition-colors duration-150 group"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <div className="h-10 w-10 rounded-md bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center text-brand-600 dark:text-brand-400 group-hover:bg-brand-100 dark:group-hover:bg-brand-950/40 transition-colors">
@@ -150,10 +166,17 @@ export default function ForumPage() {
                   </p>
                 )}
               </Link>
+              {has("forum:moderate") && (
+                <button type="button" onClick={() => setDeleteCategory({ id: cat.id, name: localizeForumCategoryName(cat.name, t) })} aria-label={`Delete ${localizeForumCategoryName(cat.name, t)} category`} className="absolute right-2 top-2 rounded-md p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+                  <Trash2 aria-hidden="true" className="h-4 w-4" />
+                </button>
+              )}
+              </div>
             ))}
           </div>
         )}
       </div>
+      <ConfirmDialog open={Boolean(deleteCategory)} title="Delete category?" description={`?${deleteCategory?.name}? will be hidden. Existing posts will remain.`} confirmText="Delete" variant="danger" loading={removeCategory.isPending} onConfirm={() => { if (deleteCategory) removeCategory.mutate(deleteCategory.id); }} onCancel={() => { if (!removeCategory.isPending) setDeleteCategory(null); }} />
 
       {/* Search and Sort */}
       <div className="flex items-center gap-4 mb-6">

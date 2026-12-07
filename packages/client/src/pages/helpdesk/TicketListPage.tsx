@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePermissions } from "@/lib/use-permissions";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { showToast } from "@/components/ui/Toast";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "@/api/client";
@@ -19,6 +22,7 @@ import {
   FileText,
   Headphones,
   MoreVertical,
+  Trash2,
   Plus,
   RotateCcw,
   UserRound,
@@ -163,6 +167,20 @@ function parseDateFilter(value: string | null, allowToday = false) {
 
 export default function TicketListPage() {
   const { t, i18n } = useTranslation();
+  const { has } = usePermissions();
+  const canDelete = has("helpdesk:manage_settings");
+  const [deleteTicket, setDeleteTicket] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+  const removeTicket = useMutation({
+    mutationFn: (id: number) => api.delete(`/helpdesk/tickets/${id}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["helpdesk-tickets"] });
+      void queryClient.invalidateQueries({ queryKey: ["helpdesk-dashboard"] });
+      setDeleteTicket(null);
+      showToast("success", "Ticket deleted");
+    },
+    onError: (error: any) => showToast("error", error?.response?.data?.error?.message || "Unable to delete ticket"),
+  });
   // Initial filters come from the URL so links from the dashboard (e.g.
   // `/helpdesk/tickets?status=open`) apply the filter automatically.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -926,6 +944,7 @@ export default function TicketListPage() {
                         >
                           <MoreVertical className="h-4 w-4" aria-hidden="true" />
                         </Link>
+                        {canDelete && <button type="button" onClick={() => setDeleteTicket(ticket.id)} aria-label={`Delete ticket #${ticket.id}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>}
                       </td>
                     </tr>
                   );
@@ -967,6 +986,7 @@ export default function TicketListPage() {
           </div>
         </nav>
       )}
+      <ConfirmDialog open={deleteTicket !== null} title="Delete ticket?" description="This permanently deletes the ticket and its comments." confirmText="Delete" variant="danger" loading={removeTicket.isPending} onConfirm={() => { if (deleteTicket !== null) removeTicket.mutate(deleteTicket); }} onCancel={() => { if (!removeTicket.isPending) setDeleteTicket(null); }} />
     </div>
   );
 }

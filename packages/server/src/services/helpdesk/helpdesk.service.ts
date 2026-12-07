@@ -8,6 +8,21 @@ import { logger } from "../../utils/logger.js";
 import { createNotification } from "../notification/notification.service.js";
 import { sanitizeHtml } from "../../utils/sanitize-html.js";
 
+export async function deleteTicket(orgId: number, ticketId: number, userId: number) {
+  await getDB().transaction(async (trx) => {
+    const deleted = await trx("helpdesk_tickets").where({ id: ticketId, organization_id: orgId }).delete();
+    if (!deleted) throw new NotFoundError("Ticket");
+    await trx("audit_logs").insert({
+      organization_id: orgId,
+      user_id: userId,
+      action: "ticket_deleted",
+      resource_type: "helpdesk_ticket",
+      resource_id: String(ticketId),
+      created_at: new Date(),
+    });
+  });
+}
+
 // ---------------------------------------------------------------------------
 // SLA Configuration by Priority
 // ---------------------------------------------------------------------------
