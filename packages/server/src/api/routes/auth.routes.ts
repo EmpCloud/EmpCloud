@@ -5,6 +5,7 @@
 import crypto from "node:crypto";
 import { Router, Request, Response, NextFunction } from "express";
 import rateLimit from "express-rate-limit";
+import { issueDemoSso, redeemDemoSso } from "../../services/auth/demo-sso.service.js";
 import { register, login, changePassword, forgotPassword, resetPassword } from "../../services/auth/auth.service.js";
 import { logAudit } from "../../services/audit/audit.service.js";
 import { sendSuccess } from "../../utils/response.js";
@@ -72,6 +73,41 @@ router.post("/register", registerLimiter, async (req: Request, res: Response, ne
   } catch (err) {
     next(err);
   }
+});
+
+const demoSsoLimiter = disabled ? noop : rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.RATE_LIMIT_LOGIN_MAX || 10),
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: { code: "RATE_LIMIT", message: "Too many failed attempts. Please try again later." } },
+});
+
+// Demo SSO uses a short-lived, single-use key. Never log request bodies.
+router.post("/demo-sso", demoSsoLimiter, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    const { email, password } = loginSchema.parse(req.body);
+    sendSuccess(res, await issueDemoSso(email, password));
+  } catch (err) { next(err); }
+});
+
+router.post("/demo-sso/exchange", demoSsoLimiter, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    const key = typeof req.body?.sso_key === "string" ? req.body.sso_key : "";
+    const result = await redeemDemoSso(key);
+    await logAudit({
+      organizationId: (result.org as any)?.id ?? (result.user as any).organization_id ?? 0,
+      userId: (result.user as any).id,
+      action: AuditAction.LOGIN,
+      resourceType: "demo_sso",
+      ipAddress: req.ip,
+      userAgent: req.headers["user-agent"],
+    });
+    sendSuccess(res, result);
+  } catch (err) { next(err); }
 });
 
 // POST /api/v1/auth/login

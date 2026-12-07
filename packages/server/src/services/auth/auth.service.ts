@@ -167,6 +167,19 @@ export async function login(params: {
     throw new UnauthorizedError("Invalid email or password");
   }
 
+  return createAuthenticatedSession(user);
+}
+
+/** Recheck current account and organization before issuing a browser session. */
+export async function createAuthenticatedSession(user: any) {
+  const db = getDB();
+  if (!user || user.status !== 1) throw new UnauthorizedError("Account is deactivated");
+  if (user.date_of_exit) {
+    const exitDate = new Date(user.date_of_exit);
+    exitDate.setHours(23, 59, 59, 999);
+    if (exitDate < new Date()) throw new UnauthorizedError("Account is deactivated");
+  }
+
   // Super admins live at organization_id=0 (a sentinel id reserved by
   // migration 036 — no real org has id=0, MySQL auto_increment starts at
   // 1). The convention keeps super admins out of every tenant's user

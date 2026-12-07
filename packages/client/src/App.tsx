@@ -36,6 +36,7 @@ import { rolesRoutes } from "./routes/roles.routes";
 
 // Lazy-loaded pages (kept in App for public/top-level routes)
 const LoginPage = lazy(() => import("@/pages/auth/LoginPage"));
+const DemoSsoPage = lazy(() => import("@/pages/auth/DemoSsoPage"));
 const RegisterPage = lazy(() => import("@/pages/auth/RegisterPage"));
 const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"));
@@ -165,6 +166,7 @@ export default function App() {
       <ToastContainer />
       <Routes>
         {/* Public routes */}
+        <Route path="/sso/return" element={<DemoSsoPage />} />
         <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
         <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
