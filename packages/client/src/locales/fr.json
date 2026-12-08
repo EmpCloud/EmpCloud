@@ -6698,6 +6698,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Toute la période",
+    "exportReport": "Exporter le rapport",
+    "count": "Nombre",
+    "percentage": "Pourcentage",
+    "categoryDisplay": "Affichage des catégories",
+    "total": "Total",
+    "loadError": "Impossible de charger le tableau de bord. Veuillez réessayer.",
     "title": "Tableau de bord des retours",
     "subtitle": "Aperçu des retours anonymes des employés.",
     "loading": "Chargement du tableau de bord...",

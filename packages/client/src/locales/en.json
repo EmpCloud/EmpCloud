@@ -6725,6 +6725,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "All time",
+    "exportReport": "Export Report",
+    "count": "Count",
+    "percentage": "Percentage",
+    "categoryDisplay": "Category display",
+    "total": "Total",
+    "loadError": "The dashboard could not be loaded. Please try again.",
     "title": "Feedback Dashboard",
     "subtitle": "Overview of anonymous employee feedback.",
     "loading": "Loading dashboard...",

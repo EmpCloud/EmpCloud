@@ -6729,6 +6729,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Todo el período",
+    "exportReport": "Exportar informe",
+    "count": "Cantidad",
+    "percentage": "Porcentaje",
+    "categoryDisplay": "Vista de categorías",
+    "total": "Total",
+    "loadError": "No se pudo cargar el panel. Inténtalo de nuevo.",
     "title": "Panel de comentarios",
     "subtitle": "Resumen de los comentarios anónimos de los empleados.",
     "loading": "Cargando panel...",

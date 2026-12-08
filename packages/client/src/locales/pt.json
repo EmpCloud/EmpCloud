@@ -6698,6 +6698,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Todo o período",
+    "exportReport": "Exportar relatório",
+    "count": "Contagem",
+    "percentage": "Porcentagem",
+    "categoryDisplay": "Exibição de categorias",
+    "total": "Total",
+    "loadError": "Não foi possível carregar o painel. Tente novamente.",
     "title": "Painel de Feedback",
     "subtitle": "Visão geral do feedback anônimo dos funcionários.",
     "loading": "Carregando painel...",

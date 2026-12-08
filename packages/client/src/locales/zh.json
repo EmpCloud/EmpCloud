@@ -6698,6 +6698,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "所有时间",
+    "exportReport": "导出报告",
+    "count": "数量",
+    "percentage": "百分比",
+    "categoryDisplay": "类别显示",
+    "total": "总计",
+    "loadError": "无法加载仪表板。请重试。",
     "title": "反馈仪表板",
     "subtitle": "匿名员工反馈概览。",
     "loading": "正在加载仪表板...",

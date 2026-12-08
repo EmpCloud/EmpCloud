@@ -6729,6 +6729,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Gesamter Zeitraum",
+    "exportReport": "Bericht exportieren",
+    "count": "Anzahl",
+    "percentage": "Prozent",
+    "categoryDisplay": "Kategorieanzeige",
+    "total": "Gesamt",
+    "loadError": "Das Dashboard konnte nicht geladen werden. Bitte erneut versuchen.",
     "title": "Feedback-Dashboard",
     "subtitle": "Überblick über anonymes Mitarbeiter-Feedback.",
     "loading": "Dashboard wird geladen...",
