@@ -1,0 +1,130 @@
+.my-wellness { --mw-ink: #191735; --mw-muted: #64627d; --mw-line: #e6e5f3; --mw-surface: #ffffffdf; position: relative; isolation: isolate; width: 100%; max-width: 1380px; margin-inline: auto; padding: 20px 16px; color: var(--mw-ink); }
+.my-wellness::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 23px; background: radial-gradient(ellipse at 75% 0, #e6e1fc, transparent 45%), linear-gradient(130deg, #f1f7ff, #f3efff 55%, #edf7ff); }
+.mywell-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 5px 5px 23px; }
+.mywell-heading h1 { font-size: 27px; font-weight: 750; letter-spacing: -.04em; line-height: 1.2; }
+.mywell-heading p { font-size: 13px; color: var(--mw-muted); margin-top: 4px; }
+.mywell-checkin { display: inline-flex; align-items: center; justify-content: center; gap: 9px; flex-shrink: 0; min-height: 40px; padding: 9px 17px; border-radius: 11px; background: linear-gradient(160deg, #6b9aff, #2565ef); color: white; font-weight: 600; font-size: 13px; box-shadow: 0 3px 6px #3c7cef30, inset 0 1px 1px #ffffff70; }
+.mywell-checkin svg { width: 18px; height: 18px; }
+.mywell-checkin:hover { filter: brightness(1.08); }
+.mywell-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 22px; }
+.mywell-blue { --mw-tone: #3898e9; --mw-tint: #e6f4ff; }
+.mywell-violet { --mw-tone: #8660d9; --mw-tint: #f0eafd; }
+.mywell-cyan { --mw-tone: #26a9d6; --mw-tint: #e2f6fc; }
+.mywell-stat { position: relative; display: flex; align-items: center; gap: 19px; min-height: 87px; padding: 15px; border: 1px solid var(--mw-line); border-radius: 14px; background: var(--mw-surface); box-shadow: 0 3px 7px #3c2b6e07; overflow: hidden; }
+.mywell-wave { position: absolute; inset: 0; height: 100%; width: 100%; fill: var(--mw-tint); opacity: .65; }
+.mywell-stat > span, .mywell-stat > div { position: relative; }
+.mywell-stat strong { font-size: 27px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mywell-stat p { font-size: 12px; color: var(--mw-muted); margin-top: 4px; }
+.mywell-icon { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 12px; color: var(--mw-tone, #8361d6); background: var(--mw-tint, #eee9fa); }
+.mywell-icon svg { width: 26px; height: 26px; stroke-width: 1.8; }
+.mywell-panel { border: 1px solid var(--mw-line); border-radius: 17px; padding: 16px 14px; background: var(--mw-surface); box-shadow: 0 3px 8px #34286908; margin-bottom: 20px; min-width: 0; }
+.mywell-panel:last-child { margin-bottom: 0; }
+.mywell-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
+.mywell-panel-heading h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
+.mywell-panel-heading h2 svg { width: 24px; height: 24px; color: #7959d2; stroke-width: 1.8; }
+.mywell-add { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 10px; border-radius: 9px; color: #5436b8; background: #efebfc; font-size: 12px; font-weight: 600; }
+.mywell-add svg { width: 16px; height: 16px; }
+.mywell-add:hover, .mywell-update:hover { background: #e5dcfa; }
+.mywell-goals { display: grid; gap: 11px; }
+.mywell-goal { display: grid; grid-template-columns: 45px minmax(180px, .95fr) minmax(100px, 1.7fr) minmax(110px, .45fr); gap: 14px; align-items: center; padding: 11px 13px; border: 1px solid var(--mw-line); border-radius: 12px; box-shadow: 0 2px 5px #34286906; background: linear-gradient(110deg, #fff, #f9f9ff); }
+.mywell-goal .mywell-icon { width: 42px; height: 42px; border-radius: 10px; }
+.mywell-goal .mywell-icon svg { width: 23px; height: 23px; }
+.mywell-goal-copy { min-width: 0; }
+.mywell-goal-copy > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mywell-goal h3, .mywell-program h3 { font-size: 14px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.mywell-goal-copy p { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--mw-muted); margin-top: 6px; }
+.mywell-goal-copy p svg { width: 13px; height: 13px; }
+.mywell-divider { height: 12px; width: 1px; background: var(--mw-line); margin-inline: 4px; }
+.mywell-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 2px 7px; font-size: 10px; font-weight: 550; color: #4b69a1; background: #eaf1fc; white-space: nowrap; }
+.mywell-badge.is-complete { color: #6850be; background: #eee8ff; }
+.mywell-badge svg { width: 12px; height: 12px; }
+.mywell-progress { height: 10px; background: #e5e8f6; border-radius: 99px; overflow: hidden; }
+.mywell-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10b2e9, #ac66ed); }
+.mywell-goal-value { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; text-align: end; font-size: 12px; color: #44445e; font-weight: 550; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mywell-update { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; font-size: 11px; color: #6540bb; padding: 3px 6px; }
+.mywell-update svg { width: 13px; height: 13px; }
+.mywell-tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--mw-line); border-radius: 99px; background: #f4f4fc; }
+.mywell-tabs button { min-height: 31px; padding: 5px 14px; border-radius: 99px; font-size: 11px; color: var(--mw-muted); }
+.mywell-tabs button[aria-pressed="true"] { background: linear-gradient(#dfe5ff, #cdd9ff); color: #2b5abb; box-shadow: inset 0 1px 2px #9baee43b; font-weight: 600; }
+.mywell-tabs button:hover { color: #345ec9; }
+.mywell-programs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.mywell-program { border: 1px solid var(--mw-line); padding: 12px 13px 9px; border-radius: 12px; background: linear-gradient(130deg, #fff, #f9f9ff); box-shadow: 0 2px 5px #34286906; min-width: 0; }
+.mywell-program-header { display: flex; align-items: flex-start; gap: 12px; }
+.mywell-program-header .mywell-icon { width: 39px; height: 39px; border-radius: 9px; }
+.mywell-program-header .mywell-icon svg { width: 23px; height: 23px; }
+.mywell-program-header > div { flex: 1; min-width: 0; }
+.mywell-program-header p { font-size: 11px; color: var(--mw-muted); }
+.mywell-enrolled { flex-shrink: 0; font-size: 10px; padding: 3px 8px; border-radius: 99px; color: #2d72c3; background: #e2f1ff; font-weight: 600; }
+.mywell-program-progress { display: flex; gap: 12px; align-items: center; margin-block: 8px; font-size: 10px; color: var(--mw-muted); font-variant-numeric: tabular-nums; }
+.mywell-program-progress .mywell-progress { flex: 1; height: 7px; }
+.mywell-program footer { display: flex; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid var(--mw-line); padding-top: 8px; font-size: 11px; }
+.mywell-program footer button { display: inline-flex; align-items: center; gap: 5px; color: #3672c6; font-weight: 600; min-height: 24px; border-radius: 5px; }
+.mywell-program footer button:hover { color: #16489a; background: #eef3ff; }
+.mywell-program footer button:disabled { opacity: .5; cursor: wait; }
+.mywell-program footer svg { width: 14px; height: 14px; }
+.mywell-program footer > span { display: inline-flex; align-items: center; gap: 4px; color: #b67a16; }
+.mywell-program footer > span svg { fill: #f6bd4c; color: #e4a52e; }
+.mywell-empty { padding: 25px 15px; color: var(--mw-muted); text-align: center; font-size: 13px; }
+.mywell-empty button { color: #5a3bbb; text-decoration: underline; margin-inline-start: 7px; }
+.mywell-table-scroll { overflow-x: auto; border-radius: 9px; }
+.mywell-table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 12px; }
+.mywell-table th { text-align: center; padding: 9px 13px; background: #e9e7fc; font-weight: 600; }
+.mywell-table th:first-child { text-align: start; border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.mywell-table th:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.mywell-table td { padding: 10px 13px; text-align: center; border-bottom: 1px solid var(--mw-line); color: #53526a; font-variant-numeric: tabular-nums; }
+.mywell-table td:first-child { text-align: start; }
+.mywell-table tr:last-child td { border: 0; }
+.mywell-emoji { font-size: 23px; line-height: 1; }
+.mywell-energy, .mywell-measure { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.mywell-energy svg { width: 15px; height: 15px; stroke: #d8d6e1; stroke-width: 1.5; }
+.mywell-energy .is-filled { stroke: #ecb528; fill: #ffd95e; }
+.mywell-measure svg { width: 15px; height: 15px; margin-inline-end: 3px; color: #7d7a96; }
+.mywell-trend { border-top: 1px solid var(--mw-line); margin-top: 8px; padding-top: 12px; font-size: 12px; color: var(--mw-muted); }
+.mywell-trend summary { cursor: pointer; border-radius: 4px; }
+.mywell-trend > div { display: flex; overflow-x: auto; gap: 8px; padding-top: 12px; }
+.mywell-trend > div > div { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding: 8px; border-radius: 9px; border: 1px solid var(--mw-line); font-size: 11px; }
+.mywell-trend > div > div > span { font-size: 24px; }
+.my-wellness :is(button, a, summary, [tabindex]):focus-visible { outline: 3px solid #8e63db; outline-offset: 3px; }
+.mywell-dialog { position: fixed; z-index: 50; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 510px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; padding: 24px; border-radius: 18px; background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: 0 18px 60px #2415383b; }
+.dark .my-wellness { --mw-ink: #eeeafa; --mw-muted: #b6b0c9; --mw-line: #3c354f; --mw-surface: #221e2fee; }
+.dark .my-wellness::before { background: linear-gradient(130deg, #191c2a, #251b33); }
+.dark .mywell-wave { opacity: .05; }
+.dark .mywell-icon { background: #343044; color: #bea4ff; }
+.dark .mywell-goal, .dark .mywell-program { background: #282335; }
+.dark .mywell-goal-value, .dark .mywell-table td { color: #c2bad6; }
+.dark .mywell-tabs { background: #2a2539; }
+.dark .mywell-tabs button[aria-pressed="true"] { background: #45416c; color: #d5d8ff; }
+.dark .mywell-table th { background: #39304f; }
+.dark .mywell-progress { background: #3a354a; }
+.dark .mywell-badge, .dark .mywell-enrolled, .dark .mywell-add { background: #3b2f57; color: #c7b3f2; }
+.dark .mywell-program footer button { color: #9cbef8; }
+.dark .mywell-program footer > span { color: #e3ba72; }
+@media (max-width: 1050px) {
+  .mywell-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mywell-goal { grid-template-columns: 42px minmax(140px, 1fr) minmax(100px, 1fr); }
+  .mywell-goal > .mywell-progress { grid-column: 2 / -1; grid-row: 2; }
+  .mywell-goal-value { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 650px) {
+  .my-wellness { padding: 16px 10px; }
+  .mywell-heading { align-items: flex-start; flex-wrap: wrap; padding-bottom: 18px; }
+  .mywell-heading h1 { font-size: 24px; }
+  .mywell-stats { gap: 10px; }
+  .mywell-stat { padding: 12px; gap: 10px; }
+  .mywell-stat .mywell-icon { width: 34px; height: 38px; }
+  .mywell-stat .mywell-icon svg { width: 23px; height: 23px; }
+  .mywell-stat strong { font-size: 25px; }
+  .mywell-stat p { font-size: 11px; }
+  .mywell-panel { padding: 14px 10px; }
+  .mywell-panel-heading { flex-wrap: wrap; }
+  .mywell-panel-heading h2 { font-size: 17px; }
+  .mywell-goal { grid-template-columns: 35px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .mywell-goal .mywell-icon { width: 35px; }
+  .mywell-goal > .mywell-progress { grid-column: 2; grid-row: 2; }
+  .mywell-goal-value { grid-column: 2; grid-row: 3; align-items: flex-start; text-align: start; }
+  .mywell-programs { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .my-wellness *, .my-wellness *::before { transition: none !important; animation: none !important; } }
+
+.mywell-header-wave { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: 150px; pointer-events: none; border-radius: 23px; }
+.dark .mywell-header-wave { opacity: .1; }

@@ -1,0 +1,131 @@
+.wellness-dashboard {
+  --wellness-ink: #171331;
+  --wellness-muted: #5f5b7b;
+  --wellness-line: #e8e3f4;
+  --wellness-surface: rgb(255 255 255 / .85);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin-inline: auto;
+  padding: 16px;
+  color: var(--wellness-ink);
+}
+.wellness-dashboard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 76% 20%, #e9e2ff 0, transparent 54%), linear-gradient(140deg, #f8f5ff, #efedff 65%, #ece8fc);
+}
+.wellness-heading, .wellness-heading-copy, .wellness-panel-heading, .wellness-panel-heading h2 { display: flex; align-items: center; }
+.wellness-heading { justify-content: space-between; gap: 20px; margin-bottom: 12px; }
+.wellness-heading-copy { gap: 16px; min-width: 0; }
+.wellness-brand-icon { display: grid; place-items: center; flex-shrink: 0; width: 58px; height: 58px; border-radius: 15px; background: linear-gradient(145deg, #8da7ff, #9064f5 70%, #7027e7); box-shadow: 0 5px 12px #8459e62b, inset 0 1px 1px #ffffff70; color: white; }
+.wellness-brand-icon svg { width: 33px; height: 33px; stroke-width: 1.5; }
+.wellness-heading h1 { font-size: clamp(20px, 2vw, 26px); font-weight: 750; letter-spacing: -.045em; line-height: 1.2; }
+.wellness-heading-copy p { margin-top: 4px; font-size: 13px; color: var(--wellness-muted); }
+.wellness-create-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 11px 18px; border: 1px solid #ffffff20; border-radius: 11px; background: linear-gradient(110deg, #7916ed, #982cf6); box-shadow: 0 4px 10px #8b26e826; color: white; font-size: 13px; font-weight: 600; white-space: nowrap; transition: box-shadow .15s, transform .15s; }
+.wellness-create-button:hover { box-shadow: 0 6px 16px #8520e942; transform: translateY(-1px); }
+.wellness-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.wellness-tone-mint { --wellness-tone: #27a38f; --wellness-tint: #e0f9ed; --wellness-wave: #b8f2d7; }
+.wellness-tone-blue { --wellness-tone: #2769dd; --wellness-tint: #e4eeff; --wellness-wave: #bdd6fc; }
+.wellness-tone-purple { --wellness-tone: #933ee5; --wellness-tint: #f0e4ff; --wellness-wave: #e3cafa; }
+.wellness-tone-gold { --wellness-tone: #db9b1b; --wellness-tint: #fff5dd; --wellness-wave: #ffe7aa; }
+.wellness-kpi { display: flex; align-items: center; position: relative; overflow: hidden; min-height: 96px; padding: 14px; gap: 18px; border: 1px solid var(--wellness-line); border-radius: 17px; background: linear-gradient(110deg, var(--wellness-surface), #ffffff90); box-shadow: 0 2px 3px #35216905, 0 4px 14px #35216904; transition: border-color .15s, box-shadow .15s; }
+.wellness-kpi:hover { border-color: var(--wellness-tone); box-shadow: 0 4px 15px #4b2d8512; }
+.wellness-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: var(--wellness-wave); opacity: .6; }
+.wellness-icon-tile { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: 13px; color: var(--wellness-tone); background: var(--wellness-tint); }
+.wellness-icon-tile svg { width: 29px; height: 29px; stroke-width: 1.8; }
+.wellness-kpi > .wellness-icon-tile, .wellness-kpi-copy { position: relative; }
+.wellness-kpi-copy { min-width: 0; overflow-wrap: anywhere; }
+.wellness-kpi-copy h2 { font-size: 13px; font-weight: 650; line-height: 1.3; }
+.wellness-kpi-value { font-size: 29px; font-weight: 750; letter-spacing: -.04em; line-height: 1.15; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.wellness-kpi-detail { margin-top: 3px; font-size: 12px; color: var(--wellness-muted); }
+.wellness-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.wellness-panel { padding: 16px; border: 1px solid var(--wellness-line); border-radius: 17px; background: var(--wellness-surface); box-shadow: 0 2px 3px #35216906, 0 8px 18px #35216903; min-width: 0; }
+.wellness-panel-heading { justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.wellness-panel-heading h2 { gap: 13px; font-size: 15px; font-weight: 700; letter-spacing: -.025em; }
+.wellness-panel-heading h2 > svg { color: #8b35e9; height: 24px; width: 24px; flex-shrink: 0; stroke-width: 1.8; }
+.wellness-period { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; font-size: 11px; font-weight: 600; color: #514974; border: 1px solid var(--wellness-line); border-radius: 10px; padding: 7px 10px; background: var(--wellness-surface); box-shadow: 0 2px 3px #392b5c08; }
+.wellness-period svg { width: 15px; height: 15px; }
+.wellness-empty { display: flex; align-items: center; justify-content: center; gap: 15px; min-height: 132px; padding: 0 24px; }
+.wellness-empty-art { width: 145px; height: 132px; flex-shrink: 0; }
+.wellness-empty h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.wellness-empty p { max-width: 240px; font-size: 12px; color: var(--wellness-muted); line-height: 1.5; }
+.wellness-metric-rows { display: grid; }
+.wellness-metric-row { display: grid; grid-template-columns: 46px minmax(110px, 1fr) auto minmax(80px, 1.35fr); gap: 14px; align-items: center; min-height: 44px; padding-block: 4px; border-bottom: 1px solid var(--wellness-line); font-size: 12px; font-weight: 550; }
+.wellness-metric-row:last-child { border-bottom: 0; }
+.wellness-metric-row .wellness-icon-tile { width: 44px; height: 35px; border-radius: 9px; }
+.wellness-metric-row .wellness-icon-tile svg { width: 23px; height: 23px; }
+.wellness-metric-row > strong { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wellness-metric-row p { font-size: 11px; color: var(--wellness-muted); margin-top: 4px; font-weight: 400; }
+.wellness-track { height: 8px; border-radius: 99px; background: #ebe7f7; overflow: hidden; min-width: 0; }
+.wellness-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b96cf5, #8322f0); }
+.wellness-completion { display: flex; align-items: center; gap: 12px; }
+.wellness-completion .wellness-track { flex: 1; }
+.wellness-completion b { font-size: 12px; }
+.wellness-moods { display: grid; gap: 13px; padding-block: 6px; }
+.wellness-mood-row { display: grid; grid-template-columns: 20px 70px 1fr 40px; align-items: center; gap: 12px; font-size: 12px; }
+.wellness-mood-row strong { text-align: end; }
+.wellness-programs { padding-bottom: 10px; }
+.wellness-table-scroll { overflow-x: auto; border-radius: 5px; }
+.wellness-table { width: 100%; min-width: 650px; border-collapse: collapse; font-size: 12px; }
+.wellness-table th { padding: 0 12px 10px; text-align: center; color: #78708f; text-transform: uppercase; font-size: 10px; letter-spacing: .035em; font-weight: 650; }
+.wellness-table th:first-child { text-align: start; padding-inline-start: 31px; width: 42%; }
+.wellness-table td { padding: 10px 12px; border-top: 1px solid var(--wellness-line); text-align: center; font-weight: 550; font-variant-numeric: tabular-nums; }
+.wellness-table td:first-child { text-align: start; }
+.wellness-table tbody tr:hover { background: #f4edff70; }
+.wellness-program-link { display: inline-flex; align-items: center; gap: 15px; color: #4b22bd; border-radius: 5px; overflow-wrap: anywhere; }
+.wellness-program-link:hover { text-decoration: underline; }
+.wellness-program-icon { display: grid; place-items: center; width: 41px; height: 25px; border-radius: 8px; background: #f0e7ff; color: #9661dc; flex-shrink: 0; }
+.wellness-program-icon svg { width: 19px; height: 19px; }
+.wellness-type-badge, .wellness-points-badge, .wellness-status-badge { display: inline-flex; align-items: center; gap: 7px; border-radius: 99px; padding: 3px 12px; font-size: 11px; font-weight: 600; }
+.wellness-type-badge { background: #f0e8ff; color: #6b2bc4; }
+.wellness-points-badge { background: #fff2d6; color: #a45c00; }
+.wellness-status-badge { background: #f0eef5; color: #655e76; }
+.wellness-status-badge.is-active { background: #def9e6; color: #167c35; }
+.wellness-status-badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.wellness-muted { color: var(--wellness-muted); }
+.wellness-no-programs { text-align: center; padding: 30px; color: var(--wellness-muted); font-size: 13px; }
+.wellness-dashboard :is(a, button, [tabindex]):focus-visible { outline: 3px solid #8b45e5; outline-offset: 3px; }
+.dark .wellness-dashboard { --wellness-ink: #f1edfc; --wellness-muted: #b9aecf; --wellness-line: #393149; --wellness-surface: #211c2df2; }
+.dark .wellness-dashboard::before { background: radial-gradient(ellipse at 76% 20%, #302244, transparent 54%), #191421; }
+.dark .wellness-kpi { background: var(--wellness-surface); }
+.dark .wellness-wave { opacity: .1; }
+.dark .wellness-icon-tile { background: color-mix(in srgb, var(--wellness-tone) 18%, transparent); color: color-mix(in srgb, var(--wellness-tone) 65%, white); }
+.dark .wellness-track { background: #393047; }
+.dark .wellness-period, .dark .wellness-table th { color: #c2b6d6; }
+.dark .wellness-program-link { color: #c4a1ff; }
+.dark .wellness-table tbody tr:hover { background: #36274770; }
+.dark .wellness-type-badge, .dark .wellness-program-icon { background: #3c2857; color: #d3acff; }
+.dark .wellness-status-badge.is-active { background: #183b29; color: #8de3ab; }
+.dark .wellness-points-badge { background: #49341c; color: #f4cc7c; }
+@media (max-width: 1150px) {
+  .wellness-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wellness-panels { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .wellness-dashboard { padding: 4px; }
+  .wellness-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
+  .wellness-heading-copy { gap: 12px; }
+  .wellness-brand-icon { width: 48px; height: 48px; }
+  .wellness-kpis { gap: 10px; }
+  .wellness-kpi { align-items: flex-start; flex-direction: column; gap: 10px; padding: 14px; }
+  .wellness-kpi .wellness-icon-tile { width: 39px; height: 39px; border-radius: 10px; }
+  .wellness-kpi .wellness-icon-tile svg { width: 24px; height: 24px; }
+  .wellness-kpi-copy h2 { font-size: 12px; }
+  .wellness-kpi-value { font-size: 25px; }
+  .wellness-kpi-detail { font-size: 11px; }
+  .wellness-panel { padding: 16px; }
+  .wellness-panel-heading { align-items: flex-start; flex-wrap: wrap; }
+  .wellness-panel-heading h2 { font-size: 14px; }
+  .wellness-empty { padding-inline: 0; gap: 7px; }
+  .wellness-empty-art { width: 105px; }
+  .wellness-metric-row { grid-template-columns: 35px minmax(0, 1fr) auto; gap: 11px; }
+  .wellness-metric-row > .wellness-track, .wellness-completion { grid-column: 2 / -1; }
+  .wellness-metric-row .wellness-icon-tile { width: 35px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wellness-dashboard *, .wellness-dashboard *::before { transition: none !important; }
+}

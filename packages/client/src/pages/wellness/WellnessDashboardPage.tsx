@@ -1,4 +1,6 @@
-import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import "./wellness-dashboard.css";
+import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -16,6 +18,10 @@ import {
   Target,
   Plus,
   X,
+  Flower2,
+  BarChart3,
+  Layers,
+  CalendarDays,
 } from "lucide-react";
 import { showToast } from "@/components/ui/Toast";
 
@@ -39,8 +45,10 @@ const PROGRAM_TYPES = [
 ];
 
 export default function WellnessDashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const createButtonRef = useRef<HTMLButtonElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -115,227 +123,140 @@ export default function WellnessDashboardPage() {
     0
   ) as number;
 
+  const number = (value: number) => new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language).format(value);
+  const empty = t("wellnessDashboard.kpi.valueEmpty");
+  const enrollmentCompletion = d.total_enrollments > 0
+    ? Math.min(100, Math.round((d.completed_enrollments / d.total_enrollments) * 100)) : 0;
+  const cards = [
+    { tone: "mint", icon: Heart, label: t("wellnessDashboard.kpi.wellnessScore"), value: d.wellness_score != null ? t("wellnessDashboard.kpi.wellnessScoreValue", { score: d.wellness_score }) : empty },
+    { tone: "blue", icon: TrendingUp, label: t("wellnessDashboard.kpi.activePrograms"), value: number(d.active_programs || 0), detail: t("wellnessDashboard.kpi.totalPrograms", { count: d.total_programs || 0 }) },
+    { tone: "purple", icon: Users, label: t("wellnessDashboard.kpi.activeParticipants"), value: number(d.active_participants || 0), detail: t("wellnessDashboard.kpi.checkins30d", { count: d.checkin_count_30d || 0 }) },
+    { tone: "gold", icon: Trophy, label: t("wellnessDashboard.kpi.goalCompletion"), value: t("wellnessDashboard.kpi.goalCompletionValue", { rate: d.goal_completion_rate || 0 }), detail: t("wellnessDashboard.kpi.goalsProgress", { completed: d.completed_goals || 0, total: d.total_goals || 0 }) },
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("wellnessDashboard.header.title")}</h1>
-          <p className="text-muted-foreground mt-1">
-            {t("wellnessDashboard.header.subtitle")}
-          </p>
+    <div className="wellness-dashboard">
+      <div className="wellness-heading">
+        <div className="wellness-heading-copy">
+          <div className="wellness-brand-icon"><Flower2 aria-hidden="true" /></div>
+          <div>
+            <h1>{t("wellnessDashboard.header.title")}</h1>
+            <p>{t("wellnessDashboard.header.subtitle")}</p>
+          </div>
         </div>
-        <button
-          onClick={() => setShowCreate(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors text-sm font-medium"
-        >
-          <Plus className="h-4 w-4" /> {t("wellnessDashboard.header.createProgram")}
+        <button ref={createButtonRef} onClick={() => setShowCreate(true)} className="wellness-create-button">
+          <Plus className="h-4 w-4" aria-hidden="true" /> {t("wellnessDashboard.header.createProgram")}
         </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link to="/wellness" className="block text-left w-full bg-card rounded-lg border border-border p-5 transition-colors duration-150 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 rounded-md bg-green-100 dark:bg-green-950/40 flex items-center justify-center">
-              <Heart className="h-5 w-5 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">{t("wellnessDashboard.kpi.wellnessScore")}</p>
-              <p className="text-2xl font-semibold tabular-nums text-foreground">
-                {d.wellness_score !== null
-                  ? t("wellnessDashboard.kpi.wellnessScoreValue", { score: d.wellness_score })
-                  : t("wellnessDashboard.kpi.valueEmpty")}
-              </p>
-            </div>
-          </div>
-        </Link>
-        <Link to="/wellness" className="block text-left w-full bg-card rounded-lg border border-border p-5 transition-colors duration-150 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 rounded-md bg-blue-100 dark:bg-blue-950/40 flex items-center justify-center">
-              <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">{t("wellnessDashboard.kpi.activePrograms")}</p>
-              <p className="text-2xl font-semibold tabular-nums text-foreground">{d.active_programs || 0}</p>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">{t("wellnessDashboard.kpi.totalPrograms", { count: d.total_programs || 0 })}</p>
-        </Link>
-        <Link to="/wellness" className="block text-left w-full bg-card rounded-lg border border-border p-5 transition-colors duration-150 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 rounded-md bg-purple-100 dark:bg-purple-950/40 flex items-center justify-center">
-              <Users className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">{t("wellnessDashboard.kpi.activeParticipants")}</p>
-              <p className="text-2xl font-semibold tabular-nums text-foreground">{d.active_participants || 0}</p>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">{t("wellnessDashboard.kpi.checkins30d", { count: d.checkin_count_30d || 0 })}</p>
-        </Link>
-        <Link to="/wellness" className="block text-left w-full bg-card rounded-lg border border-border p-5 transition-colors duration-150 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 rounded-md bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
-              <Trophy className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">{t("wellnessDashboard.kpi.goalCompletion")}</p>
-              <p className="text-2xl font-semibold tabular-nums text-foreground">{t("wellnessDashboard.kpi.goalCompletionValue", { rate: d.goal_completion_rate || 0 })}</p>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("wellnessDashboard.kpi.goalsProgress", { completed: d.completed_goals || 0, total: d.total_goals || 0 })}
-          </p>
-        </Link>
+      <div className="wellness-kpis">
+        {cards.map(({ tone, icon: Icon, label, value, detail }) => (
+          <Link to="/wellness" className={`wellness-kpi wellness-tone-${tone}`} key={tone}>
+            <svg className="wellness-wave" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 95 C90 65 140 130 230 94 S330 40 400 65 V110 H0Z" /></svg>
+            <span className="wellness-icon-tile"><Icon aria-hidden="true" /></span>
+            <div className="wellness-kpi-copy"><h2>{label}</h2><p className="wellness-kpi-value">{value}</p>{detail && <p className="wellness-kpi-detail">{detail}</p>}</div>
+          </Link>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Mood Distribution */}
-        <div className="bg-card rounded-lg border border-border p-4">
-          <h3 className="text-base font-semibold text-foreground mb-4">{t("wellnessDashboard.mood.title")}</h3>
+      <div className="wellness-panels">
+        <section className="wellness-panel" aria-labelledby="wellness-mood-title">
+          <div className="wellness-panel-heading">
+            <h2 id="wellness-mood-title"><Smile aria-hidden="true" />{t("wellnessDashboard.mood.title")}</h2>
+            <span className="wellness-period"><CalendarDays aria-hidden="true" />{t("wellnessDashboard.mood.period")}</span>
+          </div>
           {moodTotal === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("wellnessDashboard.mood.noData")}</p>
+            <div className="wellness-empty">
+              <svg viewBox="0 0 180 150" className="wellness-empty-art" aria-hidden="true">
+                <defs><linearGradient id="wellness-clipboard" x2="1" y2="1"><stop stopColor="#fcfaff"/><stop offset="1" stopColor="#eee2ff"/></linearGradient></defs>
+                <ellipse cx="90" cy="87" rx="68" ry="47" fill="#f0e5ff"/>
+                <g transform="rotate(-14 90 78)"><rect x="47" y="30" width="86" height="108" rx="14" fill="url(#wellness-clipboard)" stroke="#b18aee" strokeWidth="3"/>
+                <path d="M77 31v-6a9 9 0 0 1 18 0v6h12v11H65V31Z" fill="#dfcbfc" stroke="#b18aee" strokeWidth="3"/>
+                <circle cx="90" cy="68" r="14" fill="#fff1c1" stroke="#f4bd48" strokeWidth="2"/><path d="M83 70q7 10 14 0" fill="none" stroke="#e9a332" strokeWidth="2" strokeLinecap="round"/><circle cx="85" cy="64" r="1.5" fill="#e9a332"/><circle cx="95" cy="64" r="1.5" fill="#e9a332"/>
+                <rect x="64" y="103" width="12" height="18" rx="3" fill="#c9a8fb"/><rect x="84" y="94" width="12" height="27" rx="3" fill="#b88cf5"/><rect x="104" y="82" width="12" height="39" rx="3" fill="#9b63e9"/></g>
+                <path d="m143 24 5-9m1 19 11-4M30 119l-5 5m10 0-1 7" stroke="#ba7aed" strokeWidth="3" strokeLinecap="round"/>
+              </svg>
+              <div><h3>{t("wellnessDashboard.mood.noData")}</h3><p>{t("wellnessDashboard.mood.emptyDescription")}</p></div>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="wellness-moods">
               {Object.entries(MOOD_CONFIG).map(([key, cfg]) => {
                 const count = Number(d.mood_distribution?.[key] || 0);
-                const pct = moodTotal > 0 ? Math.round((count / moodTotal) * 100) : 0;
+                const pct = Math.round((count / moodTotal) * 100);
                 const Icon = cfg.icon;
-                return (
-                  <div key={key} className="flex items-center gap-3">
-                    <Icon className={`h-5 w-5 ${cfg.color}`} />
-                    <span className="text-sm text-muted-foreground w-20">{t(`wellnessDashboard.mood.${key}`, { defaultValue: key })}</span>
-                    <div className="flex-1 h-6 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-brand-500 rounded-full transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <span className="text-sm font-medium text-muted-foreground w-12 text-right">
-                      {t("wellnessDashboard.mood.percent", { pct })}
-                    </span>
-                  </div>
-                );
+                return <div className="wellness-mood-row" key={key}>
+                  <Icon className={`h-5 w-5 ${cfg.color}`} aria-hidden="true" />
+                  <span>{t(`wellnessDashboard.mood.${key}`)}</span>
+                  <div className="wellness-track" role="progressbar" aria-label={t(`wellnessDashboard.mood.${key}`)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${pct}%` }} /></div>
+                  <strong>{t("wellnessDashboard.mood.percent", { pct })}</strong>
+                </div>;
               })}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Avg Stats */}
-        <div className="bg-card rounded-lg border border-border p-4">
-          <h3 className="text-base font-semibold text-foreground mb-4">{t("wellnessDashboard.metrics.title")}</h3>
-          <div className="space-y-6">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-yellow-100 dark:bg-yellow-950/40 flex items-center justify-center">
-                <Zap className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">{t("wellnessDashboard.metrics.avgEnergyLevel")}</p>
-                <p className="text-xl font-semibold tabular-nums text-foreground">
-                  {d.avg_energy_level !== null
-                    ? t("wellnessDashboard.metrics.avgEnergyLevelValue", { value: d.avg_energy_level })
-                    : t("wellnessDashboard.kpi.valueEmpty")}
-                </p>
-              </div>
+        <section className="wellness-panel" aria-labelledby="wellness-metrics-title">
+          <div className="wellness-panel-heading"><h2 id="wellness-metrics-title"><BarChart3 aria-hidden="true" />{t("wellnessDashboard.metrics.title")}</h2></div>
+          <div className="wellness-metric-rows">
+            <div className="wellness-metric-row wellness-tone-gold">
+              <span className="wellness-icon-tile"><Zap aria-hidden="true" /></span>
+              <span>{t("wellnessDashboard.metrics.avgEnergyLevel")}</span>
+              <strong>{d.avg_energy_level != null ? t("wellnessDashboard.metrics.avgEnergyLevelValue", { value: d.avg_energy_level }) : empty}</strong>
+              <div className="wellness-track" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, (d.avg_energy_level || 0) / 5 * 100))}%` }} /></div>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-green-100 dark:bg-green-950/40 flex items-center justify-center">
-                <Dumbbell className="h-6 w-6 text-green-600 dark:text-green-400" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">{t("wellnessDashboard.metrics.avgExerciseMinutes")}</p>
-                <p className="text-xl font-semibold tabular-nums text-foreground">
-                  {d.avg_exercise_minutes !== null
-                    ? t("wellnessDashboard.metrics.avgExerciseMinutesValue", { value: d.avg_exercise_minutes })
-                    : t("wellnessDashboard.kpi.valueEmpty")}
-                </p>
-              </div>
+            <div className="wellness-metric-row wellness-tone-mint">
+              <span className="wellness-icon-tile"><Dumbbell aria-hidden="true" /></span>
+              <span>{t("wellnessDashboard.metrics.avgExerciseMinutes")}</span>
+              <strong>{d.avg_exercise_minutes != null ? t("wellnessDashboard.metrics.avgExerciseMinutesValue", { value: d.avg_exercise_minutes }) : empty}</strong>
+              <div className="wellness-track" aria-hidden="true" />
             </div>
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-indigo-100 dark:bg-indigo-950/40 flex items-center justify-center">
-                <Target className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">{t("wellnessDashboard.metrics.totalEnrollments")}</p>
-                <p className="text-xl font-semibold tabular-nums text-foreground">{d.total_enrollments || 0}</p>
-                <p className="text-xs text-muted-foreground">{t("wellnessDashboard.metrics.completedEnrollments", { count: d.completed_enrollments || 0 })}</p>
-              </div>
+            <div className="wellness-metric-row wellness-tone-purple">
+              <span className="wellness-icon-tile"><Target aria-hidden="true" /></span>
+              <div><span>{t("wellnessDashboard.metrics.totalEnrollments")}</span><p>{t("wellnessDashboard.metrics.completedEnrollments", { count: d.completed_enrollments || 0 })}</p></div>
+              <strong>{number(d.total_enrollments || 0)}</strong>
+              <div className="wellness-completion"><div className="wellness-track" role="progressbar" aria-label={t("wellnessDashboard.metrics.completedEnrollments", { count: d.completed_enrollments || 0 })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={enrollmentCompletion}><span style={{ width: `${enrollmentCompletion}%` }} /></div><b>{t("wellnessDashboard.mood.percent", { pct: enrollmentCompletion })}</b></div>
             </div>
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Top Programs */}
-      {d.top_programs && d.top_programs.length > 0 && (
-        <div className="bg-card rounded-lg border border-border p-4">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-4">{t("wellnessDashboard.topPrograms.title")}</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("wellnessDashboard.topPrograms.colProgram")}</th>
-                  <th className="text-left py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("wellnessDashboard.topPrograms.colType")}</th>
-                  <th className="text-right py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("wellnessDashboard.topPrograms.colEnrolled")}</th>
-                  <th className="text-right py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("wellnessDashboard.topPrograms.colPoints")}</th>
-                  <th className="text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("wellnessDashboard.topPrograms.colStatus")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.top_programs.map((p: any) => (
-                  <tr key={p.id} className="border-b border-border hover:bg-muted/50 transition-colors">
-                    <td className="py-2.5 font-medium text-foreground">
-                      <Link to="/wellness" className="text-brand-600 dark:text-brand-400 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded">
-                        {p.title}
-                      </Link>
-                    </td>
-                    <td className="py-2.5 text-muted-foreground">{t(`wellnessDashboard.programType.${p.program_type}`, { defaultValue: p.program_type })}</td>
-                    <td className="py-2.5 text-right text-muted-foreground">
-                      {p.max_participants
-                        ? t("wellnessDashboard.topPrograms.enrolledOfMax", { enrolled: p.enrolled_count, max: p.max_participants })
-                        : p.enrolled_count}
-                    </td>
-                    <td className="py-2.5 text-right text-amber-600 dark:text-amber-400 font-medium">
-                      {p.points_reward > 0
-                        ? t("wellnessDashboard.topPrograms.pointsReward", { points: p.points_reward })
-                        : t("wellnessDashboard.topPrograms.pointsEmpty")}
-                    </td>
-                    <td className="py-2.5 text-center">
-                      <span
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
-                          p.is_active
-                            ? "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {p.is_active ? t("wellnessDashboard.status.active") : t("wellnessDashboard.status.inactive")}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <section className="wellness-panel wellness-programs" aria-labelledby="wellness-programs-title">
+        <div className="wellness-panel-heading"><h2 id="wellness-programs-title"><Layers aria-hidden="true" />{t("wellnessDashboard.topPrograms.title")}</h2></div>
+        <div className="wellness-table-scroll" tabIndex={0} role="region" aria-labelledby="wellness-programs-title">
+          <table className="wellness-table">
+            <thead><tr>{["colProgram", "colType", "colEnrolled", "colPoints", "colStatus"].map(key => <th scope="col" key={key}>{t(`wellnessDashboard.topPrograms.${key}`)}</th>)}</tr></thead>
+            <tbody>{(d.top_programs || []).map((p: any) => (
+              <tr key={p.id}>
+                <td><Link to="/wellness" className="wellness-program-link"><span className="wellness-program-icon"><Dumbbell aria-hidden="true" /></span>{p.title}</Link></td>
+                <td><span className="wellness-type-badge">{t(`wellnessDashboard.programType.${p.program_type}`, { defaultValue: p.program_type })}</span></td>
+                <td>{p.max_participants ? t("wellnessDashboard.topPrograms.enrolledOfMax", { enrolled: p.enrolled_count, max: p.max_participants }) : number(p.enrolled_count || 0)}</td>
+                <td>{p.points_reward > 0 ? <span className="wellness-points-badge">{t("wellnessDashboard.topPrograms.pointsReward", { points: p.points_reward })}</span> : <span className="wellness-muted">{t("wellnessDashboard.topPrograms.pointsEmpty")}</span>}</td>
+                <td><span className={`wellness-status-badge ${p.is_active ? "is-active" : ""}`}><i aria-hidden="true" />{p.is_active ? t("wellnessDashboard.status.active") : t("wellnessDashboard.status.inactive")}</span></td>
+              </tr>
+            ))}</tbody>
+          </table>
+          {!d.top_programs?.length && <p className="wellness-no-programs">{t("wellnessDashboard.topPrograms.empty")}</p>}
         </div>
-      )}
+      </section>
 
       {/* Create Program Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
-          <div className="relative bg-card rounded-lg shadow-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <Dialog.Root open={showCreate} onOpenChange={setShowCreate}>
+          <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm" />
+          <Dialog.Content onOpenAutoFocus={(event) => { event.preventDefault(); titleInputRef.current?.focus(); }} aria-describedby={undefined} onCloseAutoFocus={(event) => { event.preventDefault(); createButtonRef.current?.focus(); }} className="fixed left-1/2 top-1/2 z-50 w-[calc(100%_-_2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-foreground">{t("wellnessDashboard.modal.title")}</h2>
-              <button onClick={() => setShowCreate(false)} className="text-muted-foreground hover:text-foreground">
+              <Dialog.Title className="text-lg font-semibold text-foreground">{t("wellnessDashboard.modal.title")}</Dialog.Title>
+              <button type="button" aria-label={t("wellnessDashboard.modal.cancel")} onClick={() => setShowCreate(false)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldTitle")}</label>
+                <label htmlFor="wellness-title" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldTitle")}</label>
                 <input
                   type="text"
-                  value={form.title}
+                  ref={titleInputRef} id="wellness-title" value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   required
                   className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
@@ -343,9 +264,9 @@ export default function WellnessDashboardPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldDescription")}</label>
+                <label htmlFor="wellness-description" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldDescription")}</label>
                 <textarea
-                  value={form.description}
+                  id="wellness-description" value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
                   className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
@@ -354,9 +275,9 @@ export default function WellnessDashboardPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldType")}</label>
+                  <label htmlFor="wellness-program_type" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldType")}</label>
                   <select
-                    value={form.program_type}
+                    id="wellness-program_type" value={form.program_type}
                     onChange={(e) => setForm({ ...form, program_type: e.target.value })}
                     className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card"
                   >
@@ -368,10 +289,10 @@ export default function WellnessDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldMaxParticipants")}</label>
+                  <label htmlFor="wellness-max_participants" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldMaxParticipants")}</label>
                   <input
                     type="number"
-                    value={form.max_participants}
+                    id="wellness-max_participants" value={form.max_participants}
                     onChange={(e) => setForm({ ...form, max_participants: e.target.value })}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
                     placeholder={t("wellnessDashboard.modal.maxParticipantsPlaceholder")}
@@ -381,19 +302,19 @@ export default function WellnessDashboardPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldStartDate")}</label>
+                  <label htmlFor="wellness-start_date" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldStartDate")}</label>
                   <input
                     type="date"
-                    value={form.start_date}
+                    id="wellness-start_date" value={form.start_date}
                     onChange={(e) => setForm({ ...form, start_date: e.target.value })}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldEndDate")}</label>
+                  <label htmlFor="wellness-end_date" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldEndDate")}</label>
                   <input
                     type="date"
-                    value={form.end_date}
+                    id="wellness-end_date" value={form.end_date}
                     onChange={(e) => setForm({ ...form, end_date: e.target.value })}
                     min={form.start_date || undefined}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
@@ -401,10 +322,10 @@ export default function WellnessDashboardPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldPointsReward")}</label>
+                <label htmlFor="wellness-points_reward" className="block text-sm font-medium text-muted-foreground mb-1">{t("wellnessDashboard.modal.fieldPointsReward")}</label>
                 <input
                   type="number"
-                  value={form.points_reward}
+                  id="wellness-points_reward" value={form.points_reward}
                   onChange={(e) => setForm({ ...form, points_reward: e.target.value })}
                   className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
                   min="0"
@@ -432,8 +353,9 @@ export default function WellnessDashboardPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       )}
     </div>
   );

@@ -1,10 +1,19 @@
-import { useState } from "react";
+import "./feedback-list.css";
+import { Link } from "react-router-dom";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import api from "@/api/client";
 import { useAuthStore } from "@/lib/auth-store";
 import {
   MessageSquare,
+  Send,
+  Star,
+  Hourglass,
+  CalendarDays,
+  ChevronDown,
+  Users,
   Clock,
   CheckCircle,
   AlertTriangle,
@@ -14,7 +23,6 @@ import {
   Filter,
   Reply,
   Trash2,
-  Loader2,
   X,
 } from "lucide-react";
 
@@ -50,9 +58,16 @@ const CATEGORIES = [
 ];
 const STATUSES = ["new", "acknowledged", "under_review", "resolved", "archived"];
 
-export default function FeedbackListPage() {
+function FeedbackModal({ title, onClose, restoreFocus, children, busy = false }: { title: string; onClose: () => void; restoreFocus: () => void; children: React.ReactNode; busy?: boolean }) {
   const { t } = useTranslation();
+  return <Dialog.Root open onOpenChange={open => { if (!open && !busy) onClose(); }}><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" /><Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-6 shadow-xl max-h-[90vh] overflow-y-auto" onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}><div className="mb-4 flex items-center justify-between gap-4"><Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title><Dialog.Close asChild><button disabled={busy} aria-label={t("common.close")} className="rounded-lg p-2 hover:bg-muted"><X size={20} aria-hidden="true" /></button></Dialog.Close></div>{children}</Dialog.Content></Dialog.Portal></Dialog.Root>;
+}
+
+export default function FeedbackListPage() {
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const dialogReturnFocus = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = () => dialogReturnFocus.current?.isConnected ? dialogReturnFocus.current.focus() : document.getElementById("feedback-list-title")?.focus();
   const user = useAuthStore((s) => s.user);
   const isHR = !!(user && HR_ROLES.includes(user.role));
   const [page, setPage] = useState(1);
@@ -73,7 +88,7 @@ export default function FeedbackListPage() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; subject: string } | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["feedback-list", page, categoryFilter, statusFilter, urgentOnly, searchTerm],
     queryFn: () =>
       api
@@ -89,7 +104,7 @@ export default function FeedbackListPage() {
         .then((r) => r.data),
   });
 
-  const { data: dashboardData } = useQuery({
+  const { data: dashboardData, isError: statsError } = useQuery({
     queryKey: ["feedback-list-stats"],
     queryFn: () => api.get("/feedback/dashboard").then((r) => r.data),
   });
@@ -106,6 +121,7 @@ export default function FeedbackListPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["feedback-list"] });
       qc.invalidateQueries({ queryKey: ["feedback-list-stats"] });
+      qc.invalidateQueries({ queryKey: ["feedback-dashboard"] });
       setRespondingTo(null);
       setResponseText("");
     },
@@ -117,6 +133,7 @@ export default function FeedbackListPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["feedback-list"] });
       qc.invalidateQueries({ queryKey: ["feedback-list-stats"] });
+      qc.invalidateQueries({ queryKey: ["feedback-dashboard"] });
       setStatusUpdateId(null);
       setNewStatus("");
     },
@@ -127,6 +144,8 @@ export default function FeedbackListPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["feedback-list"] });
       qc.invalidateQueries({ queryKey: ["feedback-list-stats"] });
+      qc.invalidateQueries({ queryKey: ["feedback-dashboard"] });
+      dialogReturnFocus.current = null;
       setDeleteTarget(null);
       setDeleteError(null);
     },
@@ -138,19 +157,21 @@ export default function FeedbackListPage() {
   const meta = data?.meta;
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="feedback-list-ui">
+      <div className="fl-header">
+        <span className="fl-brand"><MessageSquare aria-hidden="true" /></span>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("feedback.list.title")}</h1>
+          <h1 id="feedback-list-title" tabIndex={-1} className="text-xl font-semibold tracking-tight text-foreground">{t("feedback.list.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("feedback.list.subtitle")}</p>
         </div>
+        <Link to="/feedback/submit" className="fl-submit"><Send size={18} aria-hidden="true" />{t("nav.submitFeedback")}</Link>
       </div>
 
       {/* Status Count Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      <div className="fl-stats">
         {(["new", "acknowledged", "under_review", "resolved"] as const).map((s) => {
           const cfg = STATUS_CONFIG[s];
-          const Icon = cfg.icon;
+          const Icon = s === "new" ? MessageSquare : s === "acknowledged" ? Star : s === "under_review" ? Hourglass : cfg.icon;
           const active = statusFilter === s;
           return (
             <button
@@ -160,31 +181,25 @@ export default function FeedbackListPage() {
                 setStatusFilter(active ? "" : s);
                 setPage(1);
               }}
-              className={`bg-card rounded-lg border p-4 text-left hover:border-brand-400 transition-colors duration-150 ${
-                active ? "border-brand-400 ring-1 ring-brand-200" : "border-border"
-              }`}
+              aria-pressed={active}
+              className={`fl-stat fl-stat-${s} ${active ? "is-active" : ""}`}
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md ${cfg.color}`}>
-                  <Icon className="h-3 w-3" />
-                  {t(`feedback.list.status.${s}`)}
-                </span>
-              </div>
-              <div className="text-2xl font-semibold tabular-nums leading-none text-foreground">
-                {statusCounts[s] ?? 0}
-              </div>
+              <span className="fl-stat-icon"><Icon aria-hidden="true" /></span>
+              <span><strong>{statsError || !dashboardData ? "—" : new Intl.NumberFormat(i18n.language).format(statusCounts[s] ?? 0)}</strong><span>{t(`feedback.list.status.${s}`)}</span></span>
+              <svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q80 15 160 55 T310 40 T400 25 V80 H0Z" /></svg>
             </button>
           );
         })}
       </div>
 
       {/* Filters */}
-      <div className="bg-card rounded-lg border border-border p-4 mb-6">
-        <div className="flex items-center gap-2 mb-3 text-sm font-medium text-muted-foreground">
+      <div className="fl-filters">
+        <div className="fl-filter-title">
           <Filter className="h-4 w-4" /> {t("feedback.list.filters")}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="fl-filter-fields">
           <select
+            aria-label={t("feedback.list.allCategories")}
             value={categoryFilter}
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
             className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px]"
@@ -196,6 +211,7 @@ export default function FeedbackListPage() {
           </select>
 
           <select
+            aria-label={t("feedback.list.allStatuses")}
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
             className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px]"
@@ -220,7 +236,8 @@ export default function FeedbackListPage() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
-              type="text"
+              aria-label={t("feedback.list.searchPlaceholder")}
+              type="search"
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
               placeholder={t("feedback.list.searchPlaceholder")}
@@ -236,6 +253,8 @@ export default function FeedbackListPage() {
           <div className="bg-card rounded-lg border border-border p-8 text-center text-muted-foreground">
             {t("feedback.list.loading")}
           </div>
+        ) : isError ? (
+          <div role="alert" className="fl-state"><AlertTriangle aria-hidden="true" /><p>{t("feedbackDashboard.loadError")}</p><button onClick={() => refetch()} disabled={isFetching}>{t("common.retry")}</button></div>
         ) : feedbackList.length === 0 ? (
           <div className="bg-card rounded-lg border border-border p-8 text-center text-muted-foreground">
             <MessageSquare className="h-8 w-8 mx-auto mb-3 opacity-50" />
@@ -249,70 +268,47 @@ export default function FeedbackListPage() {
             const sentimentColor = SENTIMENT_COLORS[f.sentiment] || SENTIMENT_COLORS.neutral;
 
             return (
-              <div
-                key={f.id}
-                className={`bg-card rounded-lg border overflow-hidden hover:border-brand-400 transition-colors duration-150 ${
-                  f.is_urgent ? "border-red-300" : "border-border"
-                }`}
-              >
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-md ${catColor}`}>
-                        {t(`feedback.list.category.${f.category}`, { defaultValue: f.category })}
-                      </span>
-                      <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md ${statusCfg.color}`}>
-                        <StatusIcon className="h-3 w-3" />
-                        {t(`feedback.list.status.${f.status}`, { defaultValue: statusCfg.label })}
-                      </span>
-                      <span className={`text-xs font-medium ${sentimentColor}`}>
-                        {t(`feedback.list.sentiment.${f.sentiment}`, { defaultValue: f.sentiment })}
-                      </span>
-                      {f.is_urgent && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300">
-                          <AlertTriangle className="h-3 w-3" />
-                          {t("feedback.list.urgent")}
-                        </span>
-                      )}
+              <details key={f.id} open className={`fl-feedback ${f.is_urgent ? "is-urgent" : ""}`}>
+                <summary className="fl-summary">
+                  <span className="fl-message-icon"><MessageSquare aria-hidden="true" /></span>
+                  <div className="fl-summary-body">
+                    <h2>{f.subject}</h2>
+                    <p>{f.message}</p>
+                    <div className="fl-badges">
+                      <span className={`fl-badge ${catColor}`}>{t(`feedback.list.category.${f.category}`, { defaultValue: f.category })}</span>
+                      <span className={`fl-badge ${statusCfg.color}`}><StatusIcon size={13} aria-hidden="true" />{t(`feedback.list.status.${f.status}`, { defaultValue: statusCfg.label })}</span>
+                      {f.sentiment && <span className={`fl-badge fl-sentiment ${sentimentColor}`}><MessageSquare size={13} aria-hidden="true" />{t(`feedback.list.sentiment.${f.sentiment}`, { defaultValue: f.sentiment })}</span>}
+                      {Boolean(f.is_urgent) && <span className="fl-badge fl-urgent"><AlertTriangle size={13} aria-hidden="true" />{t("feedback.list.urgent")}</span>}
                     </div>
-                    <span className="text-[11px] tabular-nums text-muted-foreground shrink-0">
-                      {new Date(f.created_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
                   </div>
-
-                  <h3 className="text-base font-semibold text-foreground mb-1">{f.subject}</h3>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed mb-4">{f.message}</p>
-
+                  <time dateTime={f.created_at}><CalendarDays size={15} aria-hidden="true" />{new Date(f.created_at).toLocaleString(i18n.language, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</time>
+                  <ChevronDown className="fl-chevron" size={18} aria-hidden="true" />
+                </summary>
+                <div className="fl-expanded">
                   {f.admin_response && (
-                    <div className="bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900/50 rounded-md p-3 mb-4">
-                      <p className="text-xs font-medium text-brand-700 dark:text-brand-300 mb-1">{t("feedback.list.hrResponse")}</p>
+                    <div className="fl-response">
+                      <p className="fl-response-label"><Users size={19} aria-hidden="true" />{t("feedback.list.hrResponse")}</p>
                       <p className="text-[13px] text-brand-800 dark:text-brand-200">{f.admin_response}</p>
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2">
+                  <div className="fl-row-actions">
                     <button
-                      onClick={() => { setRespondingTo(f); setResponseText(f.admin_response || ""); }}
+                      onClick={(event) => { dialogReturnFocus.current = event.currentTarget; respondMutation.reset(); setRespondingTo(f); setResponseText(f.admin_response || ""); }}
                       className="flex items-center gap-1.5 text-xs font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 border border-brand-200 px-3 py-1.5 rounded-md hover:bg-brand-50 dark:hover:bg-brand-950/40"
                     >
                       <Reply className="h-3.5 w-3.5" />
                       {f.admin_response ? t("feedback.list.editResponse") : t("feedback.list.respond")}
                     </button>
                     <button
-                      onClick={() => { setStatusUpdateId(f.id); setNewStatus(f.status); }}
+                      onClick={(event) => { dialogReturnFocus.current = event.currentTarget; statusMutation.reset(); setStatusUpdateId(f.id); setNewStatus(f.status); }}
                       className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground border border-border px-3 py-1.5 rounded-md hover:bg-muted"
                     >
                       {t("feedback.list.updateStatus")}
                     </button>
                     {isHR && (
                       <button
-                        onClick={() => { setDeleteTarget({ id: f.id, subject: f.subject }); setDeleteError(null); }}
+                        onClick={(event) => { dialogReturnFocus.current = event.currentTarget; setDeleteTarget({ id: f.id, subject: f.subject }); setDeleteError(null); }}
                         className="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -321,7 +317,7 @@ export default function FeedbackListPage() {
                     )}
                   </div>
                 </div>
-              </div>
+              </details>
             );
           })
         )}
@@ -352,141 +348,24 @@ export default function FeedbackListPage() {
         </div>
       )}
 
-      {/* Respond Modal */}
-      {respondingTo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setRespondingTo(null)} />
-          <div className="relative bg-card rounded-lg shadow-xl max-w-lg w-full p-6 z-10">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">{t("feedback.list.respondTitle")}</h3>
-              <button onClick={() => setRespondingTo(null)} className="text-muted-foreground hover:text-muted-foreground">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="mb-4 bg-muted rounded-md p-3">
-              <p className="text-xs font-medium text-muted-foreground mb-1">{t(`feedback.list.category.${respondingTo.category}`, { defaultValue: respondingTo.category })} - {respondingTo.subject}</p>
-              <p className="text-sm text-muted-foreground line-clamp-3">{respondingTo.message}</p>
-            </div>
-            <textarea
-              value={responseText}
-              onChange={(e) => setResponseText(e.target.value)}
-              className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] min-h-[120px] mb-4"
-              placeholder={t("feedback.list.responsePlaceholder")}
-            />
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setRespondingTo(null)}
-                className="px-4 py-2 text-[13px] border border-border rounded-md text-muted-foreground hover:bg-muted"
-              >
-                {t("feedback.list.cancel")}
-              </button>
-              <button
-                onClick={() => respondMutation.mutate({ id: respondingTo.id, admin_response: responseText })}
-                disabled={respondMutation.isPending || !responseText.trim()}
-                className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
-              >
-                <Reply className="h-4 w-4" />
-                {respondMutation.isPending ? t("feedback.list.sending") : t("feedback.list.sendResponse")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Delete confirmation modal */}
-      {deleteTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => !deleteMutation.isPending && setDeleteTarget(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-lg bg-card shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-6 py-5">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/40">
-                  <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-foreground">{t("feedback.list.deleteTitle")}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t("feedback.list.deleteConfirm", { subject: deleteTarget.subject })}
-                  </p>
-                </div>
-              </div>
-            </div>
-            {deleteError && (
-              <div className="mx-6 mb-4 rounded-md bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-700 dark:text-red-300">
-                {deleteError}
-              </div>
-            )}
-            <div className="flex justify-end gap-3 rounded-b-lg border-t border-border bg-muted px-6 py-4">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleteMutation.isPending}
-                className="rounded-md border border-border px-4 py-2 text-[13px] font-medium text-muted-foreground hover:bg-card disabled:opacity-50"
-              >
-                {t("feedback.list.cancel")}
-              </button>
-              <button
-                type="button"
-                onClick={() => deleteMutation.mutate(deleteTarget.id)}
-                disabled={deleteMutation.isPending}
-                className="flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleteMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> {t("feedback.list.deleting")}
-                  </>
-                ) : (
-                  t("feedback.list.delete")
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Status Update Modal */}
-      {statusUpdateId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setStatusUpdateId(null)} />
-          <div className="relative bg-card rounded-lg shadow-xl max-w-sm w-full p-6 z-10">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">{t("feedback.list.updateStatusTitle")}</h3>
-              <button onClick={() => setStatusUpdateId(null)} className="text-muted-foreground hover:text-muted-foreground">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <select
-              value={newStatus}
-              onChange={(e) => setNewStatus(e.target.value)}
-              className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px] mb-4"
-            >
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>{t(`feedback.list.status.${s}`)}</option>
-              ))}
-            </select>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setStatusUpdateId(null)}
-                className="px-4 py-2 text-[13px] border border-border rounded-md text-muted-foreground hover:bg-muted"
-              >
-                {t("feedback.list.cancel")}
-              </button>
-              <button
-                onClick={() => statusMutation.mutate({ id: statusUpdateId, status: newStatus })}
-                disabled={statusMutation.isPending}
-                className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
-              >
-                {statusMutation.isPending ? t("feedback.list.updating") : t("feedback.list.update")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {respondingTo && <FeedbackModal title={t("feedback.list.respondTitle")} onClose={() => setRespondingTo(null)} restoreFocus={restoreFocus} busy={respondMutation.isPending}>
+        <p className="mb-4 rounded-lg bg-muted p-3 text-sm">{respondingTo.subject}</p>
+        <label htmlFor="feedback-response" className="mb-2 block text-sm font-medium">{t("feedback.list.hrResponse")}</label>
+        <textarea id="feedback-response" value={responseText} onChange={event => setResponseText(event.target.value)} className="mb-4 min-h-[120px] w-full rounded-lg border border-border bg-card p-3 text-sm" placeholder={t("feedback.list.responsePlaceholder")} />
+        {respondMutation.isError && <p role="alert" className="mb-4 text-sm text-red-600">{t("common.error")}</p>}
+        <div className="flex justify-end gap-3"><button disabled={respondMutation.isPending} onClick={() => setRespondingTo(null)} className="rounded-lg border border-border px-4 py-2 text-sm">{t("common.cancel")}</button><button disabled={respondMutation.isPending || !responseText.trim()} onClick={() => respondMutation.mutate({ id: respondingTo.id, admin_response: responseText })} className="rounded-lg bg-brand-600 px-4 py-2 text-sm text-white disabled:opacity-50">{respondMutation.isPending ? t("feedback.list.sending") : t("feedback.list.sendResponse")}</button></div>
+      </FeedbackModal>}
+      {statusUpdateId !== null && <FeedbackModal title={t("feedback.list.updateStatusTitle")} onClose={() => setStatusUpdateId(null)} restoreFocus={restoreFocus} busy={statusMutation.isPending}>
+        <label htmlFor="feedback-status" className="mb-2 block text-sm font-medium">{t("feedback.list.updateStatus")}</label>
+        <select id="feedback-status" value={newStatus} onChange={event => setNewStatus(event.target.value)} className="mb-4 w-full rounded-lg border border-border bg-card p-3 text-sm">{STATUSES.map(status => <option key={status} value={status}>{t(`feedback.list.status.${status}`)}</option>)}</select>
+        {statusMutation.isError && <p role="alert" className="mb-4 text-sm text-red-600">{t("common.error")}</p>}
+        <div className="flex justify-end gap-3"><button disabled={statusMutation.isPending} onClick={() => setStatusUpdateId(null)} className="rounded-lg border border-border px-4 py-2 text-sm">{t("common.cancel")}</button><button disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: statusUpdateId, status: newStatus })} className="rounded-lg bg-brand-600 px-4 py-2 text-sm text-white disabled:opacity-50">{statusMutation.isPending ? t("feedback.list.updating") : t("feedback.list.update")}</button></div>
+      </FeedbackModal>}
+      {deleteTarget && <FeedbackModal title={t("feedback.list.deleteTitle")} onClose={() => setDeleteTarget(null)} restoreFocus={restoreFocus} busy={deleteMutation.isPending}>
+        <p className="mb-4 text-sm text-muted-foreground">{t("feedback.list.deleteConfirm", { subject: deleteTarget.subject })}</p>
+        {deleteError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{deleteError}</p>}
+        <div className="flex justify-end gap-3"><button autoFocus disabled={deleteMutation.isPending} onClick={() => setDeleteTarget(null)} className="rounded-lg border border-border px-4 py-2 text-sm">{t("common.cancel")}</button><button disabled={deleteMutation.isPending} onClick={() => deleteMutation.mutate(deleteTarget.id)} className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50">{deleteMutation.isPending ? t("feedback.list.deleting") : t("feedback.list.delete")}</button></div>
+      </FeedbackModal>}
     </div>
   );
 }

@@ -2540,7 +2540,13 @@
         "okay": "Okay",
         "low": "Low",
         "stressed": "Stressed"
-      }
+      },
+      "introTitle": "Track your well-being",
+      "introDescription": "Log your mood, energy, sleep, exercise, and a quick note to keep your wellness journey on track.",
+      "moodHint": "Select the emoji that best describes your mood.",
+      "energyHint": "Rate your energy level today.",
+      "writeNotes": "Write your thoughts here…",
+      "loadError": "We could not check today’s entry. Retry before submitting your check-in."
     }
   },
   "forum": {
@@ -5020,7 +5026,9 @@
       "dailyCheckIn": "Daily Check-in"
     },
     "error": {
-      "loadFailed": "Failed to load wellness data. Please try again later."
+      "loadFailed": "Failed to load wellness data. Please try again later.",
+      "updateFailed": "Could not update your goal. Please try again.",
+      "completeFailed": "Could not complete the program. Please try again."
     },
     "stats": {
       "dayStreak": "Day Streak",
@@ -5075,7 +5083,9 @@
     },
     "programStatus": {
       "completed": "Completed",
-      "active": "Active"
+      "active": "Active",
+      "enrolled": "Enrolled",
+      "in_progress": "In Progress"
     },
     "checkIns": {
       "title": "Recent Check-ins",
@@ -5083,7 +5093,8 @@
       "colMood": "Mood",
       "colEnergy": "Energy",
       "colSleep": "Sleep",
-      "colExercise": "Exercise"
+      "colExercise": "Exercise",
+      "empty": "No check-ins yet. Start with your daily check-in."
     },
     "goalModal": {
       "title": "Create Wellness Goal",
@@ -5111,7 +5122,14 @@
       "cancel": "Cancel",
       "saving": "Saving...",
       "submit": "Update"
-    }
+    },
+    "units": {
+      "hours": "hours",
+      "minutes": "minutes",
+      "steps": "steps",
+      "glasses": "glasses"
+    },
+    "energyLabel": "Energy: {{value}} out of 5"
   },
   "wellnessDashboard": {
     "mood": {
@@ -5122,7 +5140,9 @@
       "stressed": "Stressed",
       "title": "Mood Distribution (30 days)",
       "noData": "No check-in data yet",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "Last 30 days",
+      "emptyDescription": "Mood distribution will appear here once employees start checking in."
     },
     "programType": {
       "fitness": "Fitness",
@@ -5177,7 +5197,8 @@
       "colStatus": "Status",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "No programs yet. Create your first wellness program."
     },
     "status": {
       "active": "Active",
@@ -5255,7 +5276,16 @@
     },
     "pagination": {
       "pageOf": "Page {{page}} of {{totalPages}}"
-    }
+    },
+    "summaryError": "Your wellness summary could not be loaded. Retry to check your enrollments.",
+    "typeFilterLabel": "Filter programs by type",
+    "viewLabel": "Program view",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "loadError": "Programs could not be loaded. Your filters have been kept. Please try again.",
+    "full": "Program Full",
+    "enrolling": "Enrolling…",
+    "paginationLabel": "Program pagination"
   },
   "documentCategories": {
     "page": {
@@ -6695,6 +6725,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "All time",
+    "exportReport": "Export Report",
+    "count": "Count",
+    "percentage": "Percentage",
+    "categoryDisplay": "Category display",
+    "total": "Total",
+    "loadError": "The dashboard could not be loaded. Please try again.",
     "title": "Feedback Dashboard",
     "subtitle": "Overview of anonymous employee feedback.",
     "loading": "Loading dashboard...",

@@ -2513,7 +2513,13 @@
         "okay": "Correct",
         "low": "Bas",
         "stressed": "Stressé"
-      }
+      },
+      "introTitle": "Suivez votre bien-être",
+      "introDescription": "Notez votre humeur, votre énergie, votre sommeil, votre activité et quelques mots pour suivre votre bien-être.",
+      "moodHint": "Sélectionnez l’emoji qui décrit le mieux votre humeur.",
+      "energyHint": "Évaluez votre niveau d’énergie aujourd’hui.",
+      "writeNotes": "Écrivez vos pensées ici…",
+      "loadError": "Impossible de vérifier votre bilan du jour. Réessayez avant de l’envoyer."
     }
   },
   "forum": {
@@ -4993,7 +4999,9 @@
       "dailyCheckIn": "Bilan quotidien"
     },
     "error": {
-      "loadFailed": "Échec du chargement des données de bien-être. Veuillez réessayer plus tard."
+      "loadFailed": "Échec du chargement des données de bien-être. Veuillez réessayer plus tard.",
+      "updateFailed": "Impossible de mettre à jour votre objectif. Réessayez.",
+      "completeFailed": "Impossible de terminer le programme. Réessayez."
     },
     "stats": {
       "dayStreak": "Jours consécutifs",
@@ -5048,7 +5056,9 @@
     },
     "programStatus": {
       "completed": "Terminé",
-      "active": "En cours"
+      "active": "En cours",
+      "enrolled": "Inscrit",
+      "in_progress": "En cours"
     },
     "checkIns": {
       "title": "Bilans récents",
@@ -5056,7 +5066,8 @@
       "colMood": "Humeur",
       "colEnergy": "Énergie",
       "colSleep": "Sommeil",
-      "colExercise": "Exercice"
+      "colExercise": "Exercice",
+      "empty": "Aucun bilan. Commencez par votre bilan quotidien."
     },
     "goalModal": {
       "title": "Créer un objectif de bien-être",
@@ -5084,7 +5095,14 @@
       "cancel": "Annuler",
       "saving": "Enregistrement...",
       "submit": "Mettre à jour"
-    }
+    },
+    "units": {
+      "hours": "heures",
+      "minutes": "minutes",
+      "steps": "pas",
+      "glasses": "verres"
+    },
+    "energyLabel": "Énergie : {{value}} sur 5"
   },
   "wellnessDashboard": {
     "mood": {
@@ -5095,7 +5113,9 @@
       "stressed": "Stressé(e)",
       "title": "Répartition de l'humeur (30 jours)",
       "noData": "Aucune donnée de bilan pour le moment",
-      "percent": "{{pct}} %"
+      "percent": "{{pct}} %",
+      "period": "30 derniers jours",
+      "emptyDescription": "La répartition des humeurs apparaîtra lorsque les employés commenceront à faire le point."
     },
     "programType": {
       "fitness": "Remise en forme",
@@ -5150,7 +5170,8 @@
       "colStatus": "Statut",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Aucun programme. Créez votre premier programme de bien-être."
     },
     "status": {
       "active": "Actif",
@@ -5228,7 +5249,16 @@
     },
     "pagination": {
       "pageOf": "Page {{page}} sur {{totalPages}}"
-    }
+    },
+    "summaryError": "Impossible de charger votre résumé de bien-être. Réessayez pour vérifier vos inscriptions.",
+    "typeFilterLabel": "Filtrer les programmes par type",
+    "viewLabel": "Affichage des programmes",
+    "gridView": "Vue en grille",
+    "listView": "Vue en liste",
+    "loadError": "Impossible de charger les programmes. Vos filtres sont conservés. Réessayez.",
+    "full": "Programme complet",
+    "enrolling": "Inscription…",
+    "paginationLabel": "Pagination des programmes"
   },
   "documentCategories": {
     "page": {
@@ -6668,6 +6698,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Toute la période",
+    "exportReport": "Exporter le rapport",
+    "count": "Nombre",
+    "percentage": "Pourcentage",
+    "categoryDisplay": "Affichage des catégories",
+    "total": "Total",
+    "loadError": "Impossible de charger le tableau de bord. Veuillez réessayer.",
     "title": "Tableau de bord des retours",
     "subtitle": "Aperçu des retours anonymes des employés.",
     "loading": "Chargement du tableau de bord...",

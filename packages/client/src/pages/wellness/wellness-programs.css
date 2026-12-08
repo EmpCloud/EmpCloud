@@ -1,0 +1,129 @@
+.wellness-programs-page { --wp-ink: #19182f; --wp-muted: #5e607d; --wp-line: #e8e7f3; --wp-surface: #ffffffeb; width: 100%; padding: 18px 16px; position: relative; isolation: isolate; color: var(--wp-ink); }
+.wellness-programs-page::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 22px; background: radial-gradient(ellipse at 60% -20%, #e3dcfc, transparent 55%), linear-gradient(145deg, #f5f8ff, #f3efff 60%, #f4f7ff); }
+.wellprog-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.wellprog-brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.wellprog-brand-icon { display: grid; place-items: center; flex-shrink: 0; width: 59px; height: 59px; border-radius: 15px; color: white; background: linear-gradient(145deg, #42c7ed, #8470fa 65%, #7937ed); box-shadow: 0 4px 9px #7150cd20, inset 0 1px 1px #ffffff60; }
+.wellprog-brand-icon svg { width: 36px; height: 36px; stroke-width: 1.35; }
+.wellprog-brand h1 { font-size: 25px; line-height: 1.2; font-weight: 750; letter-spacing: -.035em; }
+.wellprog-brand p { margin-top: 4px; font-size: 13px; color: var(--wp-muted); line-height: 1.5; }
+.wellprog-header nav { display: flex; align-items: center; gap: 13px; flex-shrink: 0; }
+.wellprog-primary, .wellprog-checkin { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; border-radius: 12px; font-weight: 600; font-size: 13px; padding: 10px 17px; }
+.wellprog-primary { background: linear-gradient(140deg, #1558ff, #0645f5); color: white; box-shadow: 0 3px 7px #204de519; }
+.wellprog-checkin { background: #ffffffa0; border: 1px solid #eae6f6; color: #5b36c1; box-shadow: 0 2px 3px #4b36710a; }
+.wellprog-primary svg, .wellprog-checkin svg { width: 20px; height: 20px; }
+.wellprog-primary:hover { filter: brightness(1.1); }
+.wellprog-checkin:hover { background: #f0eaff; }
+.wellprog-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 22px; }
+.wellprog-blue { --wp-tone: #155bdc; --wp-tint: #e4edff; --wp-wave: #c9dfff; }
+.wellprog-violet { --wp-tone: #8756db; --wp-tint: #eee5ff; --wp-wave: #e2d5fa; }
+.wellprog-purple { --wp-tone: #a052da; --wp-tint: #f1e4fc; --wp-wave: #edcff6; }
+.wellprog-gold { --wp-tone: #dea126; --wp-tint: #fff5de; --wp-wave: #ffeab8; }
+.wellprog-stat { position: relative; display: flex; align-items: center; gap: 18px; min-height: 85px; overflow: hidden; padding: 15px; border-radius: 15px; border: 1px solid var(--wp-line); background: var(--wp-surface); box-shadow: 0 3px 5px #3c2a6c06; }
+.wellprog-stat > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--wp-wave); opacity: .6; }
+.wellprog-stat > span, .wellprog-stat > div { position: relative; }
+.wellprog-stat > div { min-width: 0; }
+.wellprog-stat-icon { display: grid; place-items: center; flex-shrink: 0; width: 50px; height: 50px; color: var(--wp-tone); background: var(--wp-tint); border-radius: 13px; }
+.wellprog-stat-icon svg { width: 30px; height: 30px; stroke-width: 1.8; }
+.wellprog-stat strong { display: block; font-size: 27px; line-height: 1.1; font-weight: 750; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.wellprog-stat p { margin-top: 4px; font-size: 12px; color: var(--wp-muted); }
+.wellprog-stat:hover { border-color: var(--wp-tone); }
+.wellprog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+.wellprog-filters { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.wellprog-select { position: relative; display: flex; align-items: center; min-width: 210px; border-radius: 12px; border: 1px solid var(--wp-line); background: var(--wp-surface); box-shadow: 0 2px 4px #3e2b6508; }
+.wellprog-select > svg:first-child { position: absolute; inset-inline-start: 16px; width: 19px; height: 19px; color: #474268; pointer-events: none; }
+.wellprog-select select { width: 100%; appearance: none; min-height: 41px; padding: 8px 42px 8px 52px; padding-inline-start: 52px; padding-inline-end: 42px; background: transparent; border: 0; border-radius: inherit; color: var(--wp-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.wellprog-select select option { background: hsl(var(--card)); color: hsl(var(--foreground)); }
+.wellprog-select .wellprog-select-chevron { position: absolute; inset-inline-end: 15px; width: 17px; height: 17px; transform: rotate(90deg); pointer-events: none; }
+.wellprog-available { font-size: 13px; color: var(--wp-muted); border-inline-start: 1px solid #d6d2e6; padding-inline-start: 20px; }
+.wellprog-views { display: flex; padding: 2px; border-radius: 13px; border: 1px solid var(--wp-line); background: #ffffffa0; box-shadow: 0 2px 3px #382b5808; }
+.wellprog-views button { display: grid; place-items: center; width: 48px; height: 39px; border-radius: 11px; color: #41405d; }
+.wellprog-views button svg { width: 21px; height: 21px; }
+.wellprog-views button[aria-pressed="true"] { color: white; background: linear-gradient(140deg, #754bff, #4e2fe9); box-shadow: 0 3px 6px #7147ec36; }
+.wellprog-views button:hover:not([aria-pressed="true"]) { background: #eee9fc; }
+.wellprog-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+.wellprog-card { position: relative; padding: 15px; border: 1px solid var(--wp-line); border-radius: 17px; background: linear-gradient(130deg, var(--wp-surface), #fcfbffe6); box-shadow: 0 3px 5px #34265c08; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.wellprog-card:hover { border-color: #c6b6f2; box-shadow: 0 4px 14px #6c4b9e12; }
+.wellprog-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.wellprog-type, .wellprog-points { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.wellprog-type { background: #e5eaff; color: #264cc5; }
+.wellprog-type svg { width: 15px; height: 15px; }
+.wellprog-points { background: #fff3da; color: #aa6e16; white-space: nowrap; }
+.wellprog-points svg { width: 16px; height: 16px; }
+.wellprog-card-body { position: relative; padding-inline-end: 55px; min-height: 62px; margin-bottom: 10px; }
+.wellprog-card-body h2 { position: relative; z-index: 1; font-size: 16px; line-height: 1.4; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.wellprog-card-body p { position: relative; z-index: 1; font-size: 13px; line-height: 1.5; color: var(--wp-muted); margin-top: 3px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wellprog-card-art { position: absolute; inset-inline-end: 6px; top: 1px; transform: rotate(-17deg); color: #b77deb; pointer-events: none; }
+.wellprog-card-art::before { content: ""; position: absolute; width: 90px; height: 60px; border-radius: 50%; background: linear-gradient(140deg, #eee2fb80, transparent); inset: -15px -17px auto auto; }
+.wellprog-card-art svg { position: relative; width: 43px; height: 43px; stroke-width: 1.5; }
+.wellprog-card-meta { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 10px; margin-bottom: 17px; color: #4e4d6c; font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.wellprog-card-meta > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.wellprog-card-meta > span:last-child { border-inline-start: 1px solid #e0dceb; padding-inline-start: 12px; justify-content: flex-end; }
+.wellprog-card-meta svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wellprog-enroll { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 11px; background: linear-gradient(130deg, #095bff, #0040ef); color: white; font-size: 13px; font-weight: 600; border: 1px solid #235aff; }
+.wellprog-enroll svg { width: 19px; height: 19px; }
+.wellprog-enroll.is-enrolled { background: #e4e0fc; border-color: #d9d3f9; color: #2446be; }
+.wellprog-enroll.is-full { background: #f0edf6; border-color: #e2ddea; color: #767086; }
+.wellprog-enroll:hover:not(:disabled) { filter: brightness(1.1); }
+.wellprog-enroll:disabled { cursor: not-allowed; }
+.wellprog-enroll:disabled:not(.is-enrolled):not(.is-full) { opacity: .6; }
+.wellprog-cards.is-list { grid-template-columns: 1fr; }
+.wellprog-cards.is-list .wellprog-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .9fr) 180px; column-gap: 25px; align-items: center; }
+.wellprog-cards.is-list .wellprog-card-top { grid-column: 1 / -1; margin-bottom: 8px; }
+.wellprog-cards.is-list .wellprog-card-body { min-height: 0; margin-bottom: 0; padding-inline-end: 0; }
+.wellprog-cards.is-list .wellprog-card-art { display: none; }
+.wellprog-cards.is-list .wellprog-card-meta { margin-bottom: 0; }
+.wellprog-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 15px; padding: 55px 25px; border: 1px solid var(--wp-line); border-radius: 17px; background: var(--wp-surface); color: var(--wp-muted); text-align: center; font-size: 14px; }
+.wellprog-empty > svg { width: 38px; height: 38px; color: #aa8ddf; }
+.wellprog-message { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-block: 12px; padding: 12px 15px; border: 1px solid #cde6d3; border-radius: 10px; background: #f0fbf4; color: #24643b; font-size: 13px; }
+.wellprog-message.is-error { background: #fff2f3; color: #9d2942; border-color: #f0d0d8; }
+.wellprog-message button { display: grid; place-items: center; flex-shrink: 0; border-radius: 5px; padding: 5px; font-weight: 600; }
+.wellprog-message button svg { width: 18px; height: 18px; }
+.wellprog-pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; color: var(--wp-muted); font-size: 13px; }
+.wellprog-pagination button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--wp-line); background: var(--wp-surface); }
+.wellprog-pagination svg { width: 17px; height: 17px; }
+.wellprog-pagination button:disabled { opacity: .4; cursor: not-allowed; }
+.wellprog-pagination button:hover:not(:disabled) { background: #eee9ff; }
+.wellness-programs-page :is(a, button, select):focus-visible { outline: 3px solid #8a5be1; outline-offset: 3px; }
+.wellness-programs-page :is(a, button, select) { touch-action: manipulation; }
+.wellprog-spinner { animation: wellprog-spin 1s linear infinite; }
+@keyframes wellprog-spin { to { transform: rotate(360deg); } }
+.dark .wellness-programs-page { --wp-ink: #f0edf9; --wp-muted: #b4afca; --wp-line: #3a354c; --wp-surface: #241f30; }
+.dark .wellness-programs-page::before { background: radial-gradient(ellipse at 65% 0, #302147, transparent 55%), #191723; }
+.dark .wellprog-stat > svg { opacity: .08; }
+.dark .wellprog-stat-icon { background: #39314d; color: #b9aff5; }
+.dark .wellprog-card { background: var(--wp-surface); }
+.dark .wellprog-card-meta { color: #c3bbd6; }
+.dark .wellprog-card-meta > span:last-child { border-color: #51475f; }
+.dark .wellprog-card-art::before { opacity: .15; }
+.dark .wellprog-type, .dark .wellprog-enroll.is-enrolled { background: #3d355e; color: #c5c6ff; border-color: #514673; }
+.dark .wellprog-points { background: #453620; color: #edc47d; }
+.dark .wellprog-checkin, .dark .wellprog-views { background: #30273f; color: #d0b5f6; border-color: var(--wp-line); }
+.dark .wellprog-views button, .dark .wellprog-select > svg:first-child { color: #c7bfd9; }
+.dark .wellprog-views button[aria-pressed="true"] { color: white; }
+.dark .wellprog-message { background: #193426; color: #a6dbb7; border-color: #2b5a3d; }
+.dark .wellprog-message.is-error { background: #3d222f; color: #f3b8c8; border-color: #5c3648; }
+@media (max-width: 1200px) { .wellprog-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wellprog-header { flex-wrap: wrap; } }
+@media (max-width: 1000px) { .wellprog-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wellprog-cards.is-list .wellprog-card { display: block; } .wellprog-cards.is-list .wellprog-card-body { margin-block: 12px; } .wellprog-cards.is-list .wellprog-card-meta { margin-bottom: 15px; } }
+@media (max-width: 720px) {
+  .wellness-programs-page { padding: 15px 10px; }
+  .wellprog-brand { gap: 12px; }
+  .wellprog-brand-icon { width: 49px; height: 49px; }
+  .wellprog-brand h1 { font-size: 22px; }
+  .wellprog-brand p { font-size: 12px; }
+  .wellprog-header { gap: 16px; }
+  .wellprog-header nav { flex-wrap: wrap; gap: 9px; }
+  .wellprog-primary, .wellprog-checkin { font-size: 12px; padding: 9px 12px; }
+  .wellprog-stats { gap: 10px; }
+  .wellprog-stat { gap: 10px; padding: 12px; }
+  .wellprog-stat-icon { width: 36px; height: 40px; }
+  .wellprog-stat-icon svg { width: 25px; height: 25px; }
+  .wellprog-stat strong { font-size: 23px; }
+  .wellprog-stat p { font-size: 11px; }
+  .wellprog-toolbar { align-items: flex-start; }
+  .wellprog-filters { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .wellprog-select { min-width: 180px; }
+  .wellprog-available { border: 0; padding: 0; font-size: 12px; }
+  .wellprog-views button { width: 39px; }
+  .wellprog-cards { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .wellness-programs-page *, .wellness-programs-page *::before { transition: none !important; animation: none !important; } }

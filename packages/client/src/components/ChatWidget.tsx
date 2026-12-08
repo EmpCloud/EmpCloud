@@ -166,6 +166,8 @@ export default function ChatWidget() {
   const onDenseDashboard = [
     "/leave",
     "/helpdesk/dashboard",
+    "/feedback/dashboard",
+    "/feedback",
     "/helpdesk/tickets",
     "/helpdesk/my-tickets",
     "/helpdesk/kb",

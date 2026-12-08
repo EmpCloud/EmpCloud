@@ -2544,7 +2544,13 @@
         "okay": "Okay",
         "low": "Niedrig",
         "stressed": "Gestresst"
-      }
+      },
+      "introTitle": "Behalten Sie Ihr Wohlbefinden im Blick",
+      "introDescription": "Erfassen Sie Stimmung, Energie, Schlaf, Bewegung und eine kurze Notiz für Ihren Weg zu mehr Wohlbefinden.",
+      "moodHint": "Wählen Sie das Emoji, das Ihre Stimmung am besten beschreibt.",
+      "energyHint": "Bewerten Sie Ihr heutiges Energieniveau.",
+      "writeNotes": "Schreiben Sie hier Ihre Gedanken…",
+      "loadError": "Der heutige Eintrag konnte nicht geprüft werden. Versuchen Sie es vor dem Absenden erneut."
     }
   },
   "forum": {
@@ -5024,7 +5030,9 @@
       "dailyCheckIn": "Täglicher Check-in"
     },
     "error": {
-      "loadFailed": "Wohlbefinden-Daten konnten nicht geladen werden. Bitte versuchen Sie es später erneut."
+      "loadFailed": "Wohlbefinden-Daten konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+      "updateFailed": "Ziel konnte nicht aktualisiert werden. Bitte erneut versuchen.",
+      "completeFailed": "Programm konnte nicht abgeschlossen werden. Bitte erneut versuchen."
     },
     "stats": {
       "dayStreak": "Tage in Folge",
@@ -5079,7 +5087,9 @@
     },
     "programStatus": {
       "completed": "Abgeschlossen",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "enrolled": "Angemeldet",
+      "in_progress": "In Bearbeitung"
     },
     "checkIns": {
       "title": "Letzte Check-ins",
@@ -5087,7 +5097,8 @@
       "colMood": "Stimmung",
       "colEnergy": "Energie",
       "colSleep": "Schlaf",
-      "colExercise": "Bewegung"
+      "colExercise": "Bewegung",
+      "empty": "Noch keine Einträge. Starten Sie mit Ihrem täglichen Check-in."
     },
     "goalModal": {
       "title": "Wohlbefinden-Ziel erstellen",
@@ -5115,7 +5126,14 @@
       "cancel": "Abbrechen",
       "saving": "Wird gespeichert ...",
       "submit": "Aktualisieren"
-    }
+    },
+    "units": {
+      "hours": "Stunden",
+      "minutes": "Minuten",
+      "steps": "Schritte",
+      "glasses": "Gläser"
+    },
+    "energyLabel": "Energie: {{value}} von 5"
   },
   "wellnessDashboard": {
     "mood": {
@@ -5126,7 +5144,9 @@
       "stressed": "Gestresst",
       "title": "Stimmungsverteilung (30 Tage)",
       "noData": "Noch keine Check-in-Daten",
-      "percent": "{{pct}} %"
+      "percent": "{{pct}} %",
+      "period": "Letzte 30 Tage",
+      "emptyDescription": "Die Stimmungsverteilung erscheint, sobald Mitarbeitende ihren Status erfassen."
     },
     "programType": {
       "fitness": "Fitness",
@@ -5181,7 +5201,8 @@
       "colStatus": "Status",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Noch keine Programme. Erstellen Sie Ihr erstes Wellnessprogramm."
     },
     "status": {
       "active": "Aktiv",
@@ -5259,7 +5280,16 @@
     },
     "pagination": {
       "pageOf": "Seite {{page}} von {{totalPages}}"
-    }
+    },
+    "summaryError": "Ihre Wellness-Übersicht konnte nicht geladen werden. Erneut versuchen, um Anmeldungen zu prüfen.",
+    "typeFilterLabel": "Programme nach Typ filtern",
+    "viewLabel": "Programmansicht",
+    "gridView": "Rasteransicht",
+    "listView": "Listenansicht",
+    "loadError": "Programme konnten nicht geladen werden. Ihre Filter bleiben erhalten. Bitte erneut versuchen.",
+    "full": "Programm ausgebucht",
+    "enrolling": "Anmeldung läuft…",
+    "paginationLabel": "Programmseitennavigation"
   },
   "documentCategories": {
     "page": {
@@ -6699,6 +6729,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Gesamter Zeitraum",
+    "exportReport": "Bericht exportieren",
+    "count": "Anzahl",
+    "percentage": "Prozent",
+    "categoryDisplay": "Kategorieanzeige",
+    "total": "Gesamt",
+    "loadError": "Das Dashboard konnte nicht geladen werden. Bitte erneut versuchen.",
     "title": "Feedback-Dashboard",
     "subtitle": "Überblick über anonymes Mitarbeiter-Feedback.",
     "loading": "Dashboard wird geladen...",

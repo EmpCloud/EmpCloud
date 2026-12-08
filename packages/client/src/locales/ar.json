@@ -2540,7 +2540,13 @@
         "okay": "مقبول",
         "low": "منخفض",
         "stressed": "متوتر"
-      }
+      },
+      "introTitle": "تابع عافيتك",
+      "introDescription": "سجّل مزاجك وطاقتك ونومك وتمارينك وملاحظة سريعة لمتابعة رحلتك نحو العافية.",
+      "moodHint": "اختر الرمز التعبيري الذي يصف مزاجك بدقة.",
+      "energyHint": "قيّم مستوى طاقتك اليوم.",
+      "writeNotes": "اكتب أفكارك هنا…",
+      "loadError": "تعذر التحقق من إدخال اليوم. أعد المحاولة قبل إرسال تسجيلك."
     }
   },
   "forum": {
@@ -5216,7 +5222,9 @@
       "dailyCheckIn": "تسجيل الحالة اليومي"
     },
     "error": {
-      "loadFailed": "تعذّر تحميل بيانات العافية. يُرجى المحاولة مرة أخرى لاحقًا."
+      "loadFailed": "تعذّر تحميل بيانات العافية. يُرجى المحاولة مرة أخرى لاحقًا.",
+      "updateFailed": "تعذر تحديث هدفك. يرجى المحاولة مجددًا.",
+      "completeFailed": "تعذر إكمال البرنامج. يرجى المحاولة مجددًا."
     },
     "stats": {
       "dayStreak": "أيام متتالية",
@@ -5279,7 +5287,9 @@
     },
     "programStatus": {
       "completed": "مكتمل",
-      "active": "نشط"
+      "active": "نشط",
+      "enrolled": "مسجّل",
+      "in_progress": "قيد التنفيذ"
     },
     "checkIns": {
       "title": "التسجيلات الأخيرة",
@@ -5287,7 +5297,8 @@
       "colMood": "المزاج",
       "colEnergy": "الطاقة",
       "colSleep": "النوم",
-      "colExercise": "التمارين"
+      "colExercise": "التمارين",
+      "empty": "لا توجد تسجيلات بعد. ابدأ بتسجيلك اليومي."
     },
     "goalModal": {
       "title": "إنشاء هدف للعافية",
@@ -5315,7 +5326,14 @@
       "cancel": "إلغاء",
       "saving": "جارٍ الحفظ...",
       "submit": "تحديث"
-    }
+    },
+    "units": {
+      "hours": "ساعات",
+      "minutes": "دقائق",
+      "steps": "خطوات",
+      "glasses": "أكواب"
+    },
+    "energyLabel": "الطاقة: {{value}} من 5"
   },
   "wellnessDashboard": {
     "mood": {
@@ -5326,7 +5344,9 @@
       "stressed": "متوتر",
       "title": "توزيع الحالة المزاجية (30 يومًا)",
       "noData": "لا توجد بيانات تسجيل حتى الآن",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "آخر 30 يومًا",
+      "emptyDescription": "سيظهر توزيع الحالة المزاجية عندما يبدأ الموظفون بتسجيل حالتهم."
     },
     "programType": {
       "fitness": "اللياقة البدنية",
@@ -5393,7 +5413,8 @@
       "colStatus": "الحالة",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "لا توجد برامج بعد. أنشئ أول برنامج للعافية."
     },
     "status": {
       "active": "نشط",
@@ -5450,16 +5471,16 @@
       "moodEmpty": "---",
       "checkInStreakValue_zero": "{{count}} يوم",
       "checkInStreakValue_one": "{{count}} يوم",
-      "checkInStreakValue_two": "{{count}} يوم",
+      "checkInStreakValue_two": "{{count}} يومان",
       "checkInStreakValue_few": "{{count}} أيام",
       "checkInStreakValue_many": "{{count}} يومًا",
       "checkInStreakValue_other": "{{count}} يوم"
     },
     "filter": {
       "allTypes": "جميع الأنواع",
-      "programsAvailable_zero": "{{count}} برامج متاحة",
+      "programsAvailable_zero": "{{count}} برنامج متاح",
       "programsAvailable_one": "{{count}} برامج متاحة",
-      "programsAvailable_two": "{{count}} برامج متاحة",
+      "programsAvailable_two": "{{count}} برنامجان متاحان",
       "programsAvailable_few": "{{count}} برامج متاحة",
       "programsAvailable_many": "{{count}} برنامجًا متاحًا",
       "programsAvailable_other": "{{count}} برنامج متاح"
@@ -5478,16 +5499,25 @@
       "pointsReward_few": "+{{count}} نقاط",
       "pointsReward_many": "+{{count}} نقطة",
       "pointsReward_other": "+{{count}} نقطة",
-      "enrolledCount_zero": "{{count}} مسجّلين",
+      "enrolledCount_zero": "{{count}} مسجّل",
       "enrolledCount_one": "{{count}} مسجّلين",
-      "enrolledCount_two": "{{count}} مسجّلين",
+      "enrolledCount_two": "{{count}} مسجّلان",
       "enrolledCount_few": "{{count}} مسجّلين",
       "enrolledCount_many": "{{count}} مسجّلًا",
       "enrolledCount_other": "{{count}} مسجّل"
     },
     "pagination": {
       "pageOf": "الصفحة {{page}} من {{totalPages}}"
-    }
+    },
+    "summaryError": "تعذر تحميل ملخص عافيتك. أعد المحاولة للتحقق من تسجيلاتك.",
+    "typeFilterLabel": "تصفية البرامج حسب النوع",
+    "viewLabel": "عرض البرامج",
+    "gridView": "عرض شبكي",
+    "listView": "عرض القائمة",
+    "loadError": "تعذر تحميل البرامج. تم الاحتفاظ بعوامل التصفية. يرجى المحاولة مجددًا.",
+    "full": "البرنامج مكتمل العدد",
+    "enrolling": "جارٍ التسجيل…",
+    "paginationLabel": "التنقل بين صفحات البرامج"
   },
   "documentCategories": {
     "page": {
@@ -7055,6 +7085,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "كل الفترات",
+    "exportReport": "تصدير التقرير",
+    "count": "العدد",
+    "percentage": "النسبة المئوية",
+    "categoryDisplay": "عرض الفئات",
+    "total": "الإجمالي",
+    "loadError": "تعذر تحميل لوحة المعلومات. يرجى المحاولة مرة أخرى.",
     "title": "لوحة معلومات الملاحظات",
     "subtitle": "نظرة عامة على ملاحظات الموظفين المجهولة.",
     "loading": "جارٍ تحميل لوحة المعلومات...",

@@ -2544,7 +2544,13 @@
         "okay": "Regular",
         "low": "Bajo",
         "stressed": "Estresado"
-      }
+      },
+      "introTitle": "Haz seguimiento de tu bienestar",
+      "introDescription": "Registra tu estado de ánimo, energía, sueño, ejercicio y una breve nota para seguir tu bienestar.",
+      "moodHint": "Selecciona el emoji que mejor describa tu estado de ánimo.",
+      "energyHint": "Valora tu nivel de energía de hoy.",
+      "writeNotes": "Escribe tus pensamientos aquí…",
+      "loadError": "No pudimos comprobar el registro de hoy. Reintenta antes de enviarlo."
     }
   },
   "forum": {
@@ -5024,7 +5030,9 @@
       "dailyCheckIn": "Registro diario"
     },
     "error": {
-      "loadFailed": "No se pudieron cargar los datos de bienestar. Vuelve a intentarlo más tarde."
+      "loadFailed": "No se pudieron cargar los datos de bienestar. Vuelve a intentarlo más tarde.",
+      "updateFailed": "No se pudo actualizar tu objetivo. Inténtalo de nuevo.",
+      "completeFailed": "No se pudo completar el programa. Inténtalo de nuevo."
     },
     "stats": {
       "dayStreak": "Días seguidos",
@@ -5079,7 +5087,9 @@
     },
     "programStatus": {
       "completed": "Completado",
-      "active": "Activo"
+      "active": "Activo",
+      "enrolled": "Inscrito",
+      "in_progress": "En curso"
     },
     "checkIns": {
       "title": "Registros recientes",
@@ -5087,7 +5097,8 @@
       "colMood": "Estado de ánimo",
       "colEnergy": "Energía",
       "colSleep": "Sueño",
-      "colExercise": "Ejercicio"
+      "colExercise": "Ejercicio",
+      "empty": "Aún no hay registros. Empieza con tu registro diario."
     },
     "goalModal": {
       "title": "Crear meta de bienestar",
@@ -5115,7 +5126,14 @@
       "cancel": "Cancelar",
       "saving": "Guardando...",
       "submit": "Actualizar"
-    }
+    },
+    "units": {
+      "hours": "horas",
+      "minutes": "minutos",
+      "steps": "pasos",
+      "glasses": "vasos"
+    },
+    "energyLabel": "Energía: {{value}} de 5"
   },
   "wellnessDashboard": {
     "mood": {
@@ -5126,7 +5144,9 @@
       "stressed": "Estresado",
       "title": "Distribución del estado de ánimo (30 días)",
       "noData": "Aún no hay datos de registros",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "Últimos 30 días",
+      "emptyDescription": "La distribución del estado de ánimo aparecerá cuando los empleados comiencen a registrar sus datos."
     },
     "programType": {
       "fitness": "Ejercicio físico",
@@ -5181,7 +5201,8 @@
       "colStatus": "Estado",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Aún no hay programas. Crea tu primer programa de bienestar."
     },
     "status": {
       "active": "Activo",
@@ -5259,7 +5280,16 @@
     },
     "pagination": {
       "pageOf": "Página {{page}} de {{totalPages}}"
-    }
+    },
+    "summaryError": "No se pudo cargar tu resumen de bienestar. Reintenta para comprobar tus inscripciones.",
+    "typeFilterLabel": "Filtrar programas por tipo",
+    "viewLabel": "Vista de programas",
+    "gridView": "Vista de cuadrícula",
+    "listView": "Vista de lista",
+    "loadError": "No se pudieron cargar los programas. Tus filtros se han conservado. Inténtalo de nuevo.",
+    "full": "Programa completo",
+    "enrolling": "Inscribiendo…",
+    "paginationLabel": "Paginación de programas"
   },
   "documentCategories": {
     "page": {
@@ -6699,6 +6729,13 @@
     }
   },
   "feedbackDashboard": {
+    "allTime": "Todo el período",
+    "exportReport": "Exportar informe",
+    "count": "Cantidad",
+    "percentage": "Porcentaje",
+    "categoryDisplay": "Vista de categorías",
+    "total": "Total",
+    "loadError": "No se pudo cargar el panel. Inténtalo de nuevo.",
     "title": "Panel de comentarios",
     "subtitle": "Resumen de los comentarios anónimos de los empleados.",
     "loading": "Cargando panel...",
