@@ -5280,7 +5280,16 @@
     },
     "pagination": {
       "pageOf": "Seite {{page}} von {{totalPages}}"
-    }
+    },
+    "summaryError": "Ihre Wellness-Übersicht konnte nicht geladen werden. Erneut versuchen, um Anmeldungen zu prüfen.",
+    "typeFilterLabel": "Programme nach Typ filtern",
+    "viewLabel": "Programmansicht",
+    "gridView": "Rasteransicht",
+    "listView": "Listenansicht",
+    "loadError": "Programme konnten nicht geladen werden. Ihre Filter bleiben erhalten. Bitte erneut versuchen.",
+    "full": "Programm ausgebucht",
+    "enrolling": "Anmeldung läuft…",
+    "paginationLabel": "Programmseitennavigation"
   },
   "documentCategories": {
     "page": {

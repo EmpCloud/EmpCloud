@@ -5276,7 +5276,16 @@
     },
     "pagination": {
       "pageOf": "Page {{page}} of {{totalPages}}"
-    }
+    },
+    "summaryError": "Your wellness summary could not be loaded. Retry to check your enrollments.",
+    "typeFilterLabel": "Filter programs by type",
+    "viewLabel": "Program view",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "loadError": "Programs could not be loaded. Your filters have been kept. Please try again.",
+    "full": "Program Full",
+    "enrolling": "Enrolling…",
+    "paginationLabel": "Program pagination"
   },
   "documentCategories": {
     "page": {

@@ -5249,7 +5249,16 @@
     },
     "pagination": {
       "pageOf": "Página {{page}} de {{totalPages}}"
-    }
+    },
+    "summaryError": "Não foi possível carregar seu resumo de bem-estar. Tente novamente para verificar suas inscrições.",
+    "typeFilterLabel": "Filtrar programas por tipo",
+    "viewLabel": "Visualização de programas",
+    "gridView": "Visualização em grade",
+    "listView": "Visualização em lista",
+    "loadError": "Não foi possível carregar os programas. Seus filtros foram mantidos. Tente novamente.",
+    "full": "Programa lotado",
+    "enrolling": "Inscrevendo…",
+    "paginationLabel": "Paginação de programas"
   },
   "documentCategories": {
     "page": {

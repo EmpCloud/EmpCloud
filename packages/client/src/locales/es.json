@@ -5280,7 +5280,16 @@
     },
     "pagination": {
       "pageOf": "Página {{page}} de {{totalPages}}"
-    }
+    },
+    "summaryError": "No se pudo cargar tu resumen de bienestar. Reintenta para comprobar tus inscripciones.",
+    "typeFilterLabel": "Filtrar programas por tipo",
+    "viewLabel": "Vista de programas",
+    "gridView": "Vista de cuadrícula",
+    "listView": "Vista de lista",
+    "loadError": "No se pudieron cargar los programas. Tus filtros se han conservado. Inténtalo de nuevo.",
+    "full": "Programa completo",
+    "enrolling": "Inscribiendo…",
+    "paginationLabel": "Paginación de programas"
   },
   "documentCategories": {
     "page": {

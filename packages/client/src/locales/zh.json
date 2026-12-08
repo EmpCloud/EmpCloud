@@ -5249,7 +5249,16 @@
     },
     "pagination": {
       "pageOf": "第 {{page}} 页，共 {{totalPages}} 页"
-    }
+    },
+    "summaryError": "无法加载您的健康概览。请重试以检查报名情况。",
+    "typeFilterLabel": "按类型筛选项目",
+    "viewLabel": "项目视图",
+    "gridView": "网格视图",
+    "listView": "列表视图",
+    "loadError": "无法加载项目。已保留您的筛选条件。请重试。",
+    "full": "项目已满",
+    "enrolling": "正在报名…",
+    "paginationLabel": "项目分页"
   },
   "documentCategories": {
     "page": {

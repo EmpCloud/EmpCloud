@@ -5249,7 +5249,16 @@
     },
     "pagination": {
       "pageOf": "Page {{page}} sur {{totalPages}}"
-    }
+    },
+    "summaryError": "Impossible de charger votre résumé de bien-être. Réessayez pour vérifier vos inscriptions.",
+    "typeFilterLabel": "Filtrer les programmes par type",
+    "viewLabel": "Affichage des programmes",
+    "gridView": "Vue en grille",
+    "listView": "Vue en liste",
+    "loadError": "Impossible de charger les programmes. Vos filtres sont conservés. Réessayez.",
+    "full": "Programme complet",
+    "enrolling": "Inscription…",
+    "paginationLabel": "Pagination des programmes"
   },
   "documentCategories": {
     "page": {

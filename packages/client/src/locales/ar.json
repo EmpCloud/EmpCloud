@@ -5471,16 +5471,16 @@
       "moodEmpty": "---",
       "checkInStreakValue_zero": "{{count}} يوم",
       "checkInStreakValue_one": "{{count}} يوم",
-      "checkInStreakValue_two": "{{count}} يوم",
+      "checkInStreakValue_two": "{{count}} يومان",
       "checkInStreakValue_few": "{{count}} أيام",
       "checkInStreakValue_many": "{{count}} يومًا",
       "checkInStreakValue_other": "{{count}} يوم"
     },
     "filter": {
       "allTypes": "جميع الأنواع",
-      "programsAvailable_zero": "{{count}} برامج متاحة",
+      "programsAvailable_zero": "{{count}} برنامج متاح",
       "programsAvailable_one": "{{count}} برامج متاحة",
-      "programsAvailable_two": "{{count}} برامج متاحة",
+      "programsAvailable_two": "{{count}} برنامجان متاحان",
       "programsAvailable_few": "{{count}} برامج متاحة",
       "programsAvailable_many": "{{count}} برنامجًا متاحًا",
       "programsAvailable_other": "{{count}} برنامج متاح"
@@ -5499,16 +5499,25 @@
       "pointsReward_few": "+{{count}} نقاط",
       "pointsReward_many": "+{{count}} نقطة",
       "pointsReward_other": "+{{count}} نقطة",
-      "enrolledCount_zero": "{{count}} مسجّلين",
+      "enrolledCount_zero": "{{count}} مسجّل",
       "enrolledCount_one": "{{count}} مسجّلين",
-      "enrolledCount_two": "{{count}} مسجّلين",
+      "enrolledCount_two": "{{count}} مسجّلان",
       "enrolledCount_few": "{{count}} مسجّلين",
       "enrolledCount_many": "{{count}} مسجّلًا",
       "enrolledCount_other": "{{count}} مسجّل"
     },
     "pagination": {
       "pageOf": "الصفحة {{page}} من {{totalPages}}"
-    }
+    },
+    "summaryError": "تعذر تحميل ملخص عافيتك. أعد المحاولة للتحقق من تسجيلاتك.",
+    "typeFilterLabel": "تصفية البرامج حسب النوع",
+    "viewLabel": "عرض البرامج",
+    "gridView": "عرض شبكي",
+    "listView": "عرض القائمة",
+    "loadError": "تعذر تحميل البرامج. تم الاحتفاظ بعوامل التصفية. يرجى المحاولة مجددًا.",
+    "full": "البرنامج مكتمل العدد",
+    "enrolling": "جارٍ التسجيل…",
+    "paginationLabel": "التنقل بين صفحات البرامج"
   },
   "documentCategories": {
     "page": {

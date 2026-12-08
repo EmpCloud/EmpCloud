@@ -5249,7 +5249,16 @@
     },
     "pagination": {
       "pageOf": "{{page}}/{{totalPages}}ページ"
-    }
+    },
+    "summaryError": "ウェルネスの概要を読み込めませんでした。登録状況を確認するため再試行してください。",
+    "typeFilterLabel": "種類でプログラムを絞り込む",
+    "viewLabel": "プログラムの表示方法",
+    "gridView": "グリッド表示",
+    "listView": "リスト表示",
+    "loadError": "プログラムを読み込めませんでした。絞り込み条件は保持されています。再試行してください。",
+    "full": "定員に達しました",
+    "enrolling": "登録中…",
+    "paginationLabel": "プログラムのページ切り替え"
   },
   "documentCategories": {
     "page": {
