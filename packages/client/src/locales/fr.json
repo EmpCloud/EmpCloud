@@ -5095,7 +5095,9 @@
       "stressed": "Stressé(e)",
       "title": "Répartition de l'humeur (30 jours)",
       "noData": "Aucune donnée de bilan pour le moment",
-      "percent": "{{pct}} %"
+      "percent": "{{pct}} %",
+      "period": "30 derniers jours",
+      "emptyDescription": "La répartition des humeurs apparaîtra lorsque les employés commenceront à faire le point."
     },
     "programType": {
       "fitness": "Remise en forme",
@@ -5150,7 +5152,8 @@
       "colStatus": "Statut",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Aucun programme. Créez votre premier programme de bien-être."
     },
     "status": {
       "active": "Actif",

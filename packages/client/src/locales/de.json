@@ -5126,7 +5126,9 @@
       "stressed": "Gestresst",
       "title": "Stimmungsverteilung (30 Tage)",
       "noData": "Noch keine Check-in-Daten",
-      "percent": "{{pct}} %"
+      "percent": "{{pct}} %",
+      "period": "Letzte 30 Tage",
+      "emptyDescription": "Die Stimmungsverteilung erscheint, sobald Mitarbeitende ihren Status erfassen."
     },
     "programType": {
       "fitness": "Fitness",
@@ -5181,7 +5183,8 @@
       "colStatus": "Status",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Noch keine Programme. Erstellen Sie Ihr erstes Wellnessprogramm."
     },
     "status": {
       "active": "Aktiv",

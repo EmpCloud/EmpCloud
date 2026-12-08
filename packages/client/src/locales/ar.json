@@ -5326,7 +5326,9 @@
       "stressed": "متوتر",
       "title": "توزيع الحالة المزاجية (30 يومًا)",
       "noData": "لا توجد بيانات تسجيل حتى الآن",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "آخر 30 يومًا",
+      "emptyDescription": "سيظهر توزيع الحالة المزاجية عندما يبدأ الموظفون بتسجيل حالتهم."
     },
     "programType": {
       "fitness": "اللياقة البدنية",
@@ -5393,7 +5395,8 @@
       "colStatus": "الحالة",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "لا توجد برامج بعد. أنشئ أول برنامج للعافية."
     },
     "status": {
       "active": "نشط",

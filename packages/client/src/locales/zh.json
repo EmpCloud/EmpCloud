@@ -5095,7 +5095,9 @@
       "stressed": "压力大",
       "title": "情绪分布（30天）",
       "noData": "暂无签到数据",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "最近30天",
+      "emptyDescription": "员工开始签到后，情绪分布将显示在这里。"
     },
     "programType": {
       "fitness": "健身",
@@ -5150,7 +5152,8 @@
       "colStatus": "状态",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "暂无项目。创建您的第一个健康项目。"
     },
     "status": {
       "active": "进行中",

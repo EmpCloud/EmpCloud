@@ -5095,7 +5095,9 @@
       "stressed": "Estressado",
       "title": "Distribuição de Humor (30 dias)",
       "noData": "Ainda não há dados de check-in",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "Últimos 30 dias",
+      "emptyDescription": "A distribuição do humor aparecerá quando os funcionários começarem a registrar seus dados."
     },
     "programType": {
       "fitness": "Atividade Física",
@@ -5150,7 +5152,8 @@
       "colStatus": "Status",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Ainda não há programas. Crie seu primeiro programa de bem-estar."
     },
     "status": {
       "active": "Ativo",

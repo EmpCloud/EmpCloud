@@ -5122,7 +5122,9 @@
       "stressed": "Stressed",
       "title": "Mood Distribution (30 days)",
       "noData": "No check-in data yet",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "Last 30 days",
+      "emptyDescription": "Mood distribution will appear here once employees start checking in."
     },
     "programType": {
       "fitness": "Fitness",
@@ -5177,7 +5179,8 @@
       "colStatus": "Status",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "No programs yet. Create your first wellness program."
     },
     "status": {
       "active": "Active",

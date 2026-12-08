@@ -5126,7 +5126,9 @@
       "stressed": "Estresado",
       "title": "Distribución del estado de ánimo (30 días)",
       "noData": "Aún no hay datos de registros",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "Últimos 30 días",
+      "emptyDescription": "La distribución del estado de ánimo aparecerá cuando los empleados comiencen a registrar sus datos."
     },
     "programType": {
       "fitness": "Ejercicio físico",
@@ -5181,7 +5183,8 @@
       "colStatus": "Estado",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "Aún no hay programas. Crea tu primer programa de bienestar."
     },
     "status": {
       "active": "Activo",

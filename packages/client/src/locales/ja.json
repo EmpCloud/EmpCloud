@@ -5095,7 +5095,9 @@
       "stressed": "ストレスを感じる",
       "title": "気分の分布（30日間）",
       "noData": "チェックインデータはまだありません",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "過去30日間",
+      "emptyDescription": "従業員がチェックインすると、気分の分布がここに表示されます。"
     },
     "programType": {
       "fitness": "フィットネス",
@@ -5150,7 +5152,8 @@
       "colStatus": "ステータス",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "プログラムがありません。最初のウェルネスプログラムを作成しましょう。"
     },
     "status": {
       "active": "実施中",

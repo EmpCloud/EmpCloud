@@ -5095,7 +5095,9 @@
       "stressed": "तनावग्रस्त",
       "title": "मूड वितरण (30 दिन)",
       "noData": "अभी तक कोई चेक-इन डेटा नहीं",
-      "percent": "{{pct}}%"
+      "percent": "{{pct}}%",
+      "period": "पिछले 30 दिन",
+      "emptyDescription": "कर्मचारियों के चेक-इन शुरू करने पर मनोदशा वितरण यहाँ दिखाई देगा।"
     },
     "programType": {
       "fitness": "फ़िटनेस",
@@ -5150,7 +5152,8 @@
       "colStatus": "स्थिति",
       "enrolledOfMax": "{{enrolled}} / {{max}}",
       "pointsReward": "+{{points}}",
-      "pointsEmpty": "---"
+      "pointsEmpty": "---",
+      "empty": "अभी कोई कार्यक्रम नहीं है। अपना पहला वेलनेस कार्यक्रम बनाएँ।"
     },
     "status": {
       "active": "सक्रिय",
