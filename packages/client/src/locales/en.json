@@ -5026,7 +5026,9 @@
       "dailyCheckIn": "Daily Check-in"
     },
     "error": {
-      "loadFailed": "Failed to load wellness data. Please try again later."
+      "loadFailed": "Failed to load wellness data. Please try again later.",
+      "updateFailed": "Could not update your goal. Please try again.",
+      "completeFailed": "Could not complete the program. Please try again."
     },
     "stats": {
       "dayStreak": "Day Streak",
@@ -5081,7 +5083,9 @@
     },
     "programStatus": {
       "completed": "Completed",
-      "active": "Active"
+      "active": "Active",
+      "enrolled": "Enrolled",
+      "in_progress": "In Progress"
     },
     "checkIns": {
       "title": "Recent Check-ins",
@@ -5089,7 +5093,8 @@
       "colMood": "Mood",
       "colEnergy": "Energy",
       "colSleep": "Sleep",
-      "colExercise": "Exercise"
+      "colExercise": "Exercise",
+      "empty": "No check-ins yet. Start with your daily check-in."
     },
     "goalModal": {
       "title": "Create Wellness Goal",
@@ -5117,7 +5122,14 @@
       "cancel": "Cancel",
       "saving": "Saving...",
       "submit": "Update"
-    }
+    },
+    "units": {
+      "hours": "hours",
+      "minutes": "minutes",
+      "steps": "steps",
+      "glasses": "glasses"
+    },
+    "energyLabel": "Energy: {{value}} out of 5"
   },
   "wellnessDashboard": {
     "mood": {

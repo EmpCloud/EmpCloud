@@ -4999,7 +4999,9 @@
       "dailyCheckIn": "每日签到"
     },
     "error": {
-      "loadFailed": "无法加载健康数据，请稍后重试。"
+      "loadFailed": "无法加载健康数据，请稍后重试。",
+      "updateFailed": "无法更新目标。请重试。",
+      "completeFailed": "无法完成项目。请重试。"
     },
     "stats": {
       "dayStreak": "连续天数",
@@ -5054,7 +5056,9 @@
     },
     "programStatus": {
       "completed": "已完成",
-      "active": "进行中"
+      "active": "进行中",
+      "enrolled": "已报名",
+      "in_progress": "进行中"
     },
     "checkIns": {
       "title": "最近签到",
@@ -5062,7 +5066,8 @@
       "colMood": "情绪",
       "colEnergy": "精力",
       "colSleep": "睡眠",
-      "colExercise": "运动"
+      "colExercise": "运动",
+      "empty": "暂无签到记录。开始您的每日签到吧。"
     },
     "goalModal": {
       "title": "创建健康目标",
@@ -5090,7 +5095,14 @@
       "cancel": "取消",
       "saving": "保存中...",
       "submit": "更新"
-    }
+    },
+    "units": {
+      "hours": "小时",
+      "minutes": "分钟",
+      "steps": "步",
+      "glasses": "杯"
+    },
+    "energyLabel": "精力：{{value}}分，满分5分"
   },
   "wellnessDashboard": {
     "mood": {

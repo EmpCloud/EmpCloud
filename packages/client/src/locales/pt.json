@@ -4999,7 +4999,9 @@
       "dailyCheckIn": "Check-in Diário"
     },
     "error": {
-      "loadFailed": "Falha ao carregar os dados de bem-estar. Tente novamente mais tarde."
+      "loadFailed": "Falha ao carregar os dados de bem-estar. Tente novamente mais tarde.",
+      "updateFailed": "Não foi possível atualizar sua meta. Tente novamente.",
+      "completeFailed": "Não foi possível concluir o programa. Tente novamente."
     },
     "stats": {
       "dayStreak": "Sequência de Dias",
@@ -5054,7 +5056,9 @@
     },
     "programStatus": {
       "completed": "Concluído",
-      "active": "Ativo"
+      "active": "Ativo",
+      "enrolled": "Inscrito",
+      "in_progress": "Em andamento"
     },
     "checkIns": {
       "title": "Check-ins Recentes",
@@ -5062,7 +5066,8 @@
       "colMood": "Humor",
       "colEnergy": "Energia",
       "colSleep": "Sono",
-      "colExercise": "Exercício"
+      "colExercise": "Exercício",
+      "empty": "Ainda não há registros. Comece com seu check-in diário."
     },
     "goalModal": {
       "title": "Criar Meta de Bem-Estar",
@@ -5090,7 +5095,14 @@
       "cancel": "Cancelar",
       "saving": "Salvando...",
       "submit": "Atualizar"
-    }
+    },
+    "units": {
+      "hours": "horas",
+      "minutes": "minutos",
+      "steps": "passos",
+      "glasses": "copos"
+    },
+    "energyLabel": "Energia: {{value}} de 5"
   },
   "wellnessDashboard": {
     "mood": {

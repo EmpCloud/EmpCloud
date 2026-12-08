@@ -4999,7 +4999,9 @@
       "dailyCheckIn": "デイリーチェックイン"
     },
     "error": {
-      "loadFailed": "ウェルネスデータを読み込めませんでした。しばらくしてからもう一度お試しください。"
+      "loadFailed": "ウェルネスデータを読み込めませんでした。しばらくしてからもう一度お試しください。",
+      "updateFailed": "目標を更新できませんでした。再試行してください。",
+      "completeFailed": "プログラムを完了できませんでした。再試行してください。"
     },
     "stats": {
       "dayStreak": "連続日数",
@@ -5054,7 +5056,9 @@
     },
     "programStatus": {
       "completed": "完了",
-      "active": "進行中"
+      "active": "進行中",
+      "enrolled": "登録済み",
+      "in_progress": "進行中"
     },
     "checkIns": {
       "title": "最近のチェックイン",
@@ -5062,7 +5066,8 @@
       "colMood": "気分",
       "colEnergy": "エネルギー",
       "colSleep": "睡眠",
-      "colExercise": "運動"
+      "colExercise": "運動",
+      "empty": "まだ記録がありません。毎日のチェックインを始めましょう。"
     },
     "goalModal": {
       "title": "ウェルネス目標の作成",
@@ -5090,7 +5095,14 @@
       "cancel": "キャンセル",
       "saving": "保存中...",
       "submit": "更新"
-    }
+    },
+    "units": {
+      "hours": "時間",
+      "minutes": "分",
+      "steps": "歩",
+      "glasses": "杯"
+    },
+    "energyLabel": "エネルギー：5段階中{{value}}"
   },
   "wellnessDashboard": {
     "mood": {

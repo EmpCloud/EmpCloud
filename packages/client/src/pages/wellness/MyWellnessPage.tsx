@@ -1,4 +1,6 @@
-import { useState } from "react";
+import "./my-wellness.css";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/client";
 import { Link } from "react-router-dom";
@@ -14,6 +16,13 @@ import {
   X,
   CheckCircle,
   ArrowUpRight,
+  CalendarDays,
+  Layers,
+  Droplets,
+  Footprints,
+  BedDouble,
+  Flower2,
+  Star,
 } from "lucide-react";
 import { showToast } from "@/components/ui/Toast";
 import { useTranslation } from "react-i18next";
@@ -43,9 +52,15 @@ const GOAL_TYPES = [
   { value: "custom", label: "Custom", unit: "" },
 ];
 
-export default function MyWellnessPage() {
+function WellnessModal({ title, onClose, restoreFocus, children }: { title: string; onClose: () => void; restoreFocus: () => void; children: React.ReactNode }) {
   const { t } = useTranslation();
+  return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm" /><Dialog.Content className="mywell-dialog" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}><div className="mb-5 flex items-center justify-between gap-4"><Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title><Dialog.Close asChild><button type="button" aria-label={t("common.close")} className="rounded-lg p-2 text-muted-foreground hover:bg-muted"><X className="h-5 w-5" aria-hidden="true" /></button></Dialog.Close></div>{children}</Dialog.Content></Dialog.Portal></Dialog.Root>;
+}
+
+export default function MyWellnessPage() {
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const dialogReturnFocus = useRef<HTMLButtonElement | null>(null);
   const [showGoalForm, setShowGoalForm] = useState(false);
   // #1458 — filter tab for enrolled programs: active (default) vs completed.
   const [programsTab, setProgramsTab] = useState<"active" | "completed">("active");
@@ -64,17 +79,17 @@ export default function MyWellnessPage() {
     end_date: "",
   });
 
-  const { data: summary, isLoading, isError } = useQuery({
+  const { data: summary, isLoading, isError, refetch: retrySummary } = useQuery({
     queryKey: ["wellness-summary"],
     queryFn: () => api.get("/wellness/summary").then((r) => r.data.data),
   });
 
-  const { data: goalsData } = useQuery({
+  const { data: goalsData, isError: goalsError, refetch: retryGoals } = useQuery({
     queryKey: ["wellness-goals"],
     queryFn: () => api.get("/wellness/goals").then((r) => r.data.data),
   });
 
-  const { data: checkInsData } = useQuery({
+  const { data: checkInsData, isError: checkInsError, refetch: retryCheckIns } = useQuery({
     queryKey: ["wellness-checkins"],
     queryFn: () => api.get("/wellness/check-ins", { params: { per_page: 14 } }).then((r) => r.data),
   });
@@ -115,6 +130,7 @@ export default function MyWellnessPage() {
       setProgressTarget(null);
       setProgressInput("");
     },
+    onError: () => showToast("error", t("myWellness.error.updateFailed")),
   });
 
   const completeProgramMutation = useMutation({
@@ -122,13 +138,15 @@ export default function MyWellnessPage() {
       api.post(`/wellness/programs/${programId}/complete`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wellness-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["wellness-dashboard"] });
     },
+    onError: () => showToast("error", t("myWellness.error.completeFailed")),
   });
 
   const confirmProgress = () => {
     if (!progressTarget) return;
     const increment = parseInt(progressInput);
-    if (isNaN(increment)) return;
+    if (!Number.isFinite(increment) || increment <= 0 || updateGoalMutation.isPending) return;
     updateGoalMutation.mutate({
       id: progressTarget.id,
       data: { current_value: progressTarget.current_value + increment },
@@ -185,7 +203,7 @@ export default function MyWellnessPage() {
           <p className="text-muted-foreground mt-1">{t("myWellness.header.subtitle")}</p>
         </div>
         <div className="bg-card rounded-lg border border-border p-8 text-center">
-          <p className="text-muted-foreground">{t("myWellness.error.loadFailed")}</p>
+          <p className="text-muted-foreground" role="alert">{t("myWellness.error.loadFailed")}</p><button type="button" onClick={() => void retrySummary()} className="mt-4 rounded-lg border border-border px-4 py-2">{t("common.retry")}</button>
         </div>
       </div>
     );
@@ -194,338 +212,68 @@ export default function MyWellnessPage() {
   const s = summary || {};
   const goals = goalsData || [];
   const checkIns = checkInsData?.data || [];
+  const enrolled: any[] = s.enrolled_programs || [];
+  const completedCount = enrolled.filter(ep => ep.enrollment_status === "completed").length;
+  const activeCount = enrolled.length - completedCount;
+  const visiblePrograms = enrolled.filter(ep => programsTab === "completed" ? ep.enrollment_status === "completed" : ep.enrollment_status !== "completed");
+  const number = (value: number, options?: Intl.NumberFormatOptions) => new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language, options).format(Number(value));
+  const goalIcons: Record<string, typeof Target> = { sleep: BedDouble, water: Droplets, steps: Footprints, exercise: Dumbbell, meditation: Flower2 };
+  const unit = (value: string) => ["hours", "minutes", "steps", "glasses"].includes(value) ? t(`myWellness.units.${value}`) : value;
+  const percent = (value: number) => Math.min(100, Math.max(0, Number(value) || 0));
+  const date = (value: string, weekday = true) => new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language, { ...(weekday ? { weekday: "short" as const } : {}), month: "short", day: "numeric" }).format(new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value));
+  const stats = [
+    { icon: Flame, tone: "blue", value: number(s.checkin_streak || 0), label: t("myWellness.stats.dayStreak") },
+    { icon: Heart, tone: "violet", value: number(s.total_checkins || 0), label: t("myWellness.stats.totalCheckIns") },
+    { icon: Zap, tone: "cyan", value: s.avg_energy_level != null ? number(s.avg_energy_level) : "—", label: t("myWellness.stats.avgEnergy") },
+    { icon: Trophy, tone: "violet", value: number(s.completed_goals_count || 0), label: t("myWellness.stats.goalsDone") },
+  ];
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("myWellness.header.title")}</h1>
-          <p className="text-muted-foreground mt-1">{t("myWellness.header.subtitle")}</p>
-        </div>
-        <Link
-          to="/wellness/check-in"
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
-        >
-          {t("myWellness.header.dailyCheckIn")}
-        </Link>
-      </div>
+    <div className="my-wellness">
+      <svg className="mywell-header-wave" viewBox="0 0 1400 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mywell-header-color"><stop stopColor="#dcefff" /><stop offset="1" stopColor="#e1d0f5" /></linearGradient></defs><path d="M0 0H1400V15C1260 92 1190 12 1040 48S830 142 680 80 470 4 330 68 130 65 0 20Z" fill="url(#mywell-header-color)" opacity=".65"/><path d="M0 0H1400V0C1230 40 1130 125 970 78S780 7 620 62 450 124 290 59 110 16 0 35Z" fill="#e5e0fa" opacity=".5" /></svg>
+      <header className="mywell-heading"><div><h1>{t("myWellness.header.title")}</h1><p>{t("myWellness.header.subtitle")}</p></div><Link className="mywell-checkin" to="/wellness/check-in"><CalendarDays aria-hidden="true" />{t("myWellness.header.dailyCheckIn")}</Link></header>
+      <div className="mywell-stats">{stats.map(({ icon: Icon, tone, value, label }) => <div className={`mywell-stat mywell-${tone}`} key={label}><svg className="mywell-wave" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V95Q80 60 140 88T300 50V100Z" /></svg><span className="mywell-icon"><Icon aria-hidden="true" /></span><div><strong>{value}</strong><p>{label}</p></div></div>)}</div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-card rounded-lg border border-border p-4 text-center">
-          <Flame className="h-6 w-6 text-orange-500 mx-auto mb-1" />
-          <p className="text-2xl font-semibold tabular-nums text-foreground">{s.checkin_streak || 0}</p>
-          <p className="text-xs text-muted-foreground">{t("myWellness.stats.dayStreak")}</p>
-        </div>
-        <div className="bg-card rounded-lg border border-border p-4 text-center">
-          <Heart className="h-6 w-6 text-red-500 mx-auto mb-1" />
-          <p className="text-2xl font-semibold tabular-nums text-foreground">{s.total_checkins || 0}</p>
-          <p className="text-xs text-muted-foreground">{t("myWellness.stats.totalCheckIns")}</p>
-        </div>
-        <div className="bg-card rounded-lg border border-border p-4 text-center">
-          <Zap className="h-6 w-6 text-yellow-500 mx-auto mb-1" />
-          <p className="text-2xl font-semibold tabular-nums text-foreground">{s.avg_energy_level || "---"}</p>
-          <p className="text-xs text-muted-foreground">{t("myWellness.stats.avgEnergy")}</p>
-        </div>
-        <div className="bg-card rounded-lg border border-border p-4 text-center">
-          <Trophy className="h-6 w-6 text-amber-500 mx-auto mb-1" />
-          <p className="text-2xl font-semibold tabular-nums text-foreground">{s.completed_goals_count || 0}</p>
-          <p className="text-xs text-muted-foreground">{t("myWellness.stats.goalsDone")}</p>
-        </div>
-      </div>
+      <section className="mywell-panel" aria-labelledby="mywell-goals-title">
+        <div className="mywell-panel-heading"><h2 id="mywell-goals-title"><Target aria-hidden="true" />{t("myWellness.goals.title")}</h2><button className="mywell-add" onClick={event => { dialogReturnFocus.current = event.currentTarget; setShowGoalForm(true); }}><Plus aria-hidden="true" />{t("myWellness.goals.addGoal")}</button></div>
+        {goalsError ? <div className="mywell-empty" role="alert">{t("myWellness.error.loadFailed")} <button onClick={() => void retryGoals()}>{t("common.retry")}</button></div> : goals.length === 0 ? <p className="mywell-empty">{t("myWellness.goals.empty")}</p> : <div className="mywell-goals">{goals.map((goal: any) => {
+          const progress = goal.target_value > 0 ? percent(Math.round(goal.current_value / goal.target_value * 100)) : 0;
+          const Icon = goalIcons[goal.goal_type] || Target;
+          return <article className="mywell-goal" key={goal.id}>
+            <span className="mywell-icon mywell-cyan"><Icon aria-hidden="true" /></span>
+            <div className="mywell-goal-copy"><div><h3>{goal.title}</h3><span className={`mywell-badge ${goal.status === "completed" ? "is-complete" : ""}`}>{goal.status === "completed" && <CheckCircle aria-hidden="true" />}{t(`myWellness.goalStatus.${goal.status}`, { defaultValue: goal.status })}</span></div><p><CalendarDays aria-hidden="true" />{t(`myWellness.goalFrequency.${goal.frequency}`, { defaultValue: goal.frequency })}<span className="mywell-divider" /> <Icon aria-hidden="true" />{t(`myWellness.goalType.${goal.goal_type}`, { defaultValue: goal.goal_type })}</p></div>
+            <div className="mywell-progress" role="progressbar" aria-label={goal.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>
+            <div className="mywell-goal-value">{number(goal.current_value)} / {number(goal.target_value)} {unit(goal.unit)}{goal.status === "active" && <button className="mywell-update" onClick={event => { dialogReturnFocus.current = event.currentTarget; setProgressInput(""); setProgressTarget({ id: goal.id, current_value: Number(goal.current_value), unit: goal.unit }); }}><ArrowUpRight aria-hidden="true" />{t("myWellness.goals.update")}</button>}</div>
+          </article>;
+        })}</div>}
+      </section>
 
-      {/* Mood Trend */}
-      {s.mood_trend && s.mood_trend.length > 0 && (
-        <div className="bg-card rounded-lg border border-border p-4">
-          <h3 className="text-base font-semibold text-foreground mb-4">{t("myWellness.moodTrend.title")}</h3>
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {[...s.mood_trend].reverse().map((day: any, idx: number) => (
-              <div
-                key={idx}
-                className={`flex-shrink-0 flex flex-col items-center gap-1 p-2 rounded-lg border ${
-                  MOOD_COLOR[day.mood] || "bg-muted"
-                }`}
-                style={{ minWidth: "64px" }}
-              >
-                <span className="text-2xl">{MOOD_EMOJI[day.mood] || "?"}</span>
-                <span className="text-xs font-medium capitalize">{t(`myWellness.mood.${day.mood}`, { defaultValue: day.mood })}</span>
-                <span className="text-xs text-muted-foreground">
-                  {new Date(day.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </span>
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Zap className="h-3 w-3" /> {day.energy_level}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <section className="mywell-panel" aria-labelledby="mywell-programs-title">
+        <div className="mywell-panel-heading"><h2 id="mywell-programs-title"><Layers aria-hidden="true" />{t("myWellness.programs.title")}</h2><div className="mywell-tabs" role="group" aria-label={t("myWellness.programs.title")}>{(["active", "completed"] as const).map(tab => <button key={tab} aria-pressed={programsTab === tab} onClick={() => setProgramsTab(tab)}>{t(tab === "active" ? "myWellness.programs.tabActive" : "myWellness.programs.tabCompleted", { count: tab === "active" ? activeCount : completedCount })}</button>)}</div></div>
+        {visiblePrograms.length === 0 ? <p className="mywell-empty">{t(programsTab === "completed" ? "myWellness.programs.emptyCompleted" : "myWellness.programs.emptyActive")}</p> : <div className="mywell-programs">{visiblePrograms.map(ep => {
+          const progress = percent(ep.progress_percentage);
+          return <article key={ep.enrollment_id} className="mywell-program">
+            <div className="mywell-program-header"><span className="mywell-icon mywell-violet"><Footprints aria-hidden="true" /></span><div><h3>{ep.title}</h3><p>{t(`wellnessDashboard.programType.${ep.program_type}`, { defaultValue: ep.program_type })}</p></div><span className="mywell-enrolled">{t(`myWellness.programStatus.${ep.enrollment_status}`, { defaultValue: ep.enrollment_status })}</span></div>
+            <div className="mywell-program-progress"><div className="mywell-progress" role="progressbar" aria-label={ep.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div><span>{number(progress, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span></div>
+            <footer>{ep.enrollment_status !== "completed" && <button disabled={completeProgramMutation.isPending} onClick={() => completeProgramMutation.mutate(ep.program_id)}><CheckCircle aria-hidden="true" />{t("myWellness.programs.markComplete")}</button>}{ep.points_reward > 0 && <span><Star aria-hidden="true" />{t("myWellness.programs.pointsReward", { points: ep.points_reward })}</span>}</footer>
+          </article>;
+        })}</div>}
+      </section>
 
-      {/* Goals */}
-      <div className="bg-card rounded-lg border border-border p-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.goals.title")}</h3>
-          <button
-            onClick={() => setShowGoalForm(true)}
-            className="flex items-center gap-1 text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 font-medium"
-          >
-            <Plus className="h-4 w-4" /> {t("myWellness.goals.addGoal")}
-          </button>
-        </div>
-
-        {goals.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">
-            {t("myWellness.goals.empty")}
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {goals.map((goal: any) => {
-              const progress =
-                goal.target_value > 0
-                  ? Math.min(Math.round((goal.current_value / goal.target_value) * 100), 100)
-                  : 0;
-              return (
-                <div key={goal.id} className="border border-border rounded-lg p-4">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Target className="h-5 w-5 text-brand-500" />
-                      <span className="font-medium text-foreground">{goal.title}</span>
-                      <span
-                        className={`text-[11px] px-2 py-0.5 rounded-md ${
-                          goal.status === "completed"
-                            ? "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300"
-                            : goal.status === "abandoned"
-                            ? "bg-muted text-muted-foreground"
-                            : "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-                        }`}
-                      >
-                        {t(`myWellness.goalStatus.${goal.status}`, { defaultValue: goal.status })}
-                      </span>
-                    </div>
-                    {goal.status === "active" && (
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => {
-                            setProgressInput("");
-                            setProgressTarget({ id: goal.id, current_value: goal.current_value, unit: goal.unit });
-                          }}
-                          className="text-xs px-2 py-1 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded hover:bg-brand-100 dark:hover:bg-brand-950/40"
-                        >
-                          <ArrowUpRight className="h-3 w-3 inline mr-1" />
-                          {t("myWellness.goals.update")}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          goal.status === "completed" ? "bg-green-500" : "bg-brand-500"
-                        }`}
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                    <span className="text-sm font-medium text-muted-foreground w-32 text-right">
-                      {goal.current_value} / {goal.target_value} {goal.unit}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                    <span className="capitalize">{t(`myWellness.goalFrequency.${goal.frequency}`, { defaultValue: goal.frequency })}</span>
-                    <span>{t(`myWellness.goalType.${goal.goal_type}`, { defaultValue: goal.goal_type.replace("_", " ") })}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Enrolled Programs */}
-      {s.enrolled_programs && s.enrolled_programs.length > 0 && (() => {
-        // #1458 — split programs into active vs completed and render a tab to
-        // flip between them. Active is the default so this stays backward
-        // compatible with the previous single-list view.
-        const enrolled: any[] = s.enrolled_programs;
-        const completedCount = enrolled.filter((ep) => ep.enrollment_status === "completed").length;
-        const activeCount = enrolled.length - completedCount;
-        const visiblePrograms = enrolled.filter((ep) =>
-          programsTab === "completed"
-            ? ep.enrollment_status === "completed"
-            : ep.enrollment_status !== "completed"
-        );
-        return (
-        <div className="bg-card rounded-lg border border-border p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.programs.title")}</h3>
-            <div className="flex gap-1 bg-muted rounded-md p-1">
-              <button
-                onClick={() => setProgramsTab("active")}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                  programsTab === "active"
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t("myWellness.programs.tabActive", { count: activeCount })}
-              </button>
-              <button
-                onClick={() => setProgramsTab("completed")}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                  programsTab === "completed"
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t("myWellness.programs.tabCompleted", { count: completedCount })}
-              </button>
-            </div>
-          </div>
-          {visiblePrograms.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              {programsTab === "completed"
-                ? t("myWellness.programs.emptyCompleted")
-                : t("myWellness.programs.emptyActive")}
-            </p>
-          ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {visiblePrograms.map((ep: any) => (
-              <div key={ep.enrollment_id} className="border border-border rounded-lg p-4">
-                <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <h4 className="font-medium text-foreground">{ep.title}</h4>
-                    <p className="text-xs text-muted-foreground capitalize">
-                      {t(`wellnessDashboard.programType.${ep.program_type}`, {
-                        defaultValue: ep.program_type.replace("_", " "),
-                      })}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded-md ${
-                      ep.enrollment_status === "completed"
-                        ? "bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300"
-                        : "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-                    }`}
-                  >
-                    {t(`myWellness.programStatus.${ep.enrollment_status}`, { defaultValue: ep.enrollment_status })}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 mt-3">
-                  <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-brand-500 rounded-full"
-                      style={{ width: `${ep.progress_percentage}%` }}
-                    />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{ep.progress_percentage}%</span>
-                </div>
-                {ep.enrollment_status !== "completed" && (
-                  <button
-                    onClick={() => completeProgramMutation.mutate(ep.program_id)}
-                    disabled={completeProgramMutation.isPending}
-                    className="mt-3 flex items-center gap-1 text-xs text-green-600 dark:text-green-400 hover:text-green-700 font-medium"
-                  >
-                    <CheckCircle className="h-3 w-3" /> {t("myWellness.programs.markComplete")}
-                  </button>
-                )}
-                {ep.points_reward > 0 && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t("myWellness.programs.pointsReward", { points: ep.points_reward })}</p>
-                )}
-              </div>
-            ))}
-          </div>
-          )}
-        </div>
-        );
-      })()}
-
-      {/* Recent Check-ins */}
-      {checkIns.length > 0 && (
-        <div className="bg-card rounded-lg border border-border p-4">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-4">{t("myWellness.checkIns.title")}</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.checkIns.colDate")}</th>
-                  <th className="text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.checkIns.colMood")}</th>
-                  <th className="text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.checkIns.colEnergy")}</th>
-                  <th className="text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.checkIns.colSleep")}</th>
-                  <th className="text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("myWellness.checkIns.colExercise")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {checkIns.map((ci: any) => (
-                  <tr key={ci.id} className="border-b border-border">
-                    <td className="py-2 text-muted-foreground">
-                      {new Date(ci.check_in_date).toLocaleDateString("en-US", {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </td>
-                    <td className="py-2 text-center">
-                      <span className="text-lg">{MOOD_EMOJI[ci.mood]}</span>
-                    </td>
-                    <td className="py-2 text-center">
-                      <div className="flex items-center justify-center gap-0.5">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <Zap
-                            key={n}
-                            className={`h-3 w-3 ${
-                              n <= ci.energy_level ? "text-yellow-500" : "text-muted-foreground/30"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </td>
-                    <td className="py-2 text-center text-muted-foreground">
-                      {ci.sleep_hours ? (
-                        <span className="flex items-center justify-center gap-1">
-                          <Moon className="h-3 w-3" /> {ci.sleep_hours}h
-                        </span>
-                      ) : (
-                        "---"
-                      )}
-                    </td>
-                    <td className="py-2 text-center text-muted-foreground">
-                      {ci.exercise_minutes > 0 ? (
-                        <span className="flex items-center justify-center gap-1">
-                          <Dumbbell className="h-3 w-3" /> {ci.exercise_minutes}m
-                        </span>
-                      ) : (
-                        "---"
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <section className="mywell-panel" aria-labelledby="mywell-checkins-title"><div className="mywell-panel-heading"><h2 id="mywell-checkins-title"><CalendarDays aria-hidden="true" />{t("myWellness.checkIns.title")}</h2></div>
+        {checkInsError ? <div className="mywell-empty" role="alert">{t("myWellness.error.loadFailed")} <button onClick={() => void retryCheckIns()}>{t("common.retry")}</button></div> : checkIns.length === 0 ? <p className="mywell-empty">{t("myWellness.checkIns.empty")}</p> : <div className="mywell-table-scroll" role="region" aria-labelledby="mywell-checkins-title" tabIndex={0}><table className="mywell-table"><thead><tr>{["colDate", "colMood", "colEnergy", "colSleep", "colExercise"].map(key => <th scope="col" key={key}>{t(`myWellness.checkIns.${key}`)}</th>)}</tr></thead><tbody>{checkIns.map((ci: any) => <tr key={ci.id}><td>{date(ci.check_in_date)}</td><td><span className="mywell-emoji" role="img" aria-label={t(`myWellness.mood.${ci.mood}`, { defaultValue: ci.mood })}>{MOOD_EMOJI[ci.mood] || "—"}</span></td><td><span className="mywell-energy" role="img" aria-label={t("myWellness.energyLabel", { value: ci.energy_level })}>{[1,2,3,4,5].map(n => <Zap key={n} aria-hidden="true" className={n <= ci.energy_level ? "is-filled" : ""} />)}</span></td><td>{ci.sleep_hours != null ? <span className="mywell-measure"><Moon aria-hidden="true" />{number(ci.sleep_hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {unit("hours")}</span> : "—"}</td><td>{ci.exercise_minutes > 0 ? <span className="mywell-measure"><Footprints aria-hidden="true" />{number(ci.exercise_minutes)} {unit("minutes")}</span> : "—"}</td></tr>)}</tbody></table></div>}
+        {s.mood_trend?.length > 0 && <details className="mywell-trend"><summary>{t("myWellness.moodTrend.title")}</summary><div>{[...s.mood_trend].reverse().map((day: any, index: number) => <div key={index} className={MOOD_COLOR[day.mood] || ""}><span aria-hidden="true">{MOOD_EMOJI[day.mood]}</span><strong>{t(`myWellness.mood.${day.mood}`, { defaultValue: day.mood })}</strong><small>{date(day.date, false)}</small></div>)}</div></details>}
+      </section>
 
       {/* Create Goal Modal */}
       {showGoalForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setShowGoalForm(false)} />
-          <div className="relative bg-card rounded-lg shadow-xl p-6 w-full max-w-lg">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-foreground">{t("myWellness.goalModal.title")}</h2>
-              <button onClick={() => setShowGoalForm(false)} className="text-muted-foreground hover:text-muted-foreground">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <WellnessModal title={t("myWellness.goalModal.title")} onClose={() => setShowGoalForm(false)} restoreFocus={() => dialogReturnFocus.current?.focus()}>
             <form onSubmit={handleCreateGoal} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelTitle")}</label>
+                <label htmlFor="mywell-goal-title" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelTitle")}</label>
                 <input
                   type="text"
-                  value={goalForm.title}
+                  id="mywell-goal-title" name="title" value={goalForm.title}
                   onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })}
                   required
                   className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
@@ -534,9 +282,9 @@ export default function MyWellnessPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelGoalType")}</label>
+                  <label htmlFor="mywell-goal-goal_type" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelGoalType")}</label>
                   <select
-                    value={goalForm.goal_type}
+                    id="mywell-goal-goal_type" name="goal_type" value={goalForm.goal_type}
                     onChange={(e) => {
                       const gt = GOAL_TYPES.find((g) => g.value === e.target.value);
                       setGoalForm({
@@ -555,9 +303,9 @@ export default function MyWellnessPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelFrequency")}</label>
+                  <label htmlFor="mywell-goal-frequency" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelFrequency")}</label>
                   <select
-                    value={goalForm.frequency}
+                    id="mywell-goal-frequency" name="frequency" value={goalForm.frequency}
                     onChange={(e) => setGoalForm({ ...goalForm, frequency: e.target.value })}
                     className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card"
                   >
@@ -569,10 +317,10 @@ export default function MyWellnessPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelTargetValue")}</label>
+                  <label htmlFor="mywell-goal-target_value" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelTargetValue")}</label>
                   <input
                     type="number"
-                    value={goalForm.target_value}
+                    id="mywell-goal-target_value" name="target_value" value={goalForm.target_value}
                     onChange={(e) => setGoalForm({ ...goalForm, target_value: e.target.value })}
                     required
                     min="1"
@@ -581,10 +329,10 @@ export default function MyWellnessPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelUnit")}</label>
+                  <label htmlFor="mywell-goal-unit" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelUnit")}</label>
                   <input
                     type="text"
-                    value={goalForm.unit}
+                    id="mywell-goal-unit" name="unit" value={goalForm.unit}
                     onChange={(e) => setGoalForm({ ...goalForm, unit: e.target.value })}
                     required
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
@@ -594,20 +342,20 @@ export default function MyWellnessPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelStartDate")}</label>
+                  <label htmlFor="mywell-goal-start_date" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelStartDate")}</label>
                   <input
                     type="date"
-                    value={goalForm.start_date}
+                    id="mywell-goal-start_date" name="start_date" value={goalForm.start_date}
                     onChange={(e) => setGoalForm({ ...goalForm, start_date: e.target.value })}
                     required
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelEndDate")}</label>
+                  <label htmlFor="mywell-goal-end_date" className="block text-sm font-medium text-muted-foreground mb-1">{t("myWellness.goalModal.labelEndDate")}</label>
                   <input
                     type="date"
-                    value={goalForm.end_date}
+                    id="mywell-goal-end_date" name="end_date" value={goalForm.end_date}
                     onChange={(e) => setGoalForm({ ...goalForm, end_date: e.target.value })}
                     min={goalForm.start_date || undefined}
                     className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
@@ -636,8 +384,7 @@ export default function MyWellnessPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </WellnessModal>
       )}
 
       {/* Update-progress modal — replaces the native window.prompt() for
@@ -645,17 +392,15 @@ export default function MyWellnessPage() {
           of the UI, with a number input, a Cancel, and a Confirm that fires
           the update. */}
       {progressTarget !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-card p-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <ArrowUpRight className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-              {t("myWellness.progressModal.title")}
-            </h3>
+        <WellnessModal title={t("myWellness.progressModal.title")} onClose={() => { setProgressTarget(null); setProgressInput(""); }} restoreFocus={() => dialogReturnFocus.current?.focus()}>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("myWellness.progressModal.prompt", { current: progressTarget.current_value, unit: progressTarget.unit })}
             </p>
             <input
               autoFocus
+              id="mywell-progress-input"
+              aria-label={t("myWellness.progressModal.title")}
+              min="1" step="1"
               type="number"
               value={progressInput}
               onChange={(e) => setProgressInput(e.target.value)}
@@ -675,14 +420,13 @@ export default function MyWellnessPage() {
               <button
                 type="button"
                 onClick={confirmProgress}
-                disabled={updateGoalMutation.isPending || !progressInput.trim()}
+                disabled={updateGoalMutation.isPending || !Number.isFinite(Number(progressInput)) || Number(progressInput) <= 0}
                 className="px-3 py-1.5 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50"
               >
                 {updateGoalMutation.isPending ? t("myWellness.progressModal.saving") : t("myWellness.progressModal.submit")}
               </button>
             </div>
-          </div>
-        </div>
+        </WellnessModal>
       )}
     </div>
   );

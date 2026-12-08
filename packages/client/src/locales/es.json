@@ -5030,7 +5030,9 @@
       "dailyCheckIn": "Registro diario"
     },
     "error": {
-      "loadFailed": "No se pudieron cargar los datos de bienestar. Vuelve a intentarlo más tarde."
+      "loadFailed": "No se pudieron cargar los datos de bienestar. Vuelve a intentarlo más tarde.",
+      "updateFailed": "No se pudo actualizar tu objetivo. Inténtalo de nuevo.",
+      "completeFailed": "No se pudo completar el programa. Inténtalo de nuevo."
     },
     "stats": {
       "dayStreak": "Días seguidos",
@@ -5085,7 +5087,9 @@
     },
     "programStatus": {
       "completed": "Completado",
-      "active": "Activo"
+      "active": "Activo",
+      "enrolled": "Inscrito",
+      "in_progress": "En curso"
     },
     "checkIns": {
       "title": "Registros recientes",
@@ -5093,7 +5097,8 @@
       "colMood": "Estado de ánimo",
       "colEnergy": "Energía",
       "colSleep": "Sueño",
-      "colExercise": "Ejercicio"
+      "colExercise": "Ejercicio",
+      "empty": "Aún no hay registros. Empieza con tu registro diario."
     },
     "goalModal": {
       "title": "Crear meta de bienestar",
@@ -5121,7 +5126,14 @@
       "cancel": "Cancelar",
       "saving": "Guardando...",
       "submit": "Actualizar"
-    }
+    },
+    "units": {
+      "hours": "horas",
+      "minutes": "minutos",
+      "steps": "pasos",
+      "glasses": "vasos"
+    },
+    "energyLabel": "Energía: {{value}} de 5"
   },
   "wellnessDashboard": {
     "mood": {

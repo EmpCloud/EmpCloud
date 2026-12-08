@@ -4999,7 +4999,9 @@
       "dailyCheckIn": "Bilan quotidien"
     },
     "error": {
-      "loadFailed": "Échec du chargement des données de bien-être. Veuillez réessayer plus tard."
+      "loadFailed": "Échec du chargement des données de bien-être. Veuillez réessayer plus tard.",
+      "updateFailed": "Impossible de mettre à jour votre objectif. Réessayez.",
+      "completeFailed": "Impossible de terminer le programme. Réessayez."
     },
     "stats": {
       "dayStreak": "Jours consécutifs",
@@ -5054,7 +5056,9 @@
     },
     "programStatus": {
       "completed": "Terminé",
-      "active": "En cours"
+      "active": "En cours",
+      "enrolled": "Inscrit",
+      "in_progress": "En cours"
     },
     "checkIns": {
       "title": "Bilans récents",
@@ -5062,7 +5066,8 @@
       "colMood": "Humeur",
       "colEnergy": "Énergie",
       "colSleep": "Sommeil",
-      "colExercise": "Exercice"
+      "colExercise": "Exercice",
+      "empty": "Aucun bilan. Commencez par votre bilan quotidien."
     },
     "goalModal": {
       "title": "Créer un objectif de bien-être",
@@ -5090,7 +5095,14 @@
       "cancel": "Annuler",
       "saving": "Enregistrement...",
       "submit": "Mettre à jour"
-    }
+    },
+    "units": {
+      "hours": "heures",
+      "minutes": "minutes",
+      "steps": "pas",
+      "glasses": "verres"
+    },
+    "energyLabel": "Énergie : {{value}} sur 5"
   },
   "wellnessDashboard": {
     "mood": {

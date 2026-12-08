@@ -5030,7 +5030,9 @@
       "dailyCheckIn": "Täglicher Check-in"
     },
     "error": {
-      "loadFailed": "Wohlbefinden-Daten konnten nicht geladen werden. Bitte versuchen Sie es später erneut."
+      "loadFailed": "Wohlbefinden-Daten konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+      "updateFailed": "Ziel konnte nicht aktualisiert werden. Bitte erneut versuchen.",
+      "completeFailed": "Programm konnte nicht abgeschlossen werden. Bitte erneut versuchen."
     },
     "stats": {
       "dayStreak": "Tage in Folge",
@@ -5085,7 +5087,9 @@
     },
     "programStatus": {
       "completed": "Abgeschlossen",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "enrolled": "Angemeldet",
+      "in_progress": "In Bearbeitung"
     },
     "checkIns": {
       "title": "Letzte Check-ins",
@@ -5093,7 +5097,8 @@
       "colMood": "Stimmung",
       "colEnergy": "Energie",
       "colSleep": "Schlaf",
-      "colExercise": "Bewegung"
+      "colExercise": "Bewegung",
+      "empty": "Noch keine Einträge. Starten Sie mit Ihrem täglichen Check-in."
     },
     "goalModal": {
       "title": "Wohlbefinden-Ziel erstellen",
@@ -5121,7 +5126,14 @@
       "cancel": "Abbrechen",
       "saving": "Wird gespeichert ...",
       "submit": "Aktualisieren"
-    }
+    },
+    "units": {
+      "hours": "Stunden",
+      "minutes": "Minuten",
+      "steps": "Schritte",
+      "glasses": "Gläser"
+    },
+    "energyLabel": "Energie: {{value}} von 5"
   },
   "wellnessDashboard": {
     "mood": {

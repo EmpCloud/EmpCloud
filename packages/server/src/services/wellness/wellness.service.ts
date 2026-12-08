@@ -738,7 +738,7 @@ export async function getMyWellnessSummary(orgId: number, userId: number) {
   const enrolledPrograms = await db("wellness_enrollments as we")
     .join("wellness_programs as wp", "we.program_id", "wp.id")
     .where({ "we.organization_id": orgId, "we.user_id": userId })
-    .whereIn("we.status", ["enrolled", "in_progress"])
+    .whereIn("we.status", ["enrolled", "in_progress", "completed"])
     .select(
       "we.id as enrollment_id",
       "we.program_id",

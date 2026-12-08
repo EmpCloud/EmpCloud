@@ -5222,7 +5222,9 @@
       "dailyCheckIn": "تسجيل الحالة اليومي"
     },
     "error": {
-      "loadFailed": "تعذّر تحميل بيانات العافية. يُرجى المحاولة مرة أخرى لاحقًا."
+      "loadFailed": "تعذّر تحميل بيانات العافية. يُرجى المحاولة مرة أخرى لاحقًا.",
+      "updateFailed": "تعذر تحديث هدفك. يرجى المحاولة مجددًا.",
+      "completeFailed": "تعذر إكمال البرنامج. يرجى المحاولة مجددًا."
     },
     "stats": {
       "dayStreak": "أيام متتالية",
@@ -5285,7 +5287,9 @@
     },
     "programStatus": {
       "completed": "مكتمل",
-      "active": "نشط"
+      "active": "نشط",
+      "enrolled": "مسجّل",
+      "in_progress": "قيد التنفيذ"
     },
     "checkIns": {
       "title": "التسجيلات الأخيرة",
@@ -5293,7 +5297,8 @@
       "colMood": "المزاج",
       "colEnergy": "الطاقة",
       "colSleep": "النوم",
-      "colExercise": "التمارين"
+      "colExercise": "التمارين",
+      "empty": "لا توجد تسجيلات بعد. ابدأ بتسجيلك اليومي."
     },
     "goalModal": {
       "title": "إنشاء هدف للعافية",
@@ -5321,7 +5326,14 @@
       "cancel": "إلغاء",
       "saving": "جارٍ الحفظ...",
       "submit": "تحديث"
-    }
+    },
+    "units": {
+      "hours": "ساعات",
+      "minutes": "دقائق",
+      "steps": "خطوات",
+      "glasses": "أكواب"
+    },
+    "energyLabel": "الطاقة: {{value}} من 5"
   },
   "wellnessDashboard": {
     "mood": {
