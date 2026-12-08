@@ -2544,7 +2544,13 @@
         "okay": "Okay",
         "low": "Niedrig",
         "stressed": "Gestresst"
-      }
+      },
+      "introTitle": "Behalten Sie Ihr Wohlbefinden im Blick",
+      "introDescription": "Erfassen Sie Stimmung, Energie, Schlaf, Bewegung und eine kurze Notiz für Ihren Weg zu mehr Wohlbefinden.",
+      "moodHint": "Wählen Sie das Emoji, das Ihre Stimmung am besten beschreibt.",
+      "energyHint": "Bewerten Sie Ihr heutiges Energieniveau.",
+      "writeNotes": "Schreiben Sie hier Ihre Gedanken…",
+      "loadError": "Der heutige Eintrag konnte nicht geprüft werden. Versuchen Sie es vor dem Absenden erneut."
     }
   },
   "forum": {

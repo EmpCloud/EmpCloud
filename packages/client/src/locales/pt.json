@@ -2513,7 +2513,13 @@
         "okay": "Ok",
         "low": "Baixo",
         "stressed": "Estressado"
-      }
+      },
+      "introTitle": "Acompanhe seu bem-estar",
+      "introDescription": "Registre seu humor, energia, sono, exercício e uma breve nota para acompanhar seu bem-estar.",
+      "moodHint": "Selecione o emoji que melhor descreve seu humor.",
+      "energyHint": "Avalie seu nível de energia hoje.",
+      "writeNotes": "Escreva seus pensamentos aqui…",
+      "loadError": "Não foi possível verificar o registro de hoje. Tente novamente antes de enviar."
     }
   },
   "forum": {

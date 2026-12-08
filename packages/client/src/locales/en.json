@@ -2540,7 +2540,13 @@
         "okay": "Okay",
         "low": "Low",
         "stressed": "Stressed"
-      }
+      },
+      "introTitle": "Track your well-being",
+      "introDescription": "Log your mood, energy, sleep, exercise, and a quick note to keep your wellness journey on track.",
+      "moodHint": "Select the emoji that best describes your mood.",
+      "energyHint": "Rate your energy level today.",
+      "writeNotes": "Write your thoughts here…",
+      "loadError": "We could not check today’s entry. Retry before submitting your check-in."
     }
   },
   "forum": {

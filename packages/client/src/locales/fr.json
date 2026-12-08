@@ -2513,7 +2513,13 @@
         "okay": "Correct",
         "low": "Bas",
         "stressed": "Stressé"
-      }
+      },
+      "introTitle": "Suivez votre bien-être",
+      "introDescription": "Notez votre humeur, votre énergie, votre sommeil, votre activité et quelques mots pour suivre votre bien-être.",
+      "moodHint": "Sélectionnez l’emoji qui décrit le mieux votre humeur.",
+      "energyHint": "Évaluez votre niveau d’énergie aujourd’hui.",
+      "writeNotes": "Écrivez vos pensées ici…",
+      "loadError": "Impossible de vérifier votre bilan du jour. Réessayez avant de l’envoyer."
     }
   },
   "forum": {

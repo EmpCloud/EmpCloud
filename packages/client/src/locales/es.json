@@ -2544,7 +2544,13 @@
         "okay": "Regular",
         "low": "Bajo",
         "stressed": "Estresado"
-      }
+      },
+      "introTitle": "Haz seguimiento de tu bienestar",
+      "introDescription": "Registra tu estado de ánimo, energía, sueño, ejercicio y una breve nota para seguir tu bienestar.",
+      "moodHint": "Selecciona el emoji que mejor describa tu estado de ánimo.",
+      "energyHint": "Valora tu nivel de energía de hoy.",
+      "writeNotes": "Escribe tus pensamientos aquí…",
+      "loadError": "No pudimos comprobar el registro de hoy. Reintenta antes de enviarlo."
     }
   },
   "forum": {

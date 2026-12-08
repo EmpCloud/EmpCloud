@@ -2513,7 +2513,13 @@
         "okay": "一般",
         "low": "低落",
         "stressed": "压力大"
-      }
+      },
+      "introTitle": "记录您的身心健康",
+      "introDescription": "记录心情、精力、睡眠、运动和简短笔记，持续关注您的健康状态。",
+      "moodHint": "选择最能描述您心情的表情。",
+      "energyHint": "评价您今天的精力水平。",
+      "writeNotes": "在这里写下您的想法…",
+      "loadError": "无法检查今天的记录。请重试后再提交签到。"
     }
   },
   "forum": {
