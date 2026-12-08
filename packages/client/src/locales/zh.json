@@ -6749,19 +6749,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "我们重视您的反馈",
+      "subtitle": "帮助我们为所有人打造更好的平台。",
+      "anonymous": {
+        "title": "身份受保护",
+        "description": "您的姓名和电子邮件不会显示给人力资源审核人员。"
+      },
+      "improve": {
+        "title": "帮助我们改进",
+        "description": "您的反馈将推动有意义的改进。"
+      },
+      "quick": {
+        "title": "快速又简单",
+        "description": "只需几个步骤即可分享您的想法。"
+      }
+    },
     "page": {
-      "title": "提交反馈"
+      "title": "提交反馈",
+      "subtitle": "分享您的想法、报告问题或提出改进建议。"
     },
     "success": {
       "title": "反馈已提交",
-      "description": "您的反馈已匿名提交。您的身份不会被存储，任何人都无法查看。您可以在\"我的反馈\"页面查看反馈状态。",
+      "description": "您的反馈已提交。您的姓名和电子邮件不会显示给人力资源审核人员，您可以在“我的反馈”页面查看状态。",
       "submitAnother": "再次提交"
     },
     "anonymousBanner": {
-      "title": "您的反馈完全匿名",
-      "description": "您的身份经过哈希处理，无法追溯到您本人。人力资源部门可以看到反馈内容，但绝不会看到您的姓名或电子邮箱。"
+      "title": "您的身份受到保护",
+      "description": "您的姓名和电子邮件不会显示给人力资源审核人员。受保护的内部引用可用于跟踪和编辑您的反馈。"
     },
     "field": {
+      "urgentDescription": "用于需要立即处理的关键问题。",
+      "characterCount": "{{count}} / {{max}}",
       "category": "类别",
       "subject": "主题",
       "message": "内容",
@@ -6770,7 +6789,9 @@
       "markUrgent": "标记为紧急"
     },
     "action": {
-      "submit": "匿名提交",
+      "clear": "清除",
+      "back": "返回",
+      "submit": "提交反馈",
       "submitting": "提交中……"
     },
     "error": {

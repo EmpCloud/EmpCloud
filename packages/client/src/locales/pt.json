@@ -6749,19 +6749,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "Valorizamos seu feedback",
+      "subtitle": "Ajude-nos a tornar a plataforma melhor para todos.",
+      "anonymous": {
+        "title": "Identidade protegida",
+        "description": "Seu nome e e-mail não são exibidos aos responsáveis pela análise no RH. Uma referência interna protegida permite acompanhar e editar seu feedback."
+      },
+      "improve": {
+        "title": "Ajuda-nos a melhorar",
+        "description": "Seu feedback impulsiona melhorias significativas."
+      },
+      "quick": {
+        "title": "Rápido e fácil",
+        "description": "Compartilhe suas ideias em apenas alguns passos."
+      }
+    },
     "page": {
-      "title": "Enviar feedback"
+      "title": "Enviar feedback",
+      "subtitle": "Compartilhe suas ideias, informe um problema ou sugira uma melhoria."
     },
     "success": {
       "title": "Feedback enviado",
-      "description": "Seu feedback foi enviado anonimamente. Sua identidade não é armazenada nem visível para ninguém. Você pode verificar o status do seu feedback na página \"Meus feedbacks\".",
+      "description": "Seu feedback foi enviado. Seu nome e e-mail não são exibidos aos responsáveis pela análise no RH. Uma referência interna protegida permite acompanhar e editar seu feedback na página \"Meus feedbacks\".",
       "submitAnother": "Enviar outro"
     },
     "anonymousBanner": {
-      "title": "Seu feedback é totalmente anônimo",
-      "description": "Sua identidade é convertida em hash e não pode ser rastreada até você."
+      "title": "Sua identidade está protegida",
+      "description": "Seu nome e e-mail não são exibidos aos responsáveis pela análise no RH. Uma referência interna protegida permite acompanhar e editar seu feedback."
     },
     "field": {
+      "urgentDescription": "Use para problemas críticos que exigem atenção imediata.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Categoria",
       "subject": "Assunto",
       "message": "Mensagem",
@@ -6770,7 +6789,9 @@
       "markUrgent": "Marcar como urgente"
     },
     "action": {
-      "submit": "Enviar anonimamente",
+      "clear": "Limpar",
+      "back": "Voltar",
+      "submit": "Enviar feedback",
       "submitting": "Enviando..."
     },
     "error": {

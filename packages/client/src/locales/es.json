@@ -6780,19 +6780,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "Valoramos tus comentarios",
+      "subtitle": "Ayúdanos a mejorar la plataforma para todos.",
+      "anonymous": {
+        "title": "Anónimo para los revisores de RR. HH.",
+        "description": "Tu nombre y correo electrónico permanecen ocultos para los revisores de RR. HH. Una referencia interna protegida te permite consultar y editar tus comentarios."
+      },
+      "improve": {
+        "title": "Nos ayuda a mejorar",
+        "description": "Tus comentarios impulsan mejoras significativas."
+      },
+      "quick": {
+        "title": "Rápido y sencillo",
+        "description": "Comparte tus ideas en solo unos pasos."
+      }
+    },
     "page": {
+      "subtitle": "Comparte tus ideas, informa de un problema o sugiere una mejora.",
       "title": "Enviar comentarios"
     },
     "success": {
       "title": "Comentarios enviados",
-      "description": "Tus comentarios se han enviado de forma anónima. Tu identidad no se almacena ni es visible para nadie. Puedes consultar el estado de tus comentarios en la página \"Mis comentarios\".",
+      "description": "Tus comentarios se enviaron. Tu nombre y correo electrónico permanecen ocultos para los revisores de RR. HH. Una referencia interna protegida te permite consultarlos y editarlos en la página «Mis comentarios».",
       "submitAnother": "Enviar otro"
     },
     "anonymousBanner": {
-      "title": "Tus comentarios son completamente anónimos",
-      "description": "Tu identidad se convierte en un hash y no se puede rastrear hasta ti. RR. HH. verá el contenido de los comentarios, pero nunca tu nombre ni tu correo electrónico."
+      "title": "Anónimo para los revisores de RR. HH.",
+      "description": "Tu nombre y correo electrónico permanecen ocultos para los revisores de RR. HH. Una referencia interna protegida te permite consultar y editar tus comentarios."
     },
     "field": {
+      "urgentDescription": "Úsalo para problemas críticos que requieren atención inmediata.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Categoría",
       "subject": "Asunto",
       "message": "Mensaje",
@@ -6801,7 +6820,9 @@
       "markUrgent": "Marcar como urgente"
     },
     "action": {
-      "submit": "Enviar de forma anónima",
+      "clear": "Limpiar",
+      "back": "Volver",
+      "submit": "Enviar comentarios",
       "submitting": "Enviando..."
     },
     "error": {

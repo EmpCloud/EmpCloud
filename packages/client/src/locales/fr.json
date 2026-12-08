@@ -6749,19 +6749,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "Votre avis compte",
+      "subtitle": "Aidez-nous à améliorer la plateforme pour tous.",
+      "anonymous": {
+        "title": "Identité protégée",
+        "description": "Votre nom et votre adresse e-mail ne sont pas affichés à l’équipe RH chargée de l’examen. Une référence interne protégée vous permet de suivre et de modifier votre commentaire."
+      },
+      "improve": {
+        "title": "Nous aide à progresser",
+        "description": "Vos retours favorisent des améliorations concrètes."
+      },
+      "quick": {
+        "title": "Rapide et simple",
+        "description": "Partagez vos idées en quelques étapes."
+      }
+    },
     "page": {
+      "subtitle": "Partagez vos idées, signalez un problème ou proposez une amélioration.",
       "title": "Envoyer un commentaire"
     },
     "success": {
       "title": "Commentaire envoyé",
-      "description": "Votre commentaire a été envoyé de manière anonyme. Votre identité n'est ni enregistrée ni visible par qui que ce soit. Vous pouvez suivre l'état de votre commentaire sur la page « Mes commentaires ».",
+      "description": "Votre commentaire a été envoyé. Votre nom et votre adresse e-mail ne sont pas affichés à l’équipe RH chargée de l’examen. Une référence interne protégée vous permet de suivre et de modifier votre commentaire depuis la page « Mes commentaires ».",
       "submitAnother": "En envoyer un autre"
     },
     "anonymousBanner": {
-      "title": "Votre commentaire est entièrement anonyme",
-      "description": "Votre identité est hachée et ne peut pas être remontée jusqu'à vous. Les RH verront le contenu du commentaire, mais jamais votre nom ni votre e-mail."
+      "title": "Votre identité est protégée",
+      "description": "Votre nom et votre adresse e-mail ne sont pas affichés à l’équipe RH chargée de l’examen. Une référence interne protégée vous permet de suivre et de modifier votre commentaire."
     },
     "field": {
+      "urgentDescription": "À utiliser pour les problèmes critiques nécessitant une attention immédiate.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Catégorie",
       "subject": "Objet",
       "message": "Message",
@@ -6770,7 +6789,9 @@
       "markUrgent": "Marquer comme urgent"
     },
     "action": {
-      "submit": "Envoyer anonymement",
+      "clear": "Effacer",
+      "back": "Retour",
+      "submit": "Envoyer un commentaire",
       "submitting": "Envoi..."
     },
     "error": {

@@ -6780,19 +6780,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "Ihr Feedback ist uns wichtig",
+      "subtitle": "Helfen Sie uns, die Plattform für alle zu verbessern.",
+      "anonymous": {
+        "title": "Identität geschützt",
+        "description": "Ihr Name und Ihre E-Mail-Adresse werden den HR-Prüfern nicht angezeigt. Über eine geschützte interne Referenz können Sie Ihr Feedback verfolgen und bearbeiten."
+      },
+      "improve": {
+        "title": "Hilft uns, besser zu werden",
+        "description": "Ihr Feedback ermöglicht sinnvolle Verbesserungen."
+      },
+      "quick": {
+        "title": "Schnell und einfach",
+        "description": "Teilen Sie Ihre Gedanken in nur wenigen Schritten."
+      }
+    },
     "page": {
+      "subtitle": "Teilen Sie Ihre Gedanken, melden Sie ein Problem oder schlagen Sie eine Verbesserung vor.",
       "title": "Feedback senden"
     },
     "success": {
       "title": "Feedback gesendet",
-      "description": "Ihr Feedback wurde anonym gesendet. Ihre Identität wird nicht gespeichert und ist für niemanden sichtbar. Den Status Ihres Feedbacks können Sie auf der Seite \"Mein Feedback\" einsehen.",
+      "description": "Ihr Feedback wurde gesendet. Ihr Name und Ihre E-Mail-Adresse werden den HR-Prüfern nicht angezeigt. Über eine geschützte interne Referenz können Sie Ihr Feedback auf der Seite \"Mein Feedback\" verfolgen und bearbeiten.",
       "submitAnother": "Weiteres senden"
     },
     "anonymousBanner": {
-      "title": "Ihr Feedback ist vollständig anonym",
-      "description": "Ihre Identität wird gehasht und kann nicht zu Ihnen zurückverfolgt werden. Die Personalabteilung sieht den Feedback-Inhalt, aber niemals Ihren Namen oder Ihre E-Mail-Adresse."
+      "title": "Ihre Identität ist geschützt",
+      "description": "Ihr Name und Ihre E-Mail-Adresse werden den HR-Prüfern nicht angezeigt. Über eine geschützte interne Referenz können Sie Ihr Feedback verfolgen und bearbeiten."
     },
     "field": {
+      "urgentDescription": "Für kritische Probleme verwenden, die sofortige Aufmerksamkeit erfordern.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Kategorie",
       "subject": "Betreff",
       "message": "Nachricht",
@@ -6801,7 +6820,9 @@
       "markUrgent": "Als dringend markieren"
     },
     "action": {
-      "submit": "Anonym senden",
+      "clear": "Leeren",
+      "back": "Zurück",
+      "submit": "Feedback senden",
       "submitting": "Wird gesendet..."
     },
     "error": {

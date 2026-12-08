@@ -6776,19 +6776,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "We value your feedback",
+      "subtitle": "Help us make the platform better for everyone.",
+      "anonymous": {
+        "title": "Identity protected",
+        "description": "Your name and email are hidden from HR reviewers. A protected internal reference lets you track and edit your feedback."
+      },
+      "improve": {
+        "title": "Helps Us Improve",
+        "description": "Your feedback drives meaningful enhancements."
+      },
+      "quick": {
+        "title": "Quick & Easy",
+        "description": "Share your thoughts in just a few steps."
+      }
+    },
     "page": {
+      "subtitle": "Share your thoughts, report an issue, or suggest an improvement.",
       "title": "Submit Feedback"
     },
     "success": {
       "title": "Feedback Submitted",
-      "description": "Your feedback has been submitted anonymously. Your identity is not stored or visible to anyone. You can check the status of your feedback on the \"My Feedback\" page.",
+      "description": "Your feedback has been submitted. Your name and email are hidden from HR reviewers. A protected internal reference lets you track and edit it on the \"My Feedback\" page.",
       "submitAnother": "Submit Another"
     },
     "anonymousBanner": {
-      "title": "Your feedback is completely anonymous",
-      "description": "Your identity is hashed and cannot be traced back to you. HR will see the feedback content but never your name or email."
+      "title": "Your identity is protected",
+      "description": "Your name and email are hidden from HR reviewers. A protected internal reference lets you track and edit your feedback."
     },
     "field": {
+      "urgentDescription": "Use this for critical issues that need immediate attention.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Category",
       "subject": "Subject",
       "message": "Message",
@@ -6797,11 +6816,15 @@
       "markUrgent": "Mark as urgent"
     },
     "action": {
-      "submit": "Submit Anonymously",
+      "clear": "Clear",
+      "back": "Back",
+      "submit": "Submit Feedback",
       "submitting": "Submitting..."
     },
     "error": {
-      "submitFailed": "Failed to submit feedback. Please try again."
+      "submitFailed": "Failed to submit feedback. Please try again.",
+      "titleRequired": "Subject is required.",
+      "messageRequired": "Message is required."
     },
     "category": {
       "workplace": "Workplace",
