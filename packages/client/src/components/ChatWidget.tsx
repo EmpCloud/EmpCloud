@@ -167,6 +167,7 @@ export default function ChatWidget() {
     "/leave",
     "/helpdesk/dashboard",
     "/feedback/dashboard",
+    "/feedback",
     "/helpdesk/tickets",
     "/helpdesk/my-tickets",
     "/helpdesk/kb",
