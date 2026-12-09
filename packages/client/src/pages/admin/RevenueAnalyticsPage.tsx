@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -128,8 +129,8 @@ export default function RevenueAnalyticsPage() {
           <p className="text-sm text-muted-foreground mt-1">{t("revenueAnalytics.stats.seatUtilization")}</p>
           <p className="text-xs text-muted-foreground mt-0.5">
             {t("revenueAnalytics.stats.seats", {
-              used: subscriptions?.used_seats?.toLocaleString() ?? 0,
-              total: subscriptions?.total_seats?.toLocaleString() ?? 0,
+              used: subscriptions?.used_seats?.toLocaleString(getFormattingLocale()) ?? 0,
+              total: subscriptions?.total_seats?.toLocaleString(getFormattingLocale()) ?? 0,
             })}
           </p>
         </div>

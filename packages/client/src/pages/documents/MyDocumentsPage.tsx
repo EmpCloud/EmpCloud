@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -302,7 +303,7 @@ export default function MyDocumentsPage() {
                         {doc.file_size
                           ? `${(doc.file_size / 1024).toFixed(0)} KB`
                           : ""}
-                        {doc.mime_type ? ` &middot; ${doc.mime_type}` : ""}
+                        {doc.mime_type ? ` · ${doc.mime_type}` : ""}
                       </p>
                       {doc.expires_at && (
                         <p
@@ -325,7 +326,7 @@ export default function MyDocumentsPage() {
                             : expiryStatus === "warning"
                               ? t("myDocuments.expiry.expiringSoon")
                               : t("myDocuments.expiry.expires")}{" "}
-                          {new Date(doc.expires_at).toLocaleDateString()}
+                          {new Date(doc.expires_at).toLocaleDateString(getFormattingLocale())}
                         </p>
                       )}
                       {doc.verification_status === "rejected" && doc.rejection_reason && (

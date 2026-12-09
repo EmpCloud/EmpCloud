@@ -1,3 +1,4 @@
+import { resolveLanguage, SUPPORTED_LANGUAGES } from "./supported-languages";
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -25,7 +26,7 @@ const resources = {
   zh: { translation: zh },
 };
 
-const savedLanguage = localStorage.getItem('empcloud-language') || 'en';
+const savedLanguage = resolveLanguage(localStorage.getItem('empcloud-language'));
 
 i18n
   .use(initReactI18next)
@@ -33,6 +34,9 @@ i18n
     resources,
     lng: savedLanguage,
     fallbackLng: 'en',
+    supportedLngs: [...SUPPORTED_LANGUAGES],
+    nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     interpolation: {
       escapeValue: false, // React already escapes
     },
@@ -40,9 +44,10 @@ i18n
 
 // Apply RTL direction on init and language change
 function applyDirection(lng: string) {
-  const dir = RTL_LANGUAGES.includes(lng) ? 'rtl' : 'ltr';
+  const language = resolveLanguage(lng);
+  const dir = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
   document.documentElement.setAttribute('dir', dir);
-  document.documentElement.setAttribute('lang', lng);
+  document.documentElement.setAttribute('lang', language);
 }
 
 applyDirection(savedLanguage);

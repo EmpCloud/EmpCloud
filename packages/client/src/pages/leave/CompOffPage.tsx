@@ -1,3 +1,6 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -32,6 +35,7 @@ const STATUS_STYLES: Record<string, { bg: string; text: string; icon: typeof Clo
 const HR_ROLES = ["hr_admin", "org_admin", "super_admin"];
 
 export default function CompOffPage() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
@@ -203,8 +207,7 @@ export default function CompOffPage() {
               onClick={() => setShowCredit((v) => !v)}
               className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-emerald-700"
             >
-              <Plus className="h-4 w-4" /> Credit Balance
-            </button>
+              <Plus className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.creditBalance" /></button>
           )}
           {isSelfView && (
             <button
@@ -223,14 +226,11 @@ export default function CompOffPage() {
           onSubmit={handleCreditSubmit}
           className="bg-card rounded-lg border border-emerald-200 dark:border-emerald-900/40 p-4 mb-6"
         >
-          <h2 className="text-base font-semibold text-foreground mb-1">Credit / Debit Comp-Off Balance</h2>
-          <p className="text-xs text-muted-foreground mb-4">
-            Manually grant days to an employee's comp-off balance. Use a negative number to debit.
-          </p>
+          <h2 className="text-base font-semibold text-foreground mb-1"><LocalizedText translationKey="interfaceText.creditDebitCompOffBalance" /></h2>
+          <p className="text-xs text-muted-foreground mb-4"><LocalizedText translationKey="interfaceText.manuallyGrantDaysToAnEmployeeSComp" /></p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="lg:col-span-2">
-              <label className="block text-[13px] font-medium text-muted-foreground mb-1">
-                Employee <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-muted-foreground mb-1"><LocalizedText translationKey="roles.employee" />{" "}<span className="text-red-500">*</span>
               </label>
               <select
                 value={creditForm.user_id || ""}
@@ -238,7 +238,7 @@ export default function CompOffPage() {
                 className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card"
                 required
               >
-                <option value="">— Select employee —</option>
+                <option value=""><LocalizedText translationKey="assetDetail.assignModal.selectEmployee" /></option>
                 {employeeOptions.map((emp) => (
                   <option key={emp.id} value={emp.id}>
                     {emp.first_name} {emp.last_name}
@@ -248,8 +248,7 @@ export default function CompOffPage() {
               </select>
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-muted-foreground mb-1">
-                Days <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-muted-foreground mb-1"><LocalizedText translationKey="leave.compOff.days" />{" "}<span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -259,15 +258,15 @@ export default function CompOffPage() {
                 className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
                 required
               />
-              <p className="text-xs text-muted-foreground mt-1">Positive to credit, negative to debit.</p>
+              <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.positiveToCreditNegativeToDebit" /></p>
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-muted-foreground mb-1">Reason</label>
+              <label className="block text-[13px] font-medium text-muted-foreground mb-1"><LocalizedText translationKey="leave.reason" /></label>
               <input
                 type="text"
                 value={creditForm.reason}
                 onChange={(e) => setCreditForm({ ...creditForm, reason: e.target.value })}
-                placeholder="e.g. Year-end carry forward"
+                placeholder={translateLabel("interfaceAttributes.eGYearEndCarryForward")}
                 className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]"
               />
             </div>
@@ -284,15 +283,13 @@ export default function CompOffPage() {
                 setCreditForm({ user_id: 0, days: 1, reason: "" });
               }}
               className="px-4 py-2 text-[13px] text-muted-foreground border border-border rounded-md hover:bg-muted transition-colors"
-            >
-              Cancel
-            </button>
+            ><LocalizedText translationKey="kb.cancel" /></button>
             <button
               type="submit"
               disabled={creditMut.isPending}
               className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-emerald-700 disabled:opacity-50"
             >
-              {creditMut.isPending ? "Saving..." : "Apply Adjustment"}
+              {creditMut.isPending ? translateLabel("assetDetail.editModal.saving") : translateLabel("interfaceMessages.applyAdjustment")}
             </button>
           </div>
         </form>
@@ -502,7 +499,7 @@ export default function CompOffPage() {
                         )}
                       </td>
                       <td className="px-4 py-2.5 text-[13px] text-muted-foreground">
-                        {new Date(req.created_at).toLocaleDateString()}
+                        {new Date(req.created_at).toLocaleDateString(getFormattingLocale())}
                       </td>
                     </tr>
                   );

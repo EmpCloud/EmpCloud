@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -760,9 +761,7 @@ export default function OrgChartPage() {
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <FileText className="h-4 w-4" />
-              )}
-              PDF
-            </button>
+              )}<LocalizedText translationKey="invoicesAdmin.actions.pdf" /></button>
           </div>
           </div>
         )}

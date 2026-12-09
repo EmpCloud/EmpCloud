@@ -1,3 +1,6 @@
+import type { Locale } from "date-fns";
+import { ar, de, enUS, es, fr, hi, ja, pt, zhCN } from "date-fns/locale";
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -31,7 +34,7 @@ const fmt = (iso: string): string => {
   const d = new Date(iso + "T00:00:00");
   if (isNaN(d.getTime())) return iso;
   // "June 05, 2026" — long month + zero-padded day, matching the reference UI.
-  return d.toLocaleDateString(undefined, { month: "long", day: "2-digit", year: "numeric" });
+  return d.toLocaleDateString(getFormattingLocale(), { month: "long", day: "2-digit", year: "numeric" });
 };
 
 const isoOf = (d: Date): string => {
@@ -104,7 +107,9 @@ export function DateRangePicker({
   label,
   compact,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const calendarLocales: Record<string, Locale> = { ar, de, en: enUS, es, fr, hi, ja, pt, zh: zhCN };
+  const calendarLocale = calendarLocales[i18n.language.split("-")[0]] || enUS;
   const triggerId = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>(() => ({
@@ -363,6 +368,9 @@ export function DateRangePicker({
               {/* Two-month calendar */}
               <div className="rdp-wrap text-sm">
                 <DayPicker
+                  locale={calendarLocale}
+                  dir={i18n.dir()}
+                  labels={{ labelNext: () => t("common.next"), labelPrevious: () => t("common.previous") }}
                   mode="range"
                   numberOfMonths={2}
                   defaultMonth={defaultMonth}

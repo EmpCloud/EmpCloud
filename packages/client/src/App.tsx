@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "@/lib/auth-store";
 import { usePermissions } from "@/lib/use-permissions";
@@ -36,7 +37,6 @@ import { rolesRoutes } from "./routes/roles.routes";
 
 // Lazy-loaded pages (kept in App for public/top-level routes)
 const LoginPage = lazy(() => import("@/pages/auth/LoginPage"));
-const DemoSsoPage = lazy(() => import("@/pages/auth/DemoSsoPage"));
 const RegisterPage = lazy(() => import("@/pages/auth/RegisterPage"));
 const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"));
@@ -102,7 +102,7 @@ function RequireOnboarding({ children }: { children: React.ReactNode }) {
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 border-2 border-gray-300 border-t-brand-600 rounded-full animate-spin" />
-          <p className="text-sm text-gray-400">Loading...</p>
+          <p className="text-sm text-gray-400"><LocalizedText translationKey="common.loading" /></p>
         </div>
       </div>
     );
@@ -155,7 +155,7 @@ const Loading = () => (
   <div className="flex items-center justify-center h-64">
     <div className="flex flex-col items-center gap-3">
       <div className="h-7 w-7 border-2 border-gray-300 border-t-brand-600 rounded-full animate-spin" />
-      <p className="text-sm text-gray-400">Loading...</p>
+      <p className="text-sm text-gray-400"><LocalizedText translationKey="common.loading" /></p>
     </div>
   </div>
 );
@@ -166,7 +166,6 @@ export default function App() {
       <ToastContainer />
       <Routes>
         {/* Public routes */}
-        <Route path="/sso/return" element={<DemoSsoPage />} />
         <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
         <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />

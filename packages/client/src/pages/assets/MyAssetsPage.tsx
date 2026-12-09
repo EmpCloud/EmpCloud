@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -106,7 +107,7 @@ export default function MyAssetsPage() {
                   {asset.assigned_at && (
                     <div className="flex items-center gap-2 text-muted-foreground text-xs">
                       <Calendar className="h-3 w-3" />
-                      {t("myAssets.card.assigned", { date: new Date(asset.assigned_at).toLocaleDateString() })}
+                      {t("myAssets.card.assigned", { date: new Date(asset.assigned_at).toLocaleDateString(getFormattingLocale()) })}
                     </div>
                   )}
                   {asset.warranty_expiry && (
@@ -116,7 +117,7 @@ export default function MyAssetsPage() {
                       ) : (
                         <Shield className="h-3 w-3" />
                       )}
-                      {t("myAssets.card.warranty", { date: new Date(asset.warranty_expiry).toLocaleDateString() })}
+                      {t("myAssets.card.warranty", { date: new Date(asset.warranty_expiry).toLocaleDateString(getFormattingLocale()) })}
                       {warrantyExpired && ` ${t("myAssets.card.warrantyExpiredSuffix")}`}
                     </div>
                   )}

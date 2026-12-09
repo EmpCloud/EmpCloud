@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, Link, useNavigate } from "react-router-dom";
@@ -41,7 +42,7 @@ const STATUS_CONFIG: Record<string, { labelKey: string; color: string }> = {
 };
 
 function formatDateTime(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(getFormattingLocale(), {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -167,7 +168,7 @@ export default function EventDetailPage() {
               <p className="text-xs text-muted-foreground">{t("eventDetail.details.dateLabel")}</p>
               <p className="text-[13px] font-medium text-foreground">
                 {event.is_all_day
-                  ? new Date(event.start_date).toLocaleDateString("en-US", {
+                  ? new Date(event.start_date).toLocaleDateString(getFormattingLocale(), {
                       weekday: "long",
                       month: "long",
                       day: "numeric",

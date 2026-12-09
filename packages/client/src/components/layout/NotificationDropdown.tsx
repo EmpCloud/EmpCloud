@@ -1,3 +1,5 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -122,13 +124,13 @@ export function NotificationDropdown() {
               className="flex w-full items-center gap-2 px-4 py-2.5 border-b border-border bg-brand-50/50 dark:bg-brand-950/30 text-left text-xs text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950/50"
             >
               <BellRing className="h-4 w-4 flex-shrink-0" />
-              <span>Enable desktop alerts for new messages</span>
+              <span><LocalizedText translationKey="interfaceText.enableDesktopAlertsForNewMessages" /></span>
             </button>
           )}
           {notifPerm === "denied" && (
             <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-700 dark:text-amber-300">
               <BellRing className="h-4 w-4 flex-shrink-0" />
-              <span>Desktop alerts are blocked. Enable them in your browser's site settings.</span>
+              <span><LocalizedText translationKey="interfaceText.desktopAlertsAreBlockedEnableThemInYour" /></span>
             </div>
           )}
           <div className="max-h-96 overflow-y-auto">
@@ -155,7 +157,7 @@ export function NotificationDropdown() {
                         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.body}</p>
                       )}
                       <p className="text-xs text-muted-foreground mt-1">
-                        {new Date(n.created_at).toLocaleString()}
+                        {new Date(n.created_at).toLocaleString(getFormattingLocale())}
                       </p>
                     </div>
                   </div>

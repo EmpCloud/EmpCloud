@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 // =============================================================================
 // EMP CLOUD — Organization Comments (super admin)
 //
@@ -160,7 +161,7 @@ export default function OrgCommentsCard({ orgId }: { orgId: string }) {
                       t("orgComments.unknownAuthor", { defaultValue: "Unknown" })}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(c.created_at).toLocaleString()}
+                    {new Date(c.created_at).toLocaleString(getFormattingLocale())}
                     {c.edited_at && (
                       <span className="ml-1.5 italic">
                         {t("orgComments.edited", { defaultValue: "(edited)" })}

@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -19,12 +20,6 @@ interface CalendarLeave {
   leave_type_color: string | null;
 }
 
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 function getDaysInMonth(year: number, month: number) {
   return new Date(year, month, 0).getDate();
 }
@@ -34,7 +29,8 @@ function getFirstDayOfMonth(year: number, month: number) {
 }
 
 export default function LeaveCalendarPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const weekdayNames = Array.from({ length: 7 }, (_, day) => new Intl.DateTimeFormat(i18n.language, { weekday: "short" }).format(new Date(2026, 0, 4 + day)));
   const today = new Date();
   const [month, setMonth] = useState(today.getMonth() + 1);
   const [year, setYear] = useState(today.getFullYear());
@@ -73,20 +69,20 @@ export default function LeaveCalendarPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Leave Calendar</h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">View approved leaves across your organization.</p>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground"><LocalizedText translationKey="interfaceText.leaveCalendar" /></h1>
+          <p className="text-[13px] text-muted-foreground mt-0.5"><LocalizedText translationKey="interfaceText.viewApprovedLeavesAcrossYourOrganization" /></p>
         </div>
       </div>
 
       {/* Month Navigation */}
       <div className="flex items-center justify-between mb-4">
-        <button onClick={prevMonth} className="p-2 hover:bg-muted rounded-md transition-colors">
+        <button aria-label={t("common.previous")} onClick={prevMonth} className="p-2 hover:bg-muted rounded-md transition-colors">
           <ChevronLeft className="h-5 w-5 text-muted-foreground" />
         </button>
         <h2 className="text-base font-semibold tabular-nums text-foreground">
-          {MONTH_NAMES[month - 1]} {year}
+          {new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1))}
         </h2>
-        <button onClick={nextMonth} className="p-2 hover:bg-muted rounded-md transition-colors">
+        <button aria-label={t("common.next")} onClick={nextMonth} className="p-2 hover:bg-muted rounded-md transition-colors">
           <ChevronRight className="h-5 w-5 text-muted-foreground" />
         </button>
       </div>
@@ -95,7 +91,7 @@ export default function LeaveCalendarPage() {
       <div className="bg-card rounded-lg border border-border overflow-hidden">
         {/* Day headers */}
         <div className="grid grid-cols-7 border-b border-border bg-muted/50">
-          {DAY_NAMES.map((d) => (
+          {weekdayNames.map((d) => (
             <div key={d} className="text-center text-[11px] font-semibold text-muted-foreground uppercase tracking-wider py-2.5">
               {d}
             </div>
@@ -104,7 +100,7 @@ export default function LeaveCalendarPage() {
 
         {/* Day cells */}
         {isLoading ? (
-          <div className="py-20 text-center text-muted-foreground">Loading calendar...</div>
+          <div className="py-20 text-center text-muted-foreground"><LocalizedText translationKey="interfaceText.loadingCalendar" /></div>
         ) : (
           <div className="grid grid-cols-7">
             {cells.map((day, idx) => {
@@ -148,8 +144,7 @@ export default function LeaveCalendarPage() {
                         ))}
                         {dayLeaves.length > 3 && (
                           <div className="text-[10px] tabular-nums text-muted-foreground px-1.5">
-                            +{dayLeaves.length - 3} more
-                          </div>
+                            +{dayLeaves.length - 3}{" "}<LocalizedText translationKey="interfaceText.more" /></div>
                         )}
                       </div>
                     </>

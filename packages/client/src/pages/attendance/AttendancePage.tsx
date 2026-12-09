@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import api from "@/api/client";
@@ -55,7 +56,7 @@ function punchLabel(idx: number, len: number, t: TFn): string {
 
 function fmtPunchTime(iso: string): string {
   try {
-    return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return new Date(iso).toLocaleTimeString(getFormattingLocale(), { hour: "2-digit", minute: "2-digit" });
   } catch {
     return iso;
   }
@@ -281,7 +282,7 @@ export default function AttendancePage() {
 
       {/* Today's Status + Actions */}
       <div className="bg-card rounded-lg border border-border p-4 mb-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">{t("attendance.my.today", { date: now.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) })}</h2>
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">{t("attendance.my.today", { date: now.toLocaleDateString(getFormattingLocale(), { weekday: "long", year: "numeric", month: "long", day: "numeric" }) })}</h2>
         <div className="flex flex-wrap items-center gap-4">
           {todayLoading ? (
             <div className="flex items-center gap-4 animate-pulse">
@@ -293,11 +294,11 @@ export default function AttendancePage() {
             <>
               <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
                 <Clock className="h-4 w-4" />
-                <span>{t("attendance.my.checkInLabel")}: <span className="tabular-nums">{todayRecord?.check_in ? new Date(todayRecord.check_in).toLocaleTimeString() : t("attendance.my.notYet")}</span></span>
+                <span>{t("attendance.my.checkInLabel")}: <span className="tabular-nums">{todayRecord?.check_in ? new Date(todayRecord.check_in).toLocaleTimeString(getFormattingLocale()) : t("attendance.my.notYet")}</span></span>
               </div>
               <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
                 <Clock className="h-4 w-4" />
-                <span>{t("attendance.my.checkOutLabel")}: <span className="tabular-nums">{todayRecord?.check_out ? new Date(todayRecord.check_out).toLocaleTimeString() : t("attendance.my.notYet")}</span></span>
+                <span>{t("attendance.my.checkOutLabel")}: <span className="tabular-nums">{todayRecord?.check_out ? new Date(todayRecord.check_out).toLocaleTimeString(getFormattingLocale()) : t("attendance.my.notYet")}</span></span>
               </div>
               {todayRecord?.worked_minutes != null && (
                 <div className="text-[13px] tabular-nums text-muted-foreground">
@@ -488,12 +489,12 @@ export default function AttendancePage() {
                     const d = new Date(v);
                     return isNaN(d.getTime())
                       ? String(v)
-                      : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                      : d.toLocaleTimeString(getFormattingLocale(), { hour: "2-digit", minute: "2-digit" });
                   };
                   return (
                     <tr key={r.id} className="hover:bg-muted/50 transition-colors">
                       <td className="px-4 py-2.5 text-[13px] tabular-nums font-medium text-foreground whitespace-nowrap">
-                        {r.date ? new Date(r.date).toLocaleDateString() : "-"}
+                        {r.date ? new Date(r.date).toLocaleDateString(getFormattingLocale()) : "-"}
                       </td>
                       <td className="px-4 py-2.5 text-[13px] text-muted-foreground max-w-xs truncate" title={r.reason}>
                         {r.reason || "-"}
@@ -617,9 +618,9 @@ export default function AttendancePage() {
                         </button>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-[13px] tabular-nums font-medium text-foreground">{new Date(r.date).toLocaleDateString()}</td>
-                    <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_in ? new Date(r.check_in).toLocaleTimeString() : "-"}</td>
-                    <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_out ? new Date(r.check_out).toLocaleTimeString() : "-"}</td>
+                    <td className="px-4 py-2.5 text-[13px] tabular-nums font-medium text-foreground">{new Date(r.date).toLocaleDateString(getFormattingLocale())}</td>
+                    <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_in ? new Date(r.check_in).toLocaleTimeString(getFormattingLocale()) : "-"}</td>
+                    <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_out ? new Date(r.check_out).toLocaleTimeString(getFormattingLocale()) : "-"}</td>
                     <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">
                       {r.worked_minutes != null ? `${Math.floor(r.worked_minutes / 60)}h ${r.worked_minutes % 60}m` : "-"}
                     </td>
@@ -820,7 +821,7 @@ function AttendanceDetailModal({
           <div>
             <h3 className="text-base font-semibold text-foreground">{t("attendance.my.detailsTitle")}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {r.date ? new Date(r.date).toLocaleDateString() : ""}
+              {r.date ? new Date(r.date).toLocaleDateString(getFormattingLocale()) : ""}
             </p>
           </div>
           <button
@@ -837,11 +838,11 @@ function AttendanceDetailModal({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
             <div>
               <p className="text-xs uppercase text-muted-foreground">{t("attendance.my.colCheckIn")}</p>
-              <p className="text-foreground mt-0.5">{r.check_in ? new Date(r.check_in).toLocaleTimeString() : "-"}</p>
+              <p className="text-foreground mt-0.5">{r.check_in ? new Date(r.check_in).toLocaleTimeString(getFormattingLocale()) : "-"}</p>
             </div>
             <div>
               <p className="text-xs uppercase text-muted-foreground">{t("attendance.my.colCheckOut")}</p>
-              <p className="text-foreground mt-0.5">{r.check_out ? new Date(r.check_out).toLocaleTimeString() : "-"}</p>
+              <p className="text-foreground mt-0.5">{r.check_out ? new Date(r.check_out).toLocaleTimeString(getFormattingLocale()) : "-"}</p>
             </div>
             <div>
               <p className="text-xs uppercase text-muted-foreground">{t("attendance.my.colWorked")}</p>

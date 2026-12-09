@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -545,7 +546,7 @@ export default function SuperAdminDashboard() {
                         <span className="text-xs text-muted-foreground">{event.org_name}</span>
                       )}
                       <span className="text-xs text-muted-foreground">
-                        {new Date(event.created_at).toLocaleString()}
+                        {new Date(event.created_at).toLocaleString(getFormattingLocale())}
                       </span>
                     </div>
                   </div>

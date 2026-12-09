@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 // =============================================================================
 // EMP CLOUD — Chat helpers
 // =============================================================================
@@ -62,14 +63,14 @@ export function relativeTime(dateStr: string): string {
   if (diff < 3600) return `${Math.floor(diff / 60)}m`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
   if (diff < 604800) return `${Math.floor(diff / 86400)}d`;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return date.toLocaleDateString(getFormattingLocale(), { month: "short", day: "numeric" });
 }
 
 /** Clock time shown beside a message bubble (e.g. "9:41 AM"). */
 export function clockTime(dateStr: string): string {
   const date = new Date(dateStr);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString(getFormattingLocale(), { hour: "numeric", minute: "2-digit" });
 }
 
 /** "last seen" label from a timestamp (e.g. "last seen just now", "5m ago"). */
@@ -83,7 +84,7 @@ export function lastSeenLabel(dateStr: string | null): string {
   if (diff < 86400) return `last seen ${Math.floor(diff / 3600)}h ago`;
   const days = Math.floor(diff / 86400);
   if (days < 7) return `last seen ${days}d ago`;
-  return `last seen ${date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+  return `last seen ${date.toLocaleDateString(getFormattingLocale(), { month: "short", day: "numeric" })}`;
 }
 
 /** Human-readable file size (e.g. "843 B", "1.2 MB"). */
@@ -109,7 +110,7 @@ export function dayLabel(dateStr: string): string {
     a.getDate() === b.getDate();
   if (sameDay(date, today)) return "Today";
   if (sameDay(date, yesterday)) return "Yesterday";
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(getFormattingLocale(), {
     month: "short",
     day: "numeric",
     year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",

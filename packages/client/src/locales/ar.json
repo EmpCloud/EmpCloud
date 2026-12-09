@@ -165,7 +165,27 @@
         "custom": "مخصص",
         "onboarding": "الإعداد",
         "exit_survey": "استطلاع المغادرة"
-      }
+      },
+      "upcomingDates": "القادمة",
+      "perPage": "{{count}} لكل صفحة",
+      "publishSuccess": "نُشر الاستبيان بنجاح.",
+      "publishError": "تعذر نشر الاستبيان.",
+      "closeSuccess": "أُغلق الاستبيان بنجاح.",
+      "closeError": "تعذر إغلاق الاستبيان.",
+      "deleteSuccess": "حُذف الاستبيان بنجاح.",
+      "deleteError": "تعذر حذف الاستبيان.",
+      "searchPlaceholder": "البحث عن الاستبيانات بالعنوان أو الكلمة المفتاحية…",
+      "allDates": "جميع التواريخ",
+      "currentDates": "جارية حاليًا",
+      "endedDates": "منتهية",
+      "unscheduledDates": "بدون تواريخ",
+      "selectAll": "تحديد جميع الاستبيانات في هذه الصفحة",
+      "loadError": "تعذر تحميل الاستبيانات.",
+      "selectSurvey": "تحديد الاستبيان {{title}}",
+      "showingRange": "الاستبيانات {{from}}–{{to}} من {{total}}",
+      "perPageLabel": "الاستبيانات لكل صفحة",
+      "goToPage": "الانتقال إلى الصفحة {{page}}",
+      "deleteDescription": "ستُحذف مسودة الاستبيان نهائيًا. لا يمكن التراجع عن هذا الإجراء."
     }
   },
   "assets": {
@@ -227,7 +247,21 @@
         "good": "جيد",
         "fair": "مقبول",
         "poor": "ضعيف"
-      }
+      },
+      "reset": "إعادة تعيين",
+      "clear": "مسح",
+      "selected": "تم اختيار {{count}}",
+      "selectAsset": "تحديد {{name}}",
+      "viewAsset": "عرض {{name}}",
+      "filters": "عوامل تصفية الأصول",
+      "statusFilter": "تصفية حسب الحالة",
+      "categoryFilter": "تصفية حسب الفئة",
+      "assigneeFilter": "تمت التصفية حسب المستلم",
+      "loadFailed": "تعذر تحميل الأصول.",
+      "tableCaption": "أصول المؤسسة",
+      "selectAll": "تحديد جميع الأصول في هذه الصفحة",
+      "range": "الأصول {{first}}–{{last}} من {{total}}",
+      "rowsPerPage": "الصفوف لكل صفحة"
     }
   },
   "feedback": {
@@ -386,7 +420,13 @@
       "communication": "التواصل",
       "people_and_hr": "الأفراد والموارد البشرية",
       "workplace_and_community": "مكان العمل والمجتمع"
-    }
+    },
+    "assetCategories": "فئات الأصول",
+    "whistleblowingDashboard": "لوحة البلاغات",
+    "rolesPermissions": "الأدوار والأذونات",
+    "manageSubscriptions": "إدارة الاشتراكات",
+    "invoices": "الفواتير",
+    "pricing": "الأسعار"
   },
   "common": {
     "save": "حفظ",
@@ -441,7 +481,15 @@
     "retry": "إعادة المحاولة",
     "viewDetails": "عرض التفاصيل",
     "unknown": "غير معروف",
-    "reset": "إعادة تعيين"
+    "reset": "إعادة تعيين",
+    "showLess": "عرض أقل",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "remove": "إزالة",
+    "add": "إضافة",
+    "deactivate": "إلغاء التفعيل",
+    "resetFilters": "إعادة تعيين عوامل التصفية",
+    "goToPage": "الانتقال إلى الصفحة {{page}}"
   },
   "auth": {
     "signIn": "تسجيل الدخول",
@@ -537,7 +585,8 @@
       "announcements": "الإعلانات",
       "policies": "السياسات"
     },
-    "opensInNewTab": "يفتح في علامة تبويب جديدة"
+    "opensInNewTab": "يفتح في علامة تبويب جديدة",
+    "mainNavigation": "التنقل الرئيسي"
   },
   "plans": {
     "basic": "أساسي",
@@ -888,7 +937,14 @@
       "next": "التالي",
       "downloadFailed": "فشل تنزيل المستند.",
       "deleteTitle": "حذف هذا المستند؟",
-      "deleteDesc": "سيُحذف هذا المستند نهائيًا. لا يمكن التراجع عن هذا الإجراء."
+      "deleteDesc": "سيُحذف هذا المستند نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+      "moreFilters": "المزيد من عوامل التصفية",
+      "select": "اختر",
+      "perPage": "لكل صفحة",
+      "quickViews": "عروض سريعة",
+      "selectAll": "تحديد جميع المستندات",
+      "selected": "محددة",
+      "deleteSelectedDesc": "حذف المستندات المحددة ({{count}})؟ لا يمكن التراجع عن هذا الإجراء."
     }
   },
   "policies": {
@@ -1187,11 +1243,42 @@
       "maxOvertimeHelp": "المدة التي يظل فيها تسجيل الحضور المفتوح نشطًا بعد انتهاء الوردية. استخدم 0 لاستخدام الإعداد الافتراضي للنظام وهو 12 ساعة.",
       "shiftOptions": "خيارات الوردية",
       "duplicateName": "نسخة من {{name}}",
-      "stats": { "total": "إجمالي الورديات", "active": "الورديات النشطة", "day": "الورديات النهارية", "night": "الورديات الليلية", "createdThisMonth": "↑ {{count}} هذا الشهر", "allConfigured": "جميع الورديات المهيأة", "percentOfTotal": "{{percent}}% من الإجمالي" },
-      "filters": { "searchLabel": "البحث باسم الوردية", "searchPlaceholder": "البحث باسم الوردية…", "type": "نوع الوردية", "allTypes": "جميع الأنواع", "day": "وردية نهارية", "night": "وردية ليلية", "apply": "تطبيق عوامل التصفية" },
-      "list": { "title": "قائمة الورديات ({{count}})", "show": "عرض", "perPage": "لكل صفحة", "range": "{{start}}–{{end}} من {{total}}", "emptyRange": "0 من 0", "caption": "ورديات العمل المهيأة" },
-      "actions": { "closeForm": "إغلاق نموذج الوردية", "edit": "تعديل {{name}}", "duplicate": "تكرار", "duplicateNamed": "تكرار {{name}}", "deactivate": "إلغاء تنشيط {{name}}" },
-      "errors": { "deactivate": "تعذر إلغاء تنشيط الوردية." },
+      "stats": {
+        "total": "إجمالي الورديات",
+        "active": "الورديات النشطة",
+        "day": "الورديات النهارية",
+        "night": "الورديات الليلية",
+        "createdThisMonth": "↑ {{count}} هذا الشهر",
+        "allConfigured": "جميع الورديات المهيأة",
+        "percentOfTotal": "{{percent}}% من الإجمالي"
+      },
+      "filters": {
+        "searchLabel": "البحث باسم الوردية",
+        "searchPlaceholder": "البحث باسم الوردية…",
+        "type": "نوع الوردية",
+        "allTypes": "جميع الأنواع",
+        "day": "وردية نهارية",
+        "night": "وردية ليلية",
+        "apply": "تطبيق عوامل التصفية"
+      },
+      "list": {
+        "title": "قائمة الورديات ({{count}})",
+        "show": "عرض",
+        "perPage": "لكل صفحة",
+        "range": "{{start}}–{{end}} من {{total}}",
+        "emptyRange": "0 من 0",
+        "caption": "ورديات العمل المهيأة"
+      },
+      "actions": {
+        "closeForm": "إغلاق نموذج الوردية",
+        "edit": "تعديل {{name}}",
+        "duplicate": "تكرار",
+        "duplicateNamed": "تكرار {{name}}",
+        "deactivate": "إلغاء تنشيط {{name}}"
+      },
+      "errors": {
+        "deactivate": "تعذر إلغاء تنشيط الوردية."
+      },
       "table": {
         "name": "الاسم",
         "timing": "التوقيت",
@@ -1250,7 +1337,35 @@
         "status": "الحالة",
         "actions": "إجراءات"
       },
-      "rejectionPlaceholder": "مثال: مبرر غير كافٍ"
+      "rejectionPlaceholder": "مثال: مبرر غير كافٍ",
+      "pendingRequests": "الطلبات المعلقة",
+      "approvedRequests": "الطلبات المعتمدة",
+      "rejectedRequests": "الطلبات المرفوضة",
+      "totalRequests": "إجمالي الطلبات",
+      "awaitingApproval": "بانتظار الموافقة",
+      "allTime": "كل الفترات",
+      "allRequests": "جميع الطلبات",
+      "myRequests": "طلباتي",
+      "location": "الموقع",
+      "allLocations": "جميع المواقع",
+      "department": "القسم",
+      "allDepartments": "جميع الأقسام",
+      "dateRange": "نطاق التاريخ",
+      "reset": "إعادة تعيين",
+      "applyFilters": "تطبيق عوامل التصفية",
+      "sortBy": "ترتيب حسب",
+      "dateNewest": "التاريخ (الأحدث)",
+      "dateOldest": "التاريخ (الأقدم)",
+      "view": "العرض",
+      "tableView": "عرض الجدول",
+      "gridView": "عرض الشبكة",
+      "searchEmployee": "البحث عن موظف",
+      "searchPlaceholder": "البحث باسم الموظف أو البريد أو الرمز…",
+      "selectAll": "تحديد جميع الطلبات الظاهرة",
+      "selectRequest": "تحديد الطلب {{id}}",
+      "request": "طلب تصحيح الحضور",
+      "requestDate": "تاريخ الطلب",
+      "ofTotal": "{{percent}} من الإجمالي"
     },
     "shiftSchedule": {
       "title": "جدول الورديات",
@@ -1268,7 +1383,9 @@
         "editTooltip": "تعديل التعيين",
         "removeTooltip": "إزالة التعيين",
         "assignTooltip": "تعيين وردية",
-        "removeConfirm": "هل تريد إزالة تعيين هذه الوردية؟"
+        "removeConfirm": "هل تريد إزالة تعيين هذه الوردية؟",
+        "off": "إجازة",
+        "offTooltip": "{{shift}} في عطلة في هذا اليوم"
       },
       "bulk": {
         "title": "تعيين وردية جماعي",
@@ -1284,7 +1401,8 @@
       "quick": {
         "title": "تعيين وردية",
         "dateLabel": "التاريخ",
-        "assign": "تعيين"
+        "assign": "تعيين",
+        "offDayWarning": "هذه الوردية في عطلة في اليوم المحدد. ستظهر الخلية «عطلة» حتى تغيّر أيام العمل."
       },
       "edit": {
         "title": "تعديل التعيين",
@@ -1292,7 +1410,10 @@
         "from": "من",
         "toOptional": "إلى (اختياري)",
         "saving": "جاري الحفظ...",
-        "save": "حفظ"
+        "save": "حفظ",
+        "weekoffOverrideHint": "ستُحفظ الفترة كعطلة أسبوعية. تبقى الوردية سارية في التواريخ المحيطة.",
+        "weekoffToggle": "تحديد كعطلة أسبوعية",
+        "weekoffHint": "يحدد الفترة كعطلة ويحافظ على تواريخ الوردية المحيطة."
       },
       "my": {
         "loading": "جاري تحميل جدولك...",
@@ -1320,7 +1441,8 @@
         "entries": "إدخالات",
         "showingRange": "عرض {{from}} إلى {{to}} من {{total}}",
         "noResults": "لا يوجد موظفون يطابقون بحثك."
-      }
+      },
+      "thisMonth": "هذا الشهر"
     },
     "my": {
       "title": "حضوري",
@@ -1940,7 +2062,9 @@
         "breached": "مُنتهَك",
         "at-risk": "في خطر",
         "on-track": "ضمن المسار"
-      }
+      },
+      "createdDateLabel": "تاريخ الإنشاء",
+      "searchPlaceholderDetailed": "البحث عن التذاكر بالمعرّف أو الموضوع أو الكلمة المفتاحية…"
     },
     "title": "مكتب المساعدة",
     "myTickets": "تذاكري",
@@ -2864,7 +2988,27 @@
     "optional": "(اختياري)",
     "endDateHint": "اتركه فارغًا لتجاوز مفتوح المدة.",
     "notePlaceholder": "مثل: عمل من المنزل لأسبوعين، مشروع في الموقع، تغطية إجازة…",
-    "createOverride": "إنشاء تجاوز"
+    "createOverride": "إنشاء تجاوز",
+    "resetDefault": "إعادة التعيين إلى الافتراضي",
+    "enabled": "مُفعّل",
+    "disabled": "معطّل",
+    "configure": "تهيئة",
+    "telegramTestSent": "أُرسل تقرير {{date}} إلى {{sent}}/{{chats}} محادثات: {{present}} حاضر و{{absent}} غائب من {{total}}.",
+    "telegramTestFailed": "تعذر إرسال التقرير التجريبي.",
+    "telegramInvalidId": "يجب أن يكون معرّف المحادثة رقمًا. أرسل /start إلى البوت للحصول عليه.",
+    "telegramDuplicateId": "تمت إضافة معرّف المحادثة مسبقًا.",
+    "telegramTitle": "تقرير الحضور اليومي (Telegram)",
+    "telegramDesc": "يرسل يوميًا عند منتصف الليل تقرير اليوم السابق الكامل، مع أوقات الدخول والخروج وقائمة الغائبين، إلى المحادثات أدناه.",
+    "telegramDescShort": "إرسال ملخص الحضور اليومي إلى محادثات Telegram المحددة.",
+    "telegramEnable": "تفعيل التقرير اليومي",
+    "telegramRecipients": "معرّفات محادثات المستلمين",
+    "telegramHowTo": "أرسل /start إلى بوت EMP Cloud مباشرة أو في مجموعة. الصق المعرّف الذي يصلك هنا. يمكن إضافة عدة معرّفات.",
+    "added": "تمت الإضافة",
+    "telegramIdPlaceholder": "مثل 123456789 أو -1001234567890",
+    "telegramSendTest": "إرسال تقرير تجريبي",
+    "telegramSendTestHelp": "يرسل التقرير الفعلي لآخر يوم مكتمل إلى جميع المحادثات أعلاه، حتى عند تعطيل التقرير اليومي.",
+    "telegramNeedChatId": "أضف معرّف محادثة أولًا، ثم أرسل تقريرًا تجريبيًا.",
+    "geofencesSummary": "إنشاء حدود جغرافية لتسجيل الحضور عبر الهاتف."
   },
   "kioskPin": {
     "backToBiometrics": "العودة إلى القياسات الحيوية",
@@ -2922,7 +3066,23 @@
     "errEnterEmail": "أدخل بريدًا إلكترونيًا للربط",
     "linkOrganization": "ربط مؤسسة",
     "errAddOrg": "فشل إضافة المؤسسة المرتبطة",
-    "errRemoveOrg": "فشل إزالة المؤسسة المرتبطة"
+    "errRemoveOrg": "فشل إزالة المؤسسة المرتبطة",
+    "howItWorks": "عرض طريقة العمل",
+    "securityGuidelines": "إرشادات أمان رمز PIN",
+    "recentActivity": "نشاط الوصول الأخير",
+    "activityUnavailable": "سجل الوصول غير متاح هنا.",
+    "whatItDoes": "ما الذي تفعله",
+    "livenessBenefitOne": "يميز الوجه الحقيقي من المزيف باستخدام اكتشاف الرمش والحركة",
+    "livenessBenefitTwo": "يساعد على منع الانتحال بالصور أو الفيديو",
+    "livenessBenefitThree": "يوصى به للبيئات عالية الأمان",
+    "addOrganization": "إضافة مؤسسة",
+    "noOrgsLinkedHint": "أضف مؤسسة للسماح لموظفيها بتسجيل الدخول إلى أجهزة الكشك الخاصة بك.",
+    "pinRuleTitle": "رمز PIN من 6 أرقام",
+    "pinRuleDescription": "استخدم رمز PIN آمنًا من 6 أرقام",
+    "privateRuleTitle": "حافظ على سريته",
+    "privateRuleDescription": "لا تشارك رمز PIN مع أي شخص",
+    "changeRuleTitle": "غيّره بانتظام",
+    "changeRuleDescription": "حدّث رمز PIN دوريًا"
   },
   "holidays": {
     "title": "العطلات",
@@ -3072,7 +3232,28 @@
     "yes": "نعم",
     "no": "لا",
     "editArticleTooltip": "تعديل المقال",
-    "deleteArticleTooltip": "حذف المقال"
+    "deleteArticleTooltip": "حذف المقال",
+    "categories": "الفئات",
+    "sortRecent": "الترتيب: الأحدث",
+    "gridView": "عرض شبكي",
+    "listView": "عرض القائمة",
+    "totalArticles": "إجمالي المقالات",
+    "publishedKnowledge": "المعرفة المنشورة",
+    "trendUnavailable": "الاتجاه غير متاح",
+    "totalViews": "إجمالي المشاهدات",
+    "acrossAllArticles": "عبر جميع المقالات",
+    "helpfulRate": "نسبة الفائدة",
+    "readerFeedback": "بناءً على آراء القراء",
+    "organizedKnowledge": "المعرفة المنظمة",
+    "overview": "نظرة عامة على قاعدة المعرفة",
+    "searchLongPlaceholder": "البحث عن مقالات أو كلمات مفتاحية أو أسئلة…",
+    "sortArticles": "ترتيب المقالات",
+    "sortMostViewed": "الترتيب: الأكثر مشاهدة",
+    "sortTitle": "الترتيب: العنوان",
+    "viewStyle": "طريقة عرض المقالات",
+    "unknownAuthor": "كاتب غير معروف",
+    "showingArticles": "المقالات {{start}}–{{end}} من {{total}}",
+    "goToPage": "الانتقال إلى الصفحة {{page}}"
   },
   "surveyRespond": {
     "title": "الاستطلاعات",
@@ -3179,7 +3360,17 @@
       "found": "تم العثور عليه",
       "damaged": "تالف",
       "updated": "تم التحديث"
-    }
+    },
+    "allCategories": "جميع الفئات",
+    "errorTitle": "تعذر تحميل لوحة الأصول",
+    "errorDescription": "تعذر تحميل أحدث البيانات. تحقق من الاتصال وحاول مجددًا.",
+    "categoryFilter": "تصفية فئات الأصول",
+    "categoryShare": "تمثل {{category}} نسبة {{percentage}}% من الأصول",
+    "showMoreCategories": "عرض فئات إضافية: {{count}}",
+    "noAssetsInCategory": "لا توجد أصول في هذه الفئة",
+    "assigneeSort": "ترتيب أبرز المستلمين",
+    "byAssets": "حسب الأصول",
+    "byName": "حسب الاسم"
   },
   "messageThread": {
     "presence": {
@@ -4085,7 +4276,11 @@
       "active": "نشطة",
       "inactive": "غير نشطة",
       "totalEmployees": "إجمالي الموظفين",
-      "mrr": "الإيرادات الشهرية المتكررة"
+      "mrr": "الإيرادات الشهرية المتكررة",
+      "subscribed": "المؤسسات المشتركة",
+      "licenses": "التراخيص المستخدمة / المشتراة",
+      "trials": "المؤسسات في الفترة التجريبية",
+      "paymentAttention": "مدفوعات تحتاج مراجعة"
     },
     "filters": {
       "search": "بحث",
@@ -4425,23 +4620,66 @@
       "inactive_two": "{{count}} غير نشط",
       "inactive_few": "{{count}} غير نشطين",
       "inactive_many": "{{count}} غير نشط",
-      "inactive_other": "{{count}} غير نشط"
+      "inactive_other": "{{count}} غير نشط",
+      "needsAttention": "تحتاج إلى اهتمام",
+      "totalSubscriptions": "إجمالي الاشتراكات",
+      "currentSubscriptions": "نشطة أو تجريبية: {{count}}",
+      "subscriptionHealth": "حالة الاشتراكات",
+      "activeTrial": "{{active}} نشطة · {{trial}} تجريبية",
+      "seatUsage": "{{used}} مستخدمة · {{available}} متاحة",
+      "attentionHint": "متأخرة أو معلقة أو موقوفة",
+      "noAttention": "لا توجد مشكلات حالية في الاشتراكات"
     },
     "charts": {
       "planTierDistribution": "توزيع مستويات الخطط",
       "subscriptionStatus": "حالة الاشتراك",
       "billingCycle": "دورة الفوترة",
       "seatUtilizationByTier": "استغلال المقاعد حسب مستوى الخطة",
-      "subscriptionChurn": "تسرّب الاشتراكات"
+      "subscriptionChurn": "تسرّب الاشتراكات",
+      "statusDescription": "الحالة الحالية للمحفظة حسب حالة الاشتراك.",
+      "statusAria": "توزيع حالات {{count}} اشتراكات",
+      "planCapacity": "توزيع الخطط وسعة المقاعد",
+      "planCapacityDescription": "قارن الاعتماد واستخدام المقاعد المرخصة حسب الخطط النشطة.",
+      "billingCycleDescription": "وتيرة تجديد الاشتراكات النشطة والتجريبية.",
+      "churnDescription": "الاشتراكات الملغاة خلال آخر 12 شهرًا.",
+      "churnAria": "الاشتراكات الملغاة حسب الشهر"
     },
     "churn": {
-      "cancelledSeries": "الملغاة"
+      "cancelledSeries": "الملغاة",
+      "total": "الملغاة: {{count}}",
+      "error": "سجل الإلغاءات غير متاح مؤقتًا",
+      "emptyTitle": "لا توجد إلغاءات للاشتراكات",
+      "emptyDescription": "لم تسجل إلغاءات خلال آخر 12 شهرًا."
     },
     "seats": "{{used}} / {{total}} مقعد",
     "empty": {
       "noData": "لا توجد بيانات",
       "noTierData": "لا توجد بيانات للمستويات"
-    }
+    },
+    "actions": {
+      "refresh": "تحديث",
+      "retry": "إعادة المحاولة",
+      "manage": "إدارة الاشتراكات",
+      "review": "مراجعة الاشتراكات"
+    },
+    "subscriptionCount": "{{count}} اشتراك",
+    "total": "الإجمالي",
+    "current": "حالي",
+    "error": {
+      "title": "تعذر تحميل تحليلات الاشتراكات",
+      "description": "تحقق من الاتصال بالخادم وحاول مجددًا."
+    },
+    "overview": "نظرة عامة على الاشتراكات",
+    "insight": {
+      "attentionTitle": "تتطلب الاشتراكات متابعة",
+      "healthyTitle": "الاشتراكات بحالة جيدة",
+      "attentionBody": "هناك {{count}} اشتراكات تتطلب المراجعة. افتح الإدارة لمعالجة حالتها.",
+      "healthyBody": "جميع الاشتراكات الحالية نشطة أو تجريبية. الإلغاءات خلال آخر 12 شهرًا: {{count}}."
+    },
+    "planShare": "{{count}} اشتراكات · {{share}}% من الحالية",
+    "utilized": "مستخدمة",
+    "tierUtilizationAria": "استخدام مقاعد {{tier}}",
+    "availableSeats": "المتاح: {{count}}"
   },
   "systemNotifications": {
     "title": "إشعارات النظام",
@@ -5579,7 +5817,8 @@
       "categoryPlaceholder": "اختر الفئة",
       "expiryLabel": "تاريخ الانتهاء",
       "submit": "رفع",
-      "submitting": "جارٍ الرفع..."
+      "submitting": "جارٍ الرفع...",
+      "noCategories": "لا توجد فئات بعد. اطلب من مسؤول الموارد البشرية إضافة فئة."
     },
     "list": {
       "loading": "جارٍ تحميل مستنداتك...",
@@ -6912,7 +7151,10 @@
       "compliance": "الالتزام باتفاقية مستوى الخدمة",
       "resolvedWithinSla": "التذاكر التي تم حلها ضمن اتفاقية مستوى الخدمة",
       "compliant": "ملتزم",
-      "breached": "متجاوز"
+      "breached": "متجاوز",
+      "pending": "قيد الانتظار",
+      "resolved": "تم الحل",
+      "withinSla": "ضمن اتفاقية مستوى الخدمة"
     },
     "metrics": {
       "avgResolutionTime": "متوسط وقت الحل",
@@ -6962,7 +7204,10 @@
       "resolved": "تم الحل",
       "closed": "مغلقة",
       "reopened": "أُعيد فتحها"
-    }
+    },
+    "vsLastMonth": "مقارنة بالشهر الماضي",
+    "vsYesterday": "مقارنة بالأمس",
+    "dateRangeHelp": "فترة التقرير الحالية"
   },
   "ticketDetail": {
     "loading": "جارٍ تحميل التذكرة...",
@@ -7057,7 +7302,9 @@
     "empty": {
       "title": "لم تُرسل أي ملاحظات بعد",
       "description": "شارك آراءك مع الموارد البشرية بشكل مجهول.",
-      "submitCta": "إرسال ملاحظات"
+      "submitCta": "إرسال ملاحظات",
+      "filteredTitle": "لا توجد ملاحظات مطابقة",
+      "filteredDescription": "جرّب تعديل البحث أو عوامل التصفية."
     },
     "card": {
       "urgentBadge": "عاجل",
@@ -7073,15 +7320,46 @@
       "markUrgent": "وضع علامة عاجل",
       "cancel": "إلغاء",
       "save": "حفظ التغييرات",
-      "saving": "جارٍ الحفظ..."
+      "saving": "جارٍ الحفظ...",
+      "description": "حدّث ملاحظاتك قبل مراجعتها من الموارد البشرية."
     },
     "error": {
-      "updateFailed": "فشل تحديث الملاحظة"
+      "updateFailed": "فشل تحديث الملاحظة",
+      "loadTitle": "تعذر تحميل ملاحظاتك",
+      "loadFailed": "يرجى المحاولة مجددًا."
     },
     "pagination": {
       "summary": "الصفحة {{page}} من {{totalPages}} ({{total}} إجمالاً)",
       "previous": "السابق",
       "next": "التالي"
+    },
+    "stats": {
+      "total": "إجمالي الملاحظات",
+      "responded": "تم الرد",
+      "inReview": "قيد المراجعة",
+      "closed": "مغلقة"
+    },
+    "filters": {
+      "all": "الكل",
+      "responded": "تم الرد",
+      "inReview": "قيد المراجعة",
+      "closed": "مغلقة"
+    },
+    "filter": {
+      "searchPlaceholder": "ابحث في الملاحظات حسب الموضوع أو الرسالة...",
+      "allTime": "كل الوقت",
+      "last30Days": "آخر 30 يومًا",
+      "last90Days": "آخر 90 يومًا",
+      "lastYear": "العام الماضي",
+      "clear": "مسح عوامل التصفية",
+      "statusLabel": "تصفية الملاحظات حسب الحالة",
+      "searchLabel": "البحث في الملاحظات",
+      "dateLabel": "تصفية الملاحظات حسب التاريخ"
+    },
+    "actions": {
+      "submitFeedback": "إرسال ملاحظات",
+      "viewDetails": "عرض التفاصيل",
+      "hideDetails": "إخفاء التفاصيل"
     }
   },
   "feedbackDashboard": {
@@ -7182,7 +7460,9 @@
       "submitting": "جارٍ الإرسال..."
     },
     "error": {
-      "submitFailed": "فشل إرسال الملاحظات. يرجى المحاولة مرة أخرى."
+      "submitFailed": "فشل إرسال الملاحظات. يرجى المحاولة مرة أخرى.",
+      "titleRequired": "الموضوع مطلوب.",
+      "messageRequired": "الرسالة مطلوبة."
     },
     "category": {
       "workplace": "مكان العمل",
@@ -7361,16 +7641,30 @@
     "actions": {
       "addCategory": "إضافة فئة",
       "edit": "تعديل",
-      "delete": "حذف"
+      "delete": "حذف",
+      "deactivate": "إلغاء تنشيط الفئة"
     },
     "list": {
       "loading": "جارٍ تحميل الفئات...",
-      "empty": "لا توجد فئات بعد. أنشئ أول فئة لك."
+      "empty": "لا توجد فئات بعد. أنشئ أول فئة لك.",
+      "title": "فئات الأصول",
+      "assetsCount": "{{count}} أصول",
+      "resultCount": "الفئات الظاهرة: {{count}}",
+      "loadError": "تعذر تحميل الفئات",
+      "loadErrorHelp": "تحقق من الاتصال وحاول مجددًا.",
+      "noFilterMatches": "لا توجد فئات تطابق عوامل التصفية",
+      "noMatches": "غيّر عوامل التصفية أو أعد تعيينها.",
+      "emptyHelp": "أنشئ فئة لبدء تنظيم أصول الشركة.",
+      "noDescription": "لم يقدم وصف.",
+      "assetCountUnavailable": "عدد الأصول غير متاح"
     },
     "table": {
       "name": "الاسم",
       "description": "الوصف",
-      "actions": "الإجراءات"
+      "actions": "الإجراءات",
+      "status": "الحالة",
+      "caption": "فئات الأصول مع الأوصاف والأعداد والحالات والإجراءات",
+      "assetCount": "عدد الأصول"
     },
     "form": {
       "editTitle": "تعديل الفئة",
@@ -7398,6 +7692,55 @@
       "deactivated": "تم إلغاء تنشيط الفئة",
       "createFailed": "فشل في إضافة الفئة",
       "updateFailed": "فشل في تحديث الفئة"
+    },
+    "stats": {
+      "totalAssets": "إجمالي الأصول",
+      "totalCategories": "إجمالي الفئات",
+      "visibleCategories": "الفئات النشطة الظاهرة",
+      "acrossCategories": "عبر جميع الفئات",
+      "activeCategories": "الفئات النشطة",
+      "activeHelp": "متاحة للتخصيص",
+      "inactiveCategories": "الفئات غير النشطة",
+      "inactiveHelp": "متوقفة أو غير متاحة",
+      "noInactive": "لا توجد فئات غير نشطة",
+      "statusUnavailable": "بيانات الحالة غير متاحة"
+    },
+    "filters": {
+      "allStatuses": "جميع الحالات",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "reset": "إعادة تعيين",
+      "label": "عوامل تصفية الفئات",
+      "searchLabel": "البحث عن فئات",
+      "searchPlaceholder": "البحث عن الفئات بالاسم أو الوصف…",
+      "statusLabel": "تصفية حسب الحالة",
+      "sortLabel": "ترتيب الفئات",
+      "sortAscending": "الترتيب: من A إلى Z",
+      "sortDescending": "الترتيب: من Z إلى A"
+    },
+    "view": {
+      "table": "عرض الجدول",
+      "grid": "عرض شبكي",
+      "label": "خيارات العرض"
+    },
+    "selection": {
+      "selectCategory": "تحديد {{name}}",
+      "selectPage": "تحديد جميع الفئات في هذه الصفحة"
+    },
+    "status": {
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "unavailable": "الحالة غير متاحة"
+    },
+    "pagination": {
+      "perPage": "لكل صفحة",
+      "previous": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "summary": "الفئات {{start}}–{{end}} من {{total}}"
+    },
+    "summaryError": {
+      "title": "إجماليات الأصول غير متاحة مؤقتًا",
+      "description": "إدارة الفئات متاحة، لكن أعداد الأصول غير متاحة حاليًا."
     }
   },
   "myAssets": {
@@ -7630,5 +7973,380 @@
     "light": "فاتح",
     "dark": "داكن",
     "system": "النظام"
+  },
+  "interfaceText": {
+    "empAiYourHrAssistant": "EMP AI — مساعد الموارد البشرية",
+    "hiThere": "مرحبًا!",
+    "howCanIHelpYouToday": "كيف يمكنني مساعدتك اليوم؟",
+    "enableDesktopAlertsForNewMessages": "تفعيل تنبيهات سطح المكتب للرسائل الجديدة",
+    "desktopAlertsAreBlockedEnableThemInYour": "تنبيهات سطح المكتب محظورة. فعّلها من إعدادات الموقع في المتصفح.",
+    "size": "الحجم",
+    "recordsAPaymentForTheFullOutstandingAmount": "يسجل دفعة بكامل المبلغ المستحق",
+    "against": "مقابل",
+    "empBillingWillFlipTheStatusToPaid": ". سيغيّر emp-billing الحالة إلى مدفوع ويبلغ العميل إذا كان البريد مهيأ.",
+    "someOrganizationAnalyticsCouldNotBeLoadedExisting": "تعذر تحميل بعض تحليلات المؤسسات. قد تكون البيانات غير مكتملة.",
+    "licenseUtilization": "استخدام التراخيص",
+    "acrossCurrentSubscriptions": "عبر الاشتراكات الحالية",
+    "assignedOf": "مخصصة من",
+    "purchased": "مشتراة",
+    "monthlySubscriptionValue": "قيمة الاشتراكات الشهرية",
+    "currentPlansSeparatedByBillingCurrency": "الخطط الحالية حسب عملة الفوترة",
+    "unpaid": "غير مدفوع",
+    "paymentAnalyticsUnavailable": "تحليلات الدفع غير متاحة",
+    "withFreePlans": "بخطط مجانية",
+    "renewWithin30Days": "تتجدد خلال 30 يومًا",
+    "portfolioMix": "توزيع المحفظة",
+    "plansAndSubscriptionHealth": "الخطط وحالة الاشتراكات",
+    "plans": "الخطط",
+    "allPlans": "جميع الخطط",
+    "allLifecycleStates": "جميع حالات دورة الحياة",
+    "needsSubscriptionAttention": "اشتراكات تحتاج متابعة",
+    "allPaymentStates": "جميع حالات الدفع",
+    "unpaid50cc1": "غير مدفوع",
+    "unpaidOrOverdue": "غير مدفوع أو متأخر",
+    "noInvoice": "لا توجد فاتورة",
+    "billingNotConfigured": "الفوترة غير مهيأة",
+    "billingUnavailable": "الفوترة غير متاحة",
+    "licenses": "التراخيص",
+    "plansModules": "الخطط والوحدات",
+    "monthlyCharge": "الرسم الشهري",
+    "payment": "الدفع",
+    "renewal": "التجديد",
+    "accessActions": "الوصول والإجراءات",
+    "used": "% مستخدم",
+    "currentModule": "الوحدة الحالية",
+    "outstanding": "مستحق",
+    "nextRenewal": "التجديد القادم",
+    "noRenewal": "لا يوجد تجديد",
+    "contact": "التواصل",
+    "billingCurrency": "عملة الفوترة",
+    "unpaidInvoices": "الفواتير غير المدفوعة",
+    "latestInvoice": "آخر فاتورة",
+    "monthlyCharged2346": "الرسم الشهري",
+    "periodRenewal": "الفترة / التجديد",
+    "thisOrganizationHasNoSubscriptions": "لا توجد اشتراكات لهذه المؤسسة.",
+    "loadingSubscriptionAnalytics": "جارٍ تحميل تحليلات الاشتراكات",
+    "askQuestionsAboutYourLiveHrData": "اطرح أسئلة حول بيانات الموارد البشرية الحالية",
+    "chatHistory": "سجل المحادثات",
+    "loadingChatHistory": "جارٍ تحميل سجل المحادثات…",
+    "howCanIHelp": "كيف يمكنني المساعدة؟",
+    "getQuickAnswersFromAttendanceLeavePayrollAnd": "احصل على إجابات من بيانات الحضور والإجازات والرواتب والإنتاجية المسموح لك بعرضها.",
+    "answersAreLimitedToDataYouReAuthorized": "تقتصر الإجابات على البيانات المصرح لك بالوصول إليها.",
+    "renameConversation": "إعادة تسمية المحادثة",
+    "chooseAClearTitleForThisChat": "اختر عنوانًا واضحًا لهذه المحادثة.",
+    "conversationTitle": "عنوان المحادثة",
+    "aConversationTitleIsRequired": "عنوان المحادثة مطلوب.",
+    "soFar": "(حتى الآن)",
+    "clearSelection": "مسح التحديد",
+    "selectAll": "تحديد الكل (",
+    "visible": "ظاهرة)",
+    "noEmployeesMatch": "لا يوجد موظفون يطابقون «",
+    "scheduleMonth": "شهر الجدول",
+    "shiftLegend": "دليل الورديات",
+    "organizationAccessIsPaymentRestricted": "وصول المؤسسة مقيد بسبب الدفع",
+    "reviewAndPayTheOverdueInvoiceBelowOther": "راجع الفاتورة المتأخرة أدناه وادفعها. تبقى الصفحات الأخرى غير متاحة حتى تأكيد الدفع.",
+    "invoiceNumber": "رقم الفاتورة",
+    "issueDate": "تاريخ الإصدار",
+    "lineItems": "بنود الفاتورة",
+    "qty": "الكمية",
+    "subtotal": "المجموع الفرعي",
+    "tax": "الضريبة",
+    "amountDue": "المبلغ المستحق",
+    "paymentRequired": "الدفع مطلوب",
+    "accessFor": "الوصول لـ",
+    "isRestrictedBecauseAnInvoiceIsOverdue": "مقيد بسبب فاتورة متأخرة.",
+    "openBilling": "فتح الفوترة",
+    "newConversation": "محادثة جديدة",
+    "startANewConversationAbove": "ابدأ محادثة جديدة أعلاه",
+    "basicMode": "الوضع الأساسي",
+    "iCanAnswerQuestionsAboutLeaveAttendancePolicies": "يمكنني الإجابة عن الإجازات والحضور والسياسات والعطلات وغيرها.",
+    "aiHrAssistant": "مساعد الموارد البشرية بالذكاء الاصطناعي",
+    "getInstantAnswersToYourHrQuestionsAsk": "احصل على إجابات فورية حول الإجازات والحضور والسياسات والعطلات.",
+    "startAConversation": "بدء محادثة",
+    "alsoReInviteAlreadyActivatedEmployees": "إعادة دعوة الموظفين المفعّلين أيضًا",
+    "existingUsersWillReceiveAFreshLinkClicking": "سيحصل المستخدمون الحاليون على رابط جديد. النقر عليه يعيد تعيين كلمة المرور.",
+    "headsUp": "تنبيه:",
+    "everyActiveEmployeeWillReceiveAFreshInvitation": "سيحصل كل موظف نشط على دعوة جديدة. ستُستبدل كلمة المرور عند النقر على الرابط.",
+    "existingEmployeeDetectedNameAndRoleAreLocked": "تم العثور على موظف حالي: الاسم والدور مقفلان. الإرسال يعيد إرسال الدعوة.",
+    "invitation": "دعوة",
+    "waitingToBeAccepted": "بانتظار القبول",
+    "noPendingInvitations": "لا توجد دعوات معلقة.",
+    "invited": "تمت الدعوة",
+    "resend": "إعادة الإرسال",
+    "bulkUpdatePreview": "معاينة التحديث الجماعي",
+    "rowsParsedFromFile": "صفوف مقروءة من الملف",
+    "unchanged": "دون تغيير،",
+    "editTheExportedCsvChangeValuesAndUpload": "عدّل ملف CSV المصدّر وارفعه. يحدد عمود ID كل موظف.",
+    "applyUpdates": "تطبيق التحديثات",
+    "emailIsTheUserSLoginChangingIt": "البريد هو معرّف الدخول. تغييره ينهي الجلسة الحالية ويبلغ العنوانين القديم والجديد.",
+    "dateOfJoining": "تاريخ الانضمام",
+    "address": "العنوان",
+    "setANewPasswordForThisEmployeeThey": "عيّن كلمة مرور جديدة للدخول القادم. شاركها مع الموظف بأمان.",
+    "thisWillRevokeTheirAccessImmediatelyYouCan": "؟ سيُلغى الوصول فورًا. يمكنك إعادة تفعيله لاحقًا من إدارة المستخدمين.",
+    "currentAverage": "المتوسط الحالي",
+    "day1": "اليوم 1",
+    "day7": "اليوم 7",
+    "day14": "اليوم 14",
+    "day21": "اليوم 21",
+    "day30": "اليوم 30",
+    "creditBalance": "إضافة رصيد",
+    "creditDebitCompOffBalance": "إضافة / خصم رصيد الراحة التعويضية",
+    "manuallyGrantDaysToAnEmployeeSComp": "امنح أيام راحة تعويضية للموظف. استخدم رقمًا سالبًا للخصم.",
+    "positiveToCreditNegativeToDebit": "موجب للإضافة وسالب للخصم.",
+    "leaveCalendar": "تقويم الإجازات",
+    "viewApprovedLeavesAcrossYourOrganization": "عرض الإجازات المعتمدة في المؤسسة.",
+    "loadingCalendar": "جارٍ تحميل التقويم…",
+    "more": "المزيد",
+    "extra": "إضافية",
+    "leaveConfiguration": "إعدادات الإجازات",
+    "fiscalYearStartMonth": "شهر بداية السنة المالية",
+    "sessionsRun": "تمتد الفترات من",
+    "yyyy1DefaultAprilIndianFiscalYear": "السنة+1. الافتراضي: أبريل (السنة المالية الهندية).",
+    "currentFiscalYear": "السنة المالية الحالية:",
+    "leaveTypes": "أنواع الإجازات",
+    "addType": "إضافة نوع",
+    "color": "اللون",
+    "annualQuotaDays": "الحصة السنوية (أيام)",
+    "aDefaultPolicyWillBeCreatedWithThis": "ستُنشأ سياسة افتراضية بهذه الحصة.",
+    "encashable": "قابلة للصرف نقدًا",
+    "requiresApproval": "تتطلب الموافقة",
+    "allowedDuringProbation": "مسموح بها أثناء فترة التجربة",
+    "withinFiscalYearCarryForwardAcrossQuartersMonths": "يُضبط ترحيل الأيام بين الأشهر أو الأرباع ضمن السنة لكل سياسة في علامة سياسات الإجازات.",
+    "properties": "الخصائص",
+    "approval": "الموافقة",
+    "leavePolicies": "سياسات الإجازات",
+    "addPolicy": "إضافة سياسة",
+    "policyName": "اسم السياسة",
+    "annualQuota": "الحصة السنوية",
+    "accrualType": "نوع الاستحقاق",
+    "annualFullQuotaUpFront": "سنوي (الحصة كاملة مقدمًا)",
+    "monthly112EachMonth": "شهري (1/12 كل شهر)",
+    "quarterly14EachQuarter": "ربع سنوي (1/4 كل ربع)",
+    "applicableAfterMonths": "تطبق بعد (أشهر)",
+    "minDaysBeforeApplication": "الحد الأدنى للأيام قبل الطلب",
+    "applicableTo": "تطبق على",
+    "everyone": "الجميع",
+    "femaleOnly": "الإناث فقط",
+    "maleOnly": "الذكور فقط",
+    "otherOnly": "آخر فقط",
+    "restrictsWhoSeesAndCanApplyForThis": "يحدد من يمكنه عرض الإجازة وطلبها، مثل الأمومة للإناث فقط.",
+    "carryForwardUnusedDaysWithinTheYear": "ترحيل الأيام غير المستخدمة داخل السنة",
+    "whenOnUnusedDaysFromOnePeriodQuarter": "عند التفعيل تنتقل الأيام المتبقية للفترة التالية. عند التعطيل تنتهي بنهاية الفترة. لا يؤثر على الاستحقاق السنوي.",
+    "quota": "الحصة",
+    "accrual": "الاستحقاق",
+    "carry": "الترحيل",
+    "applicable": "المستفيدون",
+    "noPoliciesConfigured": "لا توجد سياسات مهيأة",
+    "cumulative": "تراكمي",
+    "resets": "يعاد تعيينه",
+    "employeeLeaves": "إجازات الموظفين",
+    "bulkGrant": "منح جماعي",
+    "adjust": "تعديل",
+    "changesAreAuditLogged": "· تُسجل التغييرات في سجل التدقيق",
+    "allocated": "المخصص",
+    "used02c0e": "المستخدم",
+    "storedRowSays": "القيمة المخزنة",
+    "effectiveAllocationDerivedFrom": "؛ التخصيص الفعلي مشتق من",
+    "usedce078": "مستخدم.",
+    "extraDaysGrantedAddedToAllocation": "أيام إضافية ممنوحة (تضاف للتخصيص)",
+    "useAPositiveValueToGrantBonusDays": "استخدم قيمة موجبة لمنح أيام إضافية وسالبة لسحب أيام مُنحت سابقًا.",
+    "usedSoFarAdvancedUseSparingly": "المستخدم حتى الآن (متقدم — استخدم بحذر)",
+    "resetUsedTo0": "تصفير الأيام المستخدمة",
+    "bulkGrantLeaves": "منح إجازات جماعيًا",
+    "applyAPositiveOrNegativeDeltaToSelected": "طبّق زيادة أو خصمًا على موظفين محددين لنوع إجازة واحد.",
+    "daysDelta": "تغيير الأيام",
+    "selectEmployees": "تحديد الموظفين (",
+    "noEmployeesOnThisPage": "لا يوجد موظفون في هذه الصفحة.",
+    "empCloudSetup": "إعداد EMP Cloud",
+    "step": "الخطوة",
+    "complete": "% مكتمل",
+    "finishSetup": "إنهاء الإعداد",
+    "companyLogo": "شعار الشركة",
+    "dragDropYourLogoHereOrClickTo": "اسحب الشعار هنا أو انقر لاختياره",
+    "selectTheDepartmentsYouWantToCreateYou": "حدد الأقسام التي تريد إنشاءها. يمكنك إضافة المزيد لاحقًا.",
+    "inviteYourTeamMembersByEmailTheyWill": "ادعُ فريقك بالبريد للانضمام إلى المؤسسة.",
+    "addAnotherPerson": "إضافة شخص آخر",
+    "noModulesAvailableAtTheMoment": "لا توجد وحدات متاحة حاليًا.",
+    "youCanSubscribeToModulesLaterFromThe": "يمكنك الاشتراك لاحقًا من صفحة الوحدات.",
+    "chooseTheModulesYourOrganizationNeedsThenSet": "اختر الوحدات المطلوبة ومستوى الخطة وعدد التراخيص.",
+    "selectAtLeastOneModuleToContinueThis": "حدد وحدة واحدة على الأقل للمتابعة. لا يمكن تخطي هذه الخطوة.",
+    "skipTrialStartPaidSubscriptionImmediately": "تخطي التجربة — بدء اشتراك مدفوع فورًا",
+    "whenCheckedSubscriptionsAreActivatedRightAwayAnd": "عند التحديد تُفعّل الاشتراكات فورًا وتُصدر فاتورة لكل وحدة. وإلا تحصل على تجربة مجانية لمدة 14 يومًا.",
+    "licensesSeats": "التراخيص (المقاعد)",
+    "defaultLeaveTypes": "أنواع الإجازات الافتراضية",
+    "setUpTheStandardLeaveTypesForYour": "أعدّ أنواع الإجازات القياسية. يمكنك تخصيصها لاحقًا.",
+    "daysYr": "أيام/سنة",
+    "defaultWorkShift": "وردية العمل الافتراضية",
+    "setUpTheDefaultWorkingHoursForYour": "أعدّ ساعات العمل الافتراضية لفريقك.",
+    "workDays": "أيام العمل",
+    "importUsersFromExcelCsv": "استيراد مستخدمين من Excel / CSV",
+    "invalid": "غير صالحة",
+    "importingUsersPleaseWait": "جارٍ استيراد المستخدمين… يرجى الانتظار.",
+    "importedSuccessfully": "تم استيرادهم بنجاح.",
+    "newDepartmentsCreated": "الأقسام الجديدة المنشأة (",
+    "newLocationsCreated": "المواقع الجديدة المنشأة (",
+    "skipped": "تم التخطي",
+    "withErrors": "بأخطاء:",
+    "validUser": "مستخدمون صالحون",
+    "manageYourOrganizationSTeamMembers": "إدارة أعضاء فريق مؤسستك.",
+    "importUsers": "استيراد مستخدمين",
+    "sendInvite": "إرسال دعوة",
+    "selectDepartment": "تحديد القسم",
+    "noManagerTopLevel": "بلا مدير (المستوى الأعلى)",
+    "noUsersFound": "لم يُعثر على مستخدمين"
+  },
+  "interfaceAttributes": {
+    "empAiYourHrAssistantDragToMove": "EMP AI — مساعد الموارد البشرية (اسحب للنقل)",
+    "openFullPage": "فتح الصفحة الكاملة",
+    "askMeAnything": "اسألني أي شيء…",
+    "fontSize": "حجم الخط",
+    "fontSizeSelectTextFirst": "حجم الخط — حدد النص أولًا",
+    "openChatHistory": "فتح سجل المحادثات",
+    "closeChatHistoryOverlay": "إغلاق طبقة سجل المحادثات",
+    "closeChatHistory": "إغلاق سجل المحادثات",
+    "downloadResponseAsPdf": "تنزيل الرد بصيغة PDF",
+    "askAboutAttendanceLeavePayrollOrProductivity": "اسأل عن الحضور أو الإجازات أو الرواتب أو الإنتاجية…",
+    "messageHrAssistant": "مراسلة مساعد الموارد البشرية",
+    "stopResponse": "إيقاف الرد",
+    "closeRenameConversation": "إغلاق إعادة التسمية",
+    "deleteConversation": "حذف المحادثة؟",
+    "nameEmailCode": "الاسم، البريد، الرمز",
+    "searchByNameEmployeeCodeOrEmail": "البحث بالاسم أو رمز الموظف أو البريد",
+    "nameEmployeeCodeOrEmail": "الاسم أو رمز الموظف أو البريد",
+    "minimizeAssistant": "تصغير المساعد",
+    "typeYourMessage": "اكتب رسالتك…",
+    "rotateTokenAndReSendInvitationEmail": "تجديد الرمز وإعادة إرسال الدعوة",
+    "directoryActions": "إجراءات الدليل",
+    "reEnterPassword": "أعد إدخال كلمة المرور",
+    "eGYearEndCarryForward": "مثل ترحيل نهاية السنة",
+    "deactivateThisLeaveType": "إلغاء تنشيط نوع الإجازة؟",
+    "deleteThisLeavePolicy": "حذف سياسة الإجازة؟",
+    "changeFiscalYear": "تغيير السنة المالية؟",
+    "ifCheckedEmployeesStillOnProbationCanApply": "عند التحديد يمكن للموظفين في التجربة طلب هذه الإجازة.",
+    "deactivateDataPreserved": "إلغاء التنشيط (مع حفظ البيانات)",
+    "reactivate": "إعادة التنشيط",
+    "searchByNameEmailCode": "البحث بالاسم أو البريد أو الرمز…",
+    "employeesPerPage": "الموظفون لكل صفحة",
+    "eGJoinedMidYearCorrectionPerformanceBonus": "مثل تعديل انضمام منتصف السنة أو مكافأة أداء…",
+    "resetUsedTo0ForThisFiscalYear": "تصفير المستخدم لهذه السنة المالية؟",
+    "eGQ3MoraleBumpForEngineering": "مثل حافز الربع الثالث لفريق الهندسة",
+    "companyLogoPreview": "معاينة شعار الشركة",
+    "addCustomDepartment": "إضافة قسم مخصص…",
+    "searchByNameEmailOrEmployeeCode": "البحث بالاسم أو البريد أو رمز الموظف…"
+  },
+  "interfaceMessages": {
+    "enterTheLinkUrlHttps": "أدخل رابط URL ‏(https://…)",
+    "organizationAccessControlsUpdated": "تم تحديث ضوابط وصول المؤسسة",
+    "trialEnds": "تنتهي التجربة",
+    "autoRenewOn": "التجديد التلقائي مفعّل",
+    "autoRenewOff": "التجديد التلقائي معطل",
+    "creatingPdf": "جارٍ إنشاء PDF…",
+    "startsAHandsFreeConversationYourSpeechIs": "يبدأ محادثة صوتية. يُرسل كلامك وتُقرأ الإجابة بصوت عالٍ.",
+    "voiceModeRequiresTheLatestChromeOrEdge": "يتطلب الوضع الصوتي أحدث إصدار من Chrome أو Edge.",
+    "couldNotConfirmThePaypalPaymentPleaseContact": "تعذر تأكيد دفعة PayPal. اتصل بالدعم.",
+    "checkPaymentStatus": "التحقق من حالة الدفع",
+    "couldNotLoadRazorpayCheckYourNetworkAnd": "تعذر تحميل Razorpay. تحقق من الاتصال وحاول مجددًا.",
+    "paymentSuccessfulTheInvoiceHasBeenMarkedPaid": "نجح الدفع. تم تحديد الفاتورة كمدفوعة.",
+    "couldNotVerifyPaymentPleaseContactSupport": "تعذر التحقق من الدفع. اتصل بالدعم.",
+    "thisPaymentMethodIsnTConfiguredYetTry": "طريقة الدفع غير مهيأة. جرّب بوابة أخرى.",
+    "paymentServiceUnavailable": "خدمة الدفع غير متاحة",
+    "theOverduePaymentIsStillPending": "لا يزال الدفع المتأخر معلقًا.",
+    "paymentConfirmedOrganizationAccessHasBeenRestored": "تم تأكيد الدفع واستعادة الوصول للمؤسسة.",
+    "openBillingToReviewTheOverdueInvoiceAnd": "افتح الفوترة وادفع الفاتورة المتأخرة. سيُستعاد الوصول بعد التأكيد.",
+    "pleaseContactYourOrganizationAdministratorOnlyAnAuthorized": "اتصل بمسؤول المؤسسة. وحده مسؤول فوترة مخوّل يمكنه تسوية الفاتورة.",
+    "aiPoweredHrAssistantWithRealTimeData": "مساعد موارد بشرية بالذكاء الاصطناعي وبيانات مباشرة. للحالات المعقدة اتصل بفريق الموارد البشرية.",
+    "basicHrAssistantForComplexIssuesContactYour": "مساعد موارد بشرية أساسي. للحالات المعقدة اتصل بفريق الموارد البشرية.",
+    "invitationResent": "أعيد إرسال الدعوة.",
+    "invitationSent": "أُرسلت الدعوة.",
+    "inviteAllEmployees": "دعوة جميع الموظفين",
+    "inviteAllUnactivatedEmployees": "دعوة جميع الموظفين غير المفعّلين",
+    "thisSendsAFreshInvitationEmailToEvery": "يرسل دعوة جديدة لكل موظف نشط، حتى من عيّن كلمة مرور. عند فتح الرابط تُستبدل كلمة المرور بالجديدة المختارة.",
+    "thisSendsAnInvitationEmailToEveryActive": "يدعو الموظفين النشطين دون كلمة مرور. يتم تخطي من لديهم دعوة معلقة.",
+    "inviting": "جارٍ إرسال الدعوات…",
+    "sendInvitations": "إرسال الدعوات",
+    "resendInvite": "إعادة إرسال الدعوة",
+    "passwordResetAndCopiedToClipboard": "أعيد تعيين كلمة المرور ونسخها",
+    "passwordResetShareSecurely": "أعيد تعيين كلمة المرور — شاركها بأمان",
+    "applyAdjustment": "تطبيق التعديل",
+    "manageSettingsTypesPoliciesAndEmployeeBalances": "إدارة الإعدادات والأنواع والسياسات وأرصدة الموظفين.",
+    "initializing": "جارٍ التهيئة…",
+    "initializeBalances": "تهيئة الأرصدة",
+    "allUsersAlreadyHaveBalanceRowsForEvery": "توجد أرصدة لكل المستخدمين والسياسات النشطة. لم تُنشأ سجلات جديدة.",
+    "saveSettings": "حفظ الإعدادات",
+    "applying": "جارٍ التطبيق…",
+    "pleaseSelectAtLeastOneModuleToContinue": "حدد وحدة واحدة على الأقل للمتابعة.",
+    "pleaseUploadAnImageFilePngJpgWebp": "ارفع صورة بصيغة PNG أو JPG أو WebP أو SVG.",
+    "logoMustBe2MbOrSmaller": "يجب ألا يتجاوز الشعار 2 ميغابايت.",
+    "lessOptions": "خيارات أقل",
+    "moreOptions": "خيارات أكثر"
+  },
+  "richTextEditor": {
+    "small": "صغير",
+    "normal": "عادي",
+    "medium": "متوسط",
+    "large": "كبير",
+    "huge": "كبير جدًا",
+    "bold": "عريض",
+    "italic": "مائل",
+    "underline": "مسطر",
+    "headingOne": "عنوان 1",
+    "headingTwo": "عنوان 2",
+    "bulletList": "قائمة نقطية",
+    "numberedList": "قائمة مرقمة",
+    "insertLink": "إدراج رابط",
+    "clearFormatting": "مسح التنسيق",
+    "editorLabel": "محرر النص المنسق"
+  },
+  "accessibleActions": {
+    "collapse": "طي",
+    "expand": "توسيع",
+    "stopVoice": "إيقاف الوضع الصوتي",
+    "startVoice": "بدء الوضع الصوتي",
+    "startHandsfree": "بدء محادثة صوتية دون استخدام اليدين",
+    "voiceRequires": "يتطلب الوضع الصوتي Chrome أو Edge محدثًا",
+    "collapseTimeline": "طي المخطط الزمني",
+    "expandTimeline": "توسيع المخطط الزمني",
+    "hideTimeline": "إخفاء المخطط الزمني",
+    "showTimeline": "عرض المخطط الزمني",
+    "cancelInvitation": "إلغاء الدعوة؟"
+  },
+  "dynamicText": {
+    "openName": "فتح {{name}}",
+    "renameName": "إعادة تسمية {{name}}",
+    "deleteName": "حذف {{name}}",
+    "removeConversation": "ستُزال «{{name}}» وسجل رسائلها من قائمة المحادثات.",
+    "moreActions": "إجراءات إضافية لـ {{name}}",
+    "openChat": "فتح محادثة مع {{name}}",
+    "conversation": "محادثة",
+    "untitledChat": "محادثة بلا عنوان",
+    "providerClaude": "استدلال وتحليل متقدم بنماذج Claude",
+    "providerOpenai": "نماذج GPT-4o وGPT-4 Turbo من OpenAI",
+    "providerGemini": "نماذج Gemini Pro وFlash من Google",
+    "providerDeepseek": "نماذج استدلال اقتصادية من DeepSeek",
+    "providerGroq": "استدلال سريع بأجهزة Groq LPU",
+    "providerOllama": "تشغيل النماذج محليًا مع Ollama دون مفتاح API",
+    "providerCompatible": "مزود بنقطة وصول API متوافقة مع OpenAI"
+  },
+  "fallbackLabels": {
+    "noAdminEmail": "لا يوجد بريد للمسؤول",
+    "preparingAnswer": "جارٍ إعداد الإجابة…",
+    "deleteEmployeeFailed": "تعذر حذف الموظف",
+    "noDepartment": "بلا قسم"
+  },
+  "contextText": {
+    "cancelInvitation": "إلغاء الدعوة إلى {{email}}؟",
+    "fiscalYearDescription": "السنة المالية {{year}} — إدارة الإعدادات والأنواع والسياسات والأرصدة.",
+    "balancesInitialized": "سجلات الأرصدة المنشأة: {{count}}",
+    "applyEmployees": "تطبيق على الموظفين: {{count}}",
+    "step": "الخطوة {{step}}"
+  },
+  "demoSso": {
+    "title": "عرض EmpCloud التجريبي",
+    "invalid": "رابط العرض التجريبي غير صالح. شغّل العرض مجددًا.",
+    "expired": "انتهت صلاحية الرابط أو استُخدم سابقًا. شغّل العرض مجددًا.",
+    "signIn": "الانتقال لتسجيل الدخول",
+    "switchAccount": "أنت مسجل الدخول باسم {{email}}. هل تريد التبديل إلى حساب العرض المشترك؟",
+    "continue": "المتابعة إلى العرض التجريبي",
+    "signingIn": "جارٍ تسجيل الدخول إلى العرض…"
   }
 }

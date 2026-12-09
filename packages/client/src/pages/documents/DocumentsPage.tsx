@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useState, useCallback } from "react";
@@ -558,7 +559,7 @@ export default function DocumentsPage() {
                         </td>
                         <td className="px-4 py-2.5">
                           <span className={`text-sm font-medium ${isExpired ? "text-red-600 dark:text-red-400" : "text-orange-600 dark:text-orange-400"}`}>
-                            {isExpired ? t("documents.page.expiredPrefix") + " " : ""}{new Date(doc.expires_at).toLocaleDateString()}
+                            {isExpired ? t("documents.page.expiredPrefix") + " " : ""}{new Date(doc.expires_at).toLocaleDateString(getFormattingLocale())}
                           </span>
                         </td>
                         <td className="px-4 py-2.5">
@@ -748,7 +749,7 @@ export default function DocumentsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <span className={`text-sm ${getExpiryClass(doc.expires_at)}`}>
-                          {doc.expires_at ? new Date(doc.expires_at).toLocaleDateString() : "--"}
+                          {doc.expires_at ? new Date(doc.expires_at).toLocaleDateString(getFormattingLocale()) : "--"}
                         </span>
                       </td>
                       <td className="px-4 py-3">

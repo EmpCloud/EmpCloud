@@ -1,3 +1,6 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -105,14 +108,14 @@ const EMPTY_POLICY = {
   period_carry_forward: false,
 };
 
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
+function localizedMonths() {
+  return Array.from({ length: 12 }, (_, month) => new Intl.DateTimeFormat(getFormattingLocale(), { month: "long" }).format(new Date(2026, month, 1)));
+}
 
 type TabKey = "types" | "policies" | "employees" | "settings";
 
 export default function LeaveTypesPage() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [tab, setTab] = useState<TabKey>("settings");
@@ -296,11 +299,11 @@ export default function LeaveTypesPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Leave Configuration</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground"><LocalizedText translationKey="interfaceText.leaveConfiguration" /></h1>
           <p className="text-muted-foreground mt-1">
             {orgConfig
-              ? `Fiscal year ${orgConfig.fiscal_year_label_current} — manage settings, types, policies, and employee balances.`
-              : "Manage settings, types, policies, and employee balances."}
+              ? translateLabel("contextText.fiscalYearDescription", { year: orgConfig.fiscal_year_label_current })
+              : translateLabel("interfaceMessages.manageSettingsTypesPoliciesAndEmployeeBalances")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -310,7 +313,7 @@ export default function LeaveTypesPage() {
             className="flex items-center gap-2 bg-muted text-foreground px-4 py-2 rounded-md text-[13px] font-medium hover:bg-muted disabled:opacity-50"
           >
             <Settings2 className="h-4 w-4" />
-            {initBalances.isPending ? "Initializing..." : "Initialize Balances"}
+            {initBalances.isPending ? translateLabel("interfaceMessages.initializing") : translateLabel("interfaceMessages.initializeBalances")}
           </button>
         </div>
       </div>
@@ -318,18 +321,18 @@ export default function LeaveTypesPage() {
       {initBalances.isSuccess && (
         <div className="mb-4 p-3 bg-green-50 text-green-700 rounded-md text-[13px]">
           {((initBalances.data as any)?.initialized ?? 0) > 0
-            ? `Balances initialized: ${(initBalances.data as any).initialized} record(s) created.`
-            : "All users already have balance rows for every active policy. No new records were created."}
+            ? translateLabel("contextText.balancesInitialized", { count: (initBalances.data as any).initialized })
+            : translateLabel("interfaceMessages.allUsersAlreadyHaveBalanceRowsForEvery")}
         </div>
       )}
 
       {/* ---- Tabs ---- */}
       <div className="flex border-b border-border mb-6 -mx-4 px-4 lg:mx-0 overflow-x-auto">
         {[
-          { key: "settings", label: "Settings", icon: Settings2 },
-          { key: "types", label: "Leave Types", icon: Layers },
-          { key: "policies", label: "Leave Policies", icon: CalendarIcon },
-          { key: "employees", label: "Employee Leaves", icon: Users },
+          { key: "settings", label: translateLabel("nav.settings"), icon: Settings2 },
+          { key: "types", label: translateLabel("interfaceText.leaveTypes"), icon: Layers },
+          { key: "policies", label: translateLabel("interfaceText.leavePolicies"), icon: CalendarIcon },
+          { key: "employees", label: translateLabel("interfaceText.employeeLeaves"), icon: Users },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.key;
@@ -403,9 +406,9 @@ export default function LeaveTypesPage() {
 
       <ConfirmDialog
         open={deleteTypeId !== null}
-        title="Deactivate this leave type?"
+        title={translateLabel("interfaceAttributes.deactivateThisLeaveType")}
         description="The data is preserved and you can reactivate later."
-        confirmText="Deactivate"
+        confirmText={translateLabel("common.deactivate")}
         variant="danger"
         loading={deleteType.isPending}
         onConfirm={() => deleteTypeId !== null && deleteType.mutate(deleteTypeId)}
@@ -414,9 +417,9 @@ export default function LeaveTypesPage() {
 
       <ConfirmDialog
         open={deletePolicyId !== null}
-        title="Delete this leave policy?"
+        title={translateLabel("interfaceAttributes.deleteThisLeavePolicy")}
         description="This action cannot be undone."
-        confirmText="Delete"
+        confirmText={translateLabel("common.delete")}
         variant="danger"
         loading={deletePolicy.isPending}
         onConfirm={() => deletePolicyId !== null && deletePolicy.mutate(deletePolicyId)}
@@ -438,6 +441,7 @@ function SettingsSection({
   isPending: boolean;
   onSave: (month: number) => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   const [pending, setPending] = useState<number | null>(null);
   // Confirm-dialog state (replaces window.confirm for changing the fiscal year).
   const [confirmFiscalChange, setConfirmFiscalChange] = useState(false);
@@ -445,27 +449,23 @@ function SettingsSection({
 
   return (
     <div className="bg-card rounded-lg border border-border p-4 max-w-2xl">
-      <h2 className="text-base font-semibold text-foreground mb-4">Organization Settings</h2>
+      <h2 className="text-base font-semibold text-foreground mb-4"><LocalizedText translationKey="settingsPage.header.title" /></h2>
       <div className="space-y-4">
         <div>
-          <label className="block text-[13px] font-medium text-foreground mb-1">
-            Fiscal Year Start Month
-          </label>
+          <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.fiscalYearStartMonth" /></label>
           <select
             value={month}
             onChange={(e) => setPending(Number(e.target.value))}
             className="w-full max-w-xs px-3 py-2 border border-border rounded-md text-[13px]"
           >
-            {MONTHS.map((m, i) => (
+            {localizedMonths().map((m, i) => (
               <option key={i + 1} value={i + 1}>
                 {m}
               </option>
             ))}
           </select>
-          <p className="text-xs text-muted-foreground mt-1">
-            Sessions run {MONTHS[month - 1]} YYYY –{" "}
-            {MONTHS[(month + 10) % 12]} YYYY+1. Default: April (Indian fiscal year).
-          </p>
+          <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.sessionsRun" />{" "}{localizedMonths()[month - 1]} YYYY –{" "}
+            {localizedMonths()[(month + 10) % 12]}{" "}<LocalizedText translationKey="interfaceText.yyyy1DefaultAprilIndianFiscalYear" /></p>
         </div>
         <div className="flex justify-end">
           <button
@@ -477,7 +477,7 @@ function SettingsSection({
             disabled={isPending || pending == null || pending === orgConfig?.fiscal_year_start_month}
             className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
           >
-            {isPending ? "Saving..." : "Save Settings"}
+            {isPending ? translateLabel("assetDetail.editModal.saving") : translateLabel("interfaceMessages.saveSettings")}
           </button>
         </div>
       </div>
@@ -485,7 +485,7 @@ function SettingsSection({
       {orgConfig && (
         <div className="mt-6 p-4 bg-muted rounded-md text-[13px] text-foreground">
           <div>
-            <span className="font-medium">Current fiscal year:</span>{" "}
+            <span className="font-medium"><LocalizedText translationKey="interfaceText.currentFiscalYear" /></span>{" "}
             {orgConfig.fiscal_year_label_current}
           </div>
         </div>
@@ -493,9 +493,9 @@ function SettingsSection({
 
       <ConfirmDialog
         open={confirmFiscalChange}
-        title="Change fiscal year?"
+        title={translateLabel("interfaceAttributes.changeFiscalYear")}
         description="Existing balance rows for the previous fiscal year remain in place; new initialization will use the new start month."
-        confirmText="Change"
+        confirmText={translateLabel("common.save")}
         variant="info"
         loading={isPending}
         onConfirm={() => {
@@ -529,6 +529,7 @@ function TypesSection(props: {
   updatePending: boolean;
   t: any;
 }) {
+  const translateLabel = useLocalizedLabels();
   const {
     loadingTypes, leaveTypes, showTypeForm, setShowTypeForm, editingType, setEditingType,
     typeForm, setTypeForm, typeFormError, onSubmit, onStartEdit, onDelete, onReactivate,
@@ -538,7 +539,7 @@ function TypesSection(props: {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Leave Types</h2>
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><LocalizedText translationKey="interfaceText.leaveTypes" /></h2>
         <button
           onClick={() => {
             setShowTypeForm(!showTypeForm);
@@ -547,8 +548,7 @@ function TypesSection(props: {
           }}
           className="flex items-center gap-1 text-sm text-brand-600 hover:text-brand-700 font-medium"
         >
-          <Plus className="h-4 w-4" /> Add Type
-        </button>
+          <Plus className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.addType" /></button>
       </div>
 
       {showTypeForm && (
@@ -560,8 +560,7 @@ function TypesSection(props: {
           )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Name <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="common.name" />{" "}<span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -572,8 +571,7 @@ function TypesSection(props: {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Code <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="positions.list.colCode" />{" "}<span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -585,7 +583,7 @@ function TypesSection(props: {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">Color</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.color" /></label>
               <input
                 type="color"
                 value={typeForm.color}
@@ -595,8 +593,7 @@ function TypesSection(props: {
             </div>
             {!editingType && (
               <div>
-                <label className="block text-[13px] font-medium text-foreground mb-1">
-                  Annual Quota (days) <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.annualQuotaDays" />{" "}<span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -610,13 +607,11 @@ function TypesSection(props: {
                   className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
                   required
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  A default policy will be created with this quota.
-                </p>
+                <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.aDefaultPolicyWillBeCreatedWithThis" /></p>
               </div>
             )}
             <div className="md:col-span-3">
-              <label className="block text-[13px] font-medium text-foreground mb-1">Description</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="holidays.description" /></label>
               <input
                 type="text"
                 value={typeForm.description}
@@ -631,30 +626,24 @@ function TypesSection(props: {
                   checked={typeForm.is_paid}
                   onChange={(e) => setTypeForm({ ...typeForm, is_paid: e.target.checked })}
                   className="rounded border-border"
-                />
-                Paid Leave
-              </label>
+                /><LocalizedText translationKey="leave.dashboard.paid" /></label>
               <label className="flex items-center gap-2 text-sm text-foreground">
                 <input
                   type="checkbox"
                   checked={typeForm.is_encashable}
                   onChange={(e) => setTypeForm({ ...typeForm, is_encashable: e.target.checked })}
                   className="rounded border-border"
-                />
-                Encashable
-              </label>
+                /><LocalizedText translationKey="interfaceText.encashable" /></label>
               <label className="flex items-center gap-2 text-sm text-foreground">
                 <input
                   type="checkbox"
                   checked={typeForm.requires_approval}
                   onChange={(e) => setTypeForm({ ...typeForm, requires_approval: e.target.checked })}
                   className="rounded border-border"
-                />
-                Requires Approval
-              </label>
+                /><LocalizedText translationKey="interfaceText.requiresApproval" /></label>
               <label
                 className="flex items-center gap-2 text-sm text-foreground"
-                title="If checked, employees still on probation can apply for this leave type."
+                title={translateLabel("interfaceAttributes.ifCheckedEmployeesStillOnProbationCanApply")}
               >
                 <input
                   type="checkbox"
@@ -663,14 +652,9 @@ function TypesSection(props: {
                     setTypeForm({ ...typeForm, allowed_during_probation: e.target.checked })
                   }
                   className="rounded border-border"
-                />
-                Allowed during probation
-              </label>
+                /><LocalizedText translationKey="interfaceText.allowedDuringProbation" /></label>
             </div>
-            <div className="md:col-span-3 text-xs text-muted-foreground -mt-2">
-              Within-fiscal-year carry-forward (across quarters / months) is configured per
-              policy in the Leave Policies tab.
-            </div>
+            <div className="md:col-span-3 text-xs text-muted-foreground -mt-2"><LocalizedText translationKey="interfaceText.withinFiscalYearCarryForwardAcrossQuartersMonths" /></div>
           </div>
           <div className="flex justify-end gap-3 mt-4">
             <button
@@ -680,16 +664,13 @@ function TypesSection(props: {
                 setEditingType(null);
               }}
               className="px-4 py-2 text-sm text-foreground border border-border rounded-lg hover:bg-muted"
-            >
-              Cancel
-            </button>
+            ><LocalizedText translationKey="kb.cancel" /></button>
             <button
               type="submit"
               disabled={createPending || updatePending}
               className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
             >
-              {editingType ? "Update" : "Create"} Leave Type
-            </button>
+              {editingType ? translateLabel("assetCategories.form.update") : translateLabel("assetCategories.form.create")}{" "}<LocalizedText translationKey="leave.leaveType" /></button>
           </div>
         </form>
       )}
@@ -698,25 +679,21 @@ function TypesSection(props: {
         <table className="min-w-full">
           <thead className="bg-muted/50 border-b border-border">
             <tr>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Type</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Code</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Properties</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Status</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Actions</th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="manager.table.type" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="positions.list.colCode" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="interfaceText.properties" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="common.status" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="common.actions" /></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {loadingTypes ? (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
-                  Loading...
-                </td>
+                <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground"><LocalizedText translationKey="common.loading" /></td>
               </tr>
             ) : leaveTypes.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
-                  No leave types configured
-                </td>
+                <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground"><LocalizedText translationKey="leave.noTypes" /></td>
               </tr>
             ) : (
               leaveTypes.map((lt) => (
@@ -741,29 +718,21 @@ function TypesSection(props: {
                         );
                         if (lt.is_paid && !isUnpaidByName) {
                           return (
-                            <span className="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded">
-                              Paid
-                            </span>
+                            <span className="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded"><LocalizedText translationKey="invoicesAdmin.status.paid" /></span>
                           );
                         }
                         if (isUnpaidByName) {
                           return (
-                            <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
-                              Unpaid
-                            </span>
+                            <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded"><LocalizedText translationKey="interfaceText.unpaid50cc1" /></span>
                           );
                         }
                         return null;
                       })()}
                       {lt.is_encashable && (
-                        <span className="text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">
-                          Encashable
-                        </span>
+                        <span className="text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded"><LocalizedText translationKey="interfaceText.encashable" /></span>
                       )}
                       {lt.requires_approval && (
-                        <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
-                          Approval
-                        </span>
+                        <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded"><LocalizedText translationKey="interfaceText.approval" /></span>
                       )}
                     </div>
                   </td>
@@ -773,7 +742,7 @@ function TypesSection(props: {
                         lt.is_active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
                       }`}
                     >
-                      {lt.is_active ? "Active" : "Inactive"}
+                      {lt.is_active ? translateLabel("apiKeysCard.status.active") : translateLabel("assetCategories.status.inactive")}
                     </span>
                   </td>
                   <td className="px-4 py-2.5">
@@ -781,7 +750,7 @@ function TypesSection(props: {
                       <button
                         onClick={() => onStartEdit(lt)}
                         className="p-1 hover:bg-muted rounded"
-                        title="Edit"
+                        title={translateLabel("assetCategories.actions.edit")}
                       >
                         <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
                       </button>
@@ -789,7 +758,7 @@ function TypesSection(props: {
                         <button
                           onClick={() => onDelete(lt.id)}
                           className="p-1 hover:bg-muted rounded"
-                          title="Deactivate (data preserved)"
+                          title={translateLabel("interfaceAttributes.deactivateDataPreserved")}
                         >
                           <Trash2 className="h-3.5 w-3.5 text-red-500" />
                         </button>
@@ -797,7 +766,7 @@ function TypesSection(props: {
                         <button
                           onClick={() => onReactivate(lt.id)}
                           className="p-1 hover:bg-muted rounded"
-                          title="Reactivate"
+                          title={translateLabel("interfaceAttributes.reactivate")}
                         >
                           <Power className="h-3.5 w-3.5 text-green-500" />
                         </button>
@@ -833,6 +802,7 @@ function PoliciesSection(props: {
   updatePending: boolean;
   t: any;
 }) {
+  const translateLabel = useLocalizedLabels();
   const {
     policies, leaveTypes, showPolicyForm, setShowPolicyForm, editingPolicy, setEditingPolicy,
     policyForm, setPolicyForm, onSubmit, onStartEdit, onDelete, createPending, updatePending, t,
@@ -841,7 +811,7 @@ function PoliciesSection(props: {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Leave Policies</h2>
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><LocalizedText translationKey="interfaceText.leavePolicies" /></h2>
         <button
           onClick={() => {
             setShowPolicyForm(!showPolicyForm);
@@ -850,16 +820,14 @@ function PoliciesSection(props: {
           }}
           className="flex items-center gap-1 text-sm text-brand-600 hover:text-brand-700 font-medium"
         >
-          <Plus className="h-4 w-4" /> Add Policy
-        </button>
+          <Plus className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.addPolicy" /></button>
       </div>
 
       {showPolicyForm && (
         <form onSubmit={onSubmit} className="bg-card rounded-lg border border-border p-4 mb-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Leave Type <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="leave.leaveType" />{" "}<span className="text-red-500">*</span>
               </label>
               <select
                 value={policyForm.leave_type_id}
@@ -869,9 +837,7 @@ function PoliciesSection(props: {
                 className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
                 required
               >
-                <option value={0} disabled>
-                  Select type
-                </option>
+                <option value={0} disabled><LocalizedText translationKey="leave.dashboard.selectType" /></option>
                 {leaveTypes
                   .filter((lt) => lt.is_active)
                   .map((lt) => (
@@ -882,8 +848,7 @@ function PoliciesSection(props: {
               </select>
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Policy Name <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.policyName" />{" "}<span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -894,8 +859,7 @@ function PoliciesSection(props: {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Annual Quota <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.annualQuota" />{" "}<span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -910,7 +874,7 @@ function PoliciesSection(props: {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">Accrual Type</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.accrualType" /></label>
               <select
                 value={policyForm.accrual_type}
                 onChange={(e) =>
@@ -918,15 +882,13 @@ function PoliciesSection(props: {
                 }
                 className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
               >
-                <option value="annual">Annual (full quota up front)</option>
-                <option value="monthly">Monthly (1/12 each month)</option>
-                <option value="quarterly">Quarterly (1/4 each quarter)</option>
+                <option value="annual"><LocalizedText translationKey="interfaceText.annualFullQuotaUpFront" /></option>
+                <option value="monthly"><LocalizedText translationKey="interfaceText.monthly112EachMonth" /></option>
+                <option value="quarterly"><LocalizedText translationKey="interfaceText.quarterly14EachQuarter" /></option>
               </select>
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Applicable After (months)
-              </label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.applicableAfterMonths" /></label>
               <input
                 type="number"
                 min={0}
@@ -941,9 +903,7 @@ function PoliciesSection(props: {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Min Days Before Application
-              </label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.minDaysBeforeApplication" /></label>
               <input
                 type="number"
                 min={0}
@@ -958,9 +918,7 @@ function PoliciesSection(props: {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Applicable To
-              </label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.applicableTo" /></label>
               <select
                 value={policyForm.applicable_gender ?? ""}
                 onChange={(e) =>
@@ -971,14 +929,12 @@ function PoliciesSection(props: {
                 }
                 className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
               >
-                <option value="">Everyone</option>
-                <option value="female">Female only</option>
-                <option value="male">Male only</option>
-                <option value="other">Other only</option>
+                <option value=""><LocalizedText translationKey="interfaceText.everyone" /></option>
+                <option value="female"><LocalizedText translationKey="interfaceText.femaleOnly" /></option>
+                <option value="male"><LocalizedText translationKey="interfaceText.maleOnly" /></option>
+                <option value="other"><LocalizedText translationKey="interfaceText.otherOnly" /></option>
               </select>
-              <p className="text-xs text-muted-foreground mt-1">
-                Restricts who sees and can apply for this leave (e.g. Maternity → Female only).
-              </p>
+              <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.restrictsWhoSeesAndCanApplyForThis" /></p>
             </div>
             <div className="md:col-span-3">
               <label className="flex items-start gap-2 text-sm text-foreground">
@@ -991,12 +947,8 @@ function PoliciesSection(props: {
                   className="mt-0.5 rounded border-border"
                 />
                 <span>
-                  <span className="font-medium">Carry forward unused days within the year</span>
-                  <span className="block text-xs text-muted-foreground mt-0.5">
-                    When ON, unused days from one period (quarter/month) roll into the next.
-                    When OFF, each period resets and unused days are forfeited at the boundary.
-                    Has no effect for "Annual" accrual.
-                  </span>
+                  <span className="font-medium"><LocalizedText translationKey="interfaceText.carryForwardUnusedDaysWithinTheYear" /></span>
+                  <span className="block text-xs text-muted-foreground mt-0.5"><LocalizedText translationKey="interfaceText.whenOnUnusedDaysFromOnePeriodQuarter" /></span>
                 </span>
               </label>
             </div>
@@ -1010,16 +962,13 @@ function PoliciesSection(props: {
                 setEditingPolicy(null);
               }}
               className="px-4 py-2 text-sm text-foreground border border-border rounded-lg hover:bg-muted"
-            >
-              Cancel
-            </button>
+            ><LocalizedText translationKey="kb.cancel" /></button>
             <button
               type="submit"
               disabled={createPending || updatePending}
               className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
             >
-              {editingPolicy ? "Update" : "Create"} Policy
-            </button>
+              {editingPolicy ? translateLabel("assetCategories.form.update") : translateLabel("assetCategories.form.create")}{" "}<LocalizedText translationKey="kb.category.policy" /></button>
           </div>
         </form>
       )}
@@ -1028,21 +977,19 @@ function PoliciesSection(props: {
         <table className="min-w-full">
           <thead className="bg-muted/50 border-b border-border">
             <tr>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Policy</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Leave Type</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Quota</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Accrual</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Carry</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Applicable</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Actions</th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="kb.category.policy" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="leave.leaveType" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="interfaceText.quota" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="interfaceText.accrual" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="interfaceText.carry" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="interfaceText.applicable" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="common.actions" /></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {policies.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">
-                  No policies configured
-                </td>
+                <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground"><LocalizedText translationKey="interfaceText.noPoliciesConfigured" /></td>
               </tr>
             ) : (
               policies.map((p) => {
@@ -1054,8 +1001,7 @@ function PoliciesSection(props: {
                       {lt ? leaveTypeLabel(t, lt) : "-"}
                     </td>
                     <td className="px-4 py-2.5 text-[13px] text-foreground font-medium">
-                      {Number(p.annual_quota)} days
-                    </td>
+                      {Number(p.annual_quota)}{" "}<LocalizedText translationKey="leave.compOff.days" /></td>
                     <td className="px-4 py-2.5">
                       <span className="text-xs bg-muted text-foreground px-2 py-1 rounded-full capitalize">
                         {p.accrual_type}
@@ -1063,13 +1009,9 @@ function PoliciesSection(props: {
                     </td>
                     <td className="px-4 py-2.5">
                       {p.period_carry_forward ? (
-                        <span className="text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded-full">
-                          Cumulative
-                        </span>
+                        <span className="text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded-full"><LocalizedText translationKey="interfaceText.cumulative" /></span>
                       ) : (
-                        <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full">
-                          Resets
-                        </span>
+                        <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full"><LocalizedText translationKey="interfaceText.resets" /></span>
                       )}
                     </td>
                     <td className="px-4 py-2.5">
@@ -1077,29 +1019,21 @@ function PoliciesSection(props: {
                         const g = (p.applicable_gender ?? "").toLowerCase();
                         if (g === "female") {
                           return (
-                            <span className="text-xs bg-pink-50 text-pink-700 px-2 py-1 rounded-full">
-                              Female only
-                            </span>
+                            <span className="text-xs bg-pink-50 text-pink-700 px-2 py-1 rounded-full"><LocalizedText translationKey="interfaceText.femaleOnly" /></span>
                           );
                         }
                         if (g === "male") {
                           return (
-                            <span className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full">
-                              Male only
-                            </span>
+                            <span className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full"><LocalizedText translationKey="interfaceText.maleOnly" /></span>
                           );
                         }
                         if (g === "other") {
                           return (
-                            <span className="text-xs bg-amber-50 text-amber-700 px-2 py-1 rounded-full">
-                              Other only
-                            </span>
+                            <span className="text-xs bg-amber-50 text-amber-700 px-2 py-1 rounded-full"><LocalizedText translationKey="interfaceText.otherOnly" /></span>
                           );
                         }
                         return (
-                          <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full">
-                            Everyone
-                          </span>
+                          <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full"><LocalizedText translationKey="interfaceText.everyone" /></span>
                         );
                       })()}
                     </td>
@@ -1136,6 +1070,7 @@ function PoliciesSection(props: {
 const EMPLOYEE_LEAVES_PAGE_SIZES = [10, 25, 50, 100];
 
 function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
+  const translateLabel = useLocalizedLabels();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [locationId, setLocationId] = useStickyLocationFilter();
@@ -1235,11 +1170,11 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Employee Leaves</h2>
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><LocalizedText translationKey="interfaceText.employeeLeaves" /></h2>
         <div className="flex flex-wrap gap-2">
           <input
             type="text"
-            placeholder="Search by name, email, code..."
+            placeholder={translateLabel("interfaceAttributes.searchByNameEmailCode")}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -1255,7 +1190,7 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
             }}
             className="px-3 py-2 border border-border rounded-md text-[13px]"
           >
-            <option value="">All locations</option>
+            <option value=""><LocalizedText translationKey="probation.allLocations" /></option>
             {locations.map((l: any) => (
               <option key={l.id} value={l.id}>{l.name}</option>
             ))}
@@ -1264,8 +1199,7 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
             onClick={() => setBulkOpen(true)}
             className="flex items-center gap-1 text-sm bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700"
           >
-            <Layers className="h-4 w-4" /> Bulk Grant
-          </button>
+            <Layers className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.bulkGrant" /></button>
         </div>
       </div>
 
@@ -1273,7 +1207,7 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
         <table className="min-w-full">
           <thead className="bg-muted/50 border-b border-border">
             <tr>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Employee</th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="roles.employee" /></th>
               {visibleTypes.map((lt) => (
                 <th
                   key={lt.id}
@@ -1287,15 +1221,11 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
           <tbody className="divide-y divide-border">
             {isLoading ? (
               <tr>
-                <td colSpan={1 + visibleTypes.length} className="px-6 py-8 text-center text-muted-foreground">
-                  Loading...
-                </td>
+                <td colSpan={1 + visibleTypes.length} className="px-6 py-8 text-center text-muted-foreground"><LocalizedText translationKey="common.loading" /></td>
               </tr>
             ) : employees.length === 0 ? (
               <tr>
-                <td colSpan={1 + visibleTypes.length} className="px-6 py-8 text-center text-muted-foreground">
-                  No employees found
-                </td>
+                <td colSpan={1 + visibleTypes.length} className="px-6 py-8 text-center text-muted-foreground"><LocalizedText translationKey="modulesAccess.noEmployees" /></td>
               </tr>
             ) : (
               employees.map((emp) => (
@@ -1306,7 +1236,7 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {emp.emp_code ? `${emp.emp_code} · ` : ""}
-                      {emp.department_name ?? "No dept"}
+                      {emp.department_name ?? translateLabel("fallbackLabels.noDepartment")}
                     </div>
                   </td>
                   {visibleTypes.map((lt) => {
@@ -1343,8 +1273,7 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
                             <div
                               className={`text-[10px] ${extra > 0 ? "text-green-600" : "text-red-600"}`}
                             >
-                              {extra > 0 ? `+${extra}` : extra} extra
-                            </div>
+                              {extra > 0 ? `+${extra}` : extra}{" "}<LocalizedText translationKey="interfaceText.extra" /></div>
                           )}
                         </button>
                       </td>
@@ -1360,37 +1289,32 @@ function EmployeesSection({ leaveTypes }: { leaveTypes: LeaveType[] }) {
       {total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <span>Show</span>
+            <span><LocalizedText translationKey="attendance.grid.show" /></span>
             <select
               value={perPage}
               onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }}
               className="px-2 py-1 border border-border rounded text-sm bg-card"
-              aria-label="Employees per page"
+              aria-label={translateLabel("interfaceAttributes.employeesPerPage")}
             >
               {EMPLOYEE_LEAVES_PAGE_SIZES.map((n) => (
                 <option key={n} value={n}>{n}</option>
               ))}
             </select>
-            <span>per page · {total} employees</span>
+            <span><LocalizedText translationKey="assetCategories.pagination.perPage" />{" "}{total}{" "}<LocalizedText translationKey="nav.employees" /></span>
           </div>
           <div className="flex items-center gap-2">
-            <span>
-              Page {page} of {Math.max(1, Math.ceil(total / perPage))}
+            <span><LocalizedText translationKey="logDashboard.errors.detail.page" />{" "}{page} of {Math.max(1, Math.ceil(total / perPage))}
             </span>
             <button
               onClick={() => setPage(Math.max(1, page - 1))}
               disabled={page === 1}
               className="px-3 py-1 border border-border rounded disabled:opacity-40"
-            >
-              Previous
-            </button>
+            ><LocalizedText translationKey="kb.previous" /></button>
             <button
               onClick={() => setPage(page + 1)}
               disabled={page * perPage >= total}
               className="px-3 py-1 border border-border rounded disabled:opacity-40"
-            >
-              Next
-            </button>
+            ><LocalizedText translationKey="kb.next" /></button>
           </div>
         </div>
       )}
@@ -1447,6 +1371,7 @@ function OverrideModal({
   onSave: (body: { extra_allocated?: number; total_used?: number; reason: string }) => void;
   onResetPeriod: (reason: string) => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   const [extra, setExtra] = useState(Number(balance.extra_allocated ?? 0));
   const [used, setUsed] = useState(Number(balance.total_used ?? 0));
   const [reason, setReason] = useState("");
@@ -1470,12 +1395,9 @@ function OverrideModal({
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
       <div className="bg-card rounded-lg shadow-xl max-w-lg w-full">
         <div className="px-6 py-4 border-b border-border">
-          <h3 className="text-base font-semibold text-foreground">
-            Adjust {typeName} for {userName}
+          <h3 className="text-base font-semibold text-foreground"><LocalizedText translationKey="interfaceText.adjust" />{" "}{typeName}{" "}<LocalizedText translationKey="audit.showingFor" />{" "}{userName}
           </h3>
-          <p className="text-xs text-muted-foreground mt-1">
-            Fiscal year {balance.fiscal_year_label ?? ""} · changes are audit-logged
-          </p>
+          <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="positions.headcountPlans.fiscalYear" />{" "}{balance.fiscal_year_label ?? ""}{" "}<LocalizedText translationKey="interfaceText.changesAreAuditLogged" /></p>
         </div>
         <form onSubmit={submit} className="p-6 space-y-4">
           {(() => {
@@ -1499,38 +1421,33 @@ function OverrideModal({
               <div className="bg-muted rounded-lg p-3">
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div>
-                    <div className="text-[10px] uppercase text-muted-foreground">Allocated</div>
+                    <div className="text-[10px] uppercase text-muted-foreground"><LocalizedText translationKey="interfaceText.allocated" /></div>
                     <div className="text-lg font-semibold tabular-nums text-foreground">
                       {allocatedDisplay}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase text-muted-foreground">Used</div>
+                    <div className="text-[10px] uppercase text-muted-foreground"><LocalizedText translationKey="interfaceText.used02c0e" /></div>
                     <div className="text-lg font-semibold tabular-nums text-foreground">
                       {used}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase text-muted-foreground">Available</div>
+                    <div className="text-[10px] uppercase text-muted-foreground"><LocalizedText translationKey="assetDashboard.available" /></div>
                     <div className="text-lg font-semibold tabular-nums text-brand-700 dark:text-brand-300">
                       {available}
                     </div>
                   </div>
                 </div>
                 {showDriftHint && (
-                  <p className="text-[11px] text-muted-foreground text-center mt-2">
-                    Stored row says {persistedAllocated}; effective allocation
-                    derived from {available} available + {used} used.
-                  </p>
+                  <p className="text-[11px] text-muted-foreground text-center mt-2"><LocalizedText translationKey="interfaceText.storedRowSays" />{" "}{persistedAllocated}<LocalizedText translationKey="interfaceText.effectiveAllocationDerivedFrom" />{" "}{available}{" "}<LocalizedText translationKey="assetDetail.status.available" />{" "}{used}{" "}<LocalizedText translationKey="interfaceText.usedce078" /></p>
                 )}
               </div>
             );
           })()}
 
           <div>
-            <label className="block text-[13px] font-medium text-foreground mb-1">
-              Extra days granted (added to allocation)
-            </label>
+            <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.extraDaysGrantedAddedToAllocation" /></label>
             <input
               type="number"
               step={0.5}
@@ -1538,15 +1455,11 @@ function OverrideModal({
               onChange={(e) => setExtra(Number(e.target.value))}
               className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              Use a positive value to grant bonus days, negative to revoke previously granted bonus.
-            </p>
+            <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.useAPositiveValueToGrantBonusDays" /></p>
           </div>
 
           <div>
-            <label className="block text-[13px] font-medium text-foreground mb-1">
-              Used so far (advanced — use sparingly)
-            </label>
+            <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.usedSoFarAdvancedUseSparingly" /></label>
             <input
               type="number"
               step={0.5}
@@ -1558,8 +1471,7 @@ function OverrideModal({
           </div>
 
           <div>
-            <label className="block text-[13px] font-medium text-foreground mb-1">
-              Reason <span className="text-red-500">*</span>
+            <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="leave.reason" />{" "}<span className="text-red-500">*</span>
             </label>
             <textarea
               value={reason}
@@ -1569,7 +1481,7 @@ function OverrideModal({
               maxLength={500}
               rows={3}
               className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
-              placeholder="e.g. Joined mid-year correction; performance bonus; ..."
+              placeholder={translateLabel("interfaceAttributes.eGJoinedMidYearCorrectionPerformanceBonus")}
             />
           </div>
 
@@ -1583,22 +1495,19 @@ function OverrideModal({
               }}
               className="flex items-center gap-1 text-sm text-amber-700 hover:text-amber-900 disabled:opacity-50"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset Used to 0
-            </button>
+              <RotateCcw className="h-3.5 w-3.5" />{" "}<LocalizedText translationKey="interfaceText.resetUsedTo0" /></button>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={onClose}
                 className="px-4 py-2 text-sm text-foreground border border-border rounded-lg hover:bg-muted"
-              >
-                Cancel
-              </button>
+              ><LocalizedText translationKey="kb.cancel" /></button>
               <button
                 type="submit"
                 disabled={isPending || !reason.trim()}
                 className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
               >
-                {isPending ? "Saving..." : "Save"}
+                {isPending ? translateLabel("assetDetail.editModal.saving") : translateLabel("settingsPage.rowActions.save")}
               </button>
             </div>
           </div>
@@ -1607,7 +1516,7 @@ function OverrideModal({
 
       <ConfirmDialog
         open={confirmReset}
-        title="Reset Used to 0 for this fiscal year?"
+        title={translateLabel("interfaceAttributes.resetUsedTo0ForThisFiscalYear")}
         description="The Available days will jump back up. Use this only when correcting a mistaken approval."
         confirmText="Reset Used to 0"
         variant="danger"
@@ -1643,6 +1552,7 @@ function BulkGrantModal({
     reason: string;
   }) => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [leaveTypeId, setLeaveTypeId] = useState<number>(leaveTypes[0]?.id ?? 0);
   const [delta, setDelta] = useState(1);
@@ -1675,16 +1585,13 @@ function BulkGrantModal({
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
       <div className="bg-card rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
         <div className="px-6 py-4 border-b border-border">
-          <h3 className="text-base font-semibold text-foreground">Bulk Grant Leaves</h3>
-          <p className="text-xs text-muted-foreground mt-1">
-            Apply a positive or negative delta to selected employees on one leave type.
-          </p>
+          <h3 className="text-base font-semibold text-foreground"><LocalizedText translationKey="interfaceText.bulkGrantLeaves" /></h3>
+          <p className="text-xs text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.applyAPositiveOrNegativeDeltaToSelected" /></p>
         </div>
         <form onSubmit={submit} className="p-6 space-y-4 overflow-y-auto">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Leave Type <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="leave.leaveType" />{" "}<span className="text-red-500">*</span>
               </label>
               <select
                 value={leaveTypeId}
@@ -1700,8 +1607,7 @@ function BulkGrantModal({
               </select>
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">
-                Days delta <span className="text-red-500">*</span>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.daysDelta" />{" "}<span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -1715,8 +1621,7 @@ function BulkGrantModal({
           </div>
 
           <div>
-            <label className="block text-[13px] font-medium text-foreground mb-1">
-              Reason <span className="text-red-500">*</span>
+            <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="leave.reason" />{" "}<span className="text-red-500">*</span>
             </label>
             <textarea
               value={reason}
@@ -1725,21 +1630,20 @@ function BulkGrantModal({
               maxLength={500}
               rows={2}
               className="w-full px-3 py-2 border border-border rounded-md text-[13px]"
-              placeholder="e.g. Q3 morale bump for engineering"
+              placeholder={translateLabel("interfaceAttributes.eGQ3MoraleBumpForEngineering")}
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-foreground">
-                Select Employees ({selected.size} of {employees.length})
+              <label className="block text-sm font-medium text-foreground"><LocalizedText translationKey="interfaceText.selectEmployees" />{selected.size} of {employees.length})
               </label>
               <button
                 type="button"
                 onClick={toggleAll}
                 className="text-xs text-brand-600 hover:underline"
               >
-                {allSelected ? "Clear all" : "Select all"}
+                {allSelected ? translateLabel("audit.clearAll") : translateLabel("interfaceText.selectAll")}
               </button>
             </div>
             <div className="border border-border rounded-lg max-h-64 overflow-y-auto">
@@ -1759,15 +1663,13 @@ function BulkGrantModal({
                     </div>
                     <div className="text-xs text-muted-foreground truncate">
                       {e.emp_code ? `${e.emp_code} · ` : ""}
-                      {e.department_name ?? "No dept"}
+                      {e.department_name ?? translateLabel("fallbackLabels.noDepartment")}
                     </div>
                   </div>
                 </label>
               ))}
               {employees.length === 0 && (
-                <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  No employees on this page.
-                </div>
+                <div className="px-3 py-6 text-center text-sm text-muted-foreground"><LocalizedText translationKey="interfaceText.noEmployeesOnThisPage" /></div>
               )}
             </div>
           </div>
@@ -1777,9 +1679,7 @@ function BulkGrantModal({
               type="button"
               onClick={onClose}
               className="px-4 py-2 text-sm text-foreground border border-border rounded-lg hover:bg-muted"
-            >
-              Cancel
-            </button>
+            ><LocalizedText translationKey="kb.cancel" /></button>
             <button
               type="submit"
               disabled={
@@ -1787,7 +1687,7 @@ function BulkGrantModal({
               }
               className="bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50"
             >
-              {isPending ? "Applying..." : `Apply to ${selected.size} employees`}
+              {isPending ? translateLabel("interfaceMessages.applying") : translateLabel("contextText.applyEmployees", { count: selected.size })}
             </button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useSubscriptions, useBillingSummary, useModules, useUpdateSubscription, useCancelSubscription } from "@/api/hooks";
 import { CreditCard, TrendingUp, ArrowRight, Pencil, X, Check, Trash2, Users, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -204,7 +205,7 @@ export default function SubscriptionsPage() {
 
   const formatCurrency = (amount: number, currency: string = "INR") => {
     const val = amount / 100;
-    const locale = currency === "INR" ? "en-IN" : "en-US";
+    const locale = getFormattingLocale();
     return new Intl.NumberFormat(locale, { style: "currency", currency }).format(val);
   };
 
@@ -349,7 +350,7 @@ export default function SubscriptionsPage() {
                 return (
                   <div className={`mt-3 ${tone === "amber" ? "bg-amber-50 border-amber-200 text-amber-700" : "bg-blue-50 border-blue-200 text-blue-700"} border rounded-lg px-3 py-2 text-[11px] flex items-center gap-1.5`}>
                     <Calendar className="h-3.5 w-3.5" />
-                    {t("subscriptionsPage.trial.endsIn", { count: daysLeft, date: trialEnd.toLocaleDateString() })}
+                    {t("subscriptionsPage.trial.endsIn", { count: daysLeft, date: trialEnd.toLocaleDateString(getFormattingLocale()) })}
                   </div>
                 );
               })()}

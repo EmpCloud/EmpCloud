@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import api from "@/api/client";
@@ -115,7 +116,7 @@ export default function ModuleAnalyticsPage() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">{t("moduleAnalytics.stats.totalSeats")}</p>
-              <p className="text-xl font-bold text-foreground">{totalSeats.toLocaleString()}</p>
+              <p className="text-xl font-bold text-foreground">{totalSeats.toLocaleString(getFormattingLocale())}</p>
             </div>
           </div>
         </div>
@@ -306,8 +307,8 @@ export default function ModuleAnalyticsPage() {
                   <td className="py-3 px-4 font-medium text-foreground">{mod.name}</td>
                   <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{mod.slug}</td>
                   <td className="py-3 px-4 text-right text-muted-foreground">{mod.subscriber_count}</td>
-                  <td className="py-3 px-4 text-right text-muted-foreground">{mod.total_seats.toLocaleString()}</td>
-                  <td className="py-3 px-4 text-right text-muted-foreground">{mod.used_seats.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-right text-muted-foreground">{mod.total_seats.toLocaleString(getFormattingLocale())}</td>
+                  <td className="py-3 px-4 text-right text-muted-foreground">{mod.used_seats.toLocaleString(getFormattingLocale())}</td>
                   <td className="py-3 px-4 text-right">
                     <span
                       className={`font-medium ${

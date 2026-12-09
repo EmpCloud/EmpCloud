@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -733,8 +734,7 @@ export default function LeaveDashboardPage() {
                           }
                         >
                           {extra > 0 ? "+" : ""}
-                          {numberFormatter.format(extra)} extra
-                        </span>
+                          {numberFormatter.format(extra)}{" "}<LocalizedText translationKey="interfaceText.extra" /></span>
                       )}
                       {extra !== 0 && carry > 0 && " · "}
                       {carry > 0 &&

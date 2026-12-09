@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -205,19 +206,19 @@ export default function LogDashboardPage() {
             <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
               <div className="text-sm text-muted-foreground mb-1">{t("logDashboard.stats.auditEvents")}</div>
               <div className="text-2xl font-semibold tabular-nums text-foreground">
-                {summary?.audit_events?.toLocaleString() ?? "--"}
+                {summary?.audit_events?.toLocaleString(getFormattingLocale()) ?? "--"}
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
               <div className="text-sm text-muted-foreground mb-1">{t("logDashboard.stats.fileErrors")}</div>
               <div className="text-2xl font-semibold tabular-nums text-red-600 dark:text-red-400">
-                {summary?.file_errors?.toLocaleString() ?? "--"}
+                {summary?.file_errors?.toLocaleString(getFormattingLocale()) ?? "--"}
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
               <div className="text-sm text-muted-foreground mb-1">{t("logDashboard.stats.slowQueries")}</div>
               <div className="text-2xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-                {slowQ.data?.meta?.total?.toLocaleString() ?? "--"}
+                {slowQ.data?.meta?.total?.toLocaleString(getFormattingLocale()) ?? "--"}
               </div>
             </div>
             <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
@@ -355,7 +356,7 @@ export default function LogDashboardPage() {
                   </span>
                   <span className="text-xs text-muted-foreground flex-shrink-0">
                     {err.timestamp
-                      ? new Date(err.timestamp).toLocaleString()
+                      ? new Date(err.timestamp).toLocaleString(getFormattingLocale())
                       : ""}
                   </span>
                 </div>
@@ -450,7 +451,7 @@ export default function LogDashboardPage() {
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
                       {q.timestamp
-                        ? new Date(q.timestamp).toLocaleString()
+                        ? new Date(q.timestamp).toLocaleString(getFormattingLocale())
                         : ""}
                     </td>
                   </tr>
@@ -508,7 +509,7 @@ export default function LogDashboardPage() {
                   </div>
                 </div>
                 <div className="text-xs text-muted-foreground flex-shrink-0">
-                  {new Date(event.created_at).toLocaleString()}
+                  {new Date(event.created_at).toLocaleString(getFormattingLocale())}
                 </div>
               </div>
             ))}
@@ -563,7 +564,7 @@ export default function LogDashboardPage() {
                 </div>
                 {mod.last_log_at && (
                   <div className="text-xs text-muted-foreground mt-1">
-                    {t("logDashboard.healthTab.lastActivity", { time: new Date(mod.last_log_at).toLocaleString() })}
+                    {t("logDashboard.healthTab.lastActivity", { time: new Date(mod.last_log_at).toLocaleString(getFormattingLocale()) })}
                   </div>
                 )}
               </div>

@@ -1,3 +1,6 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -105,6 +108,7 @@ const DEFAULT_LEAVE_TYPES = [
 // ---------------------------------------------------------------------------
 
 export default function OnboardingWizard() {
+  const translateLabel = useLocalizedLabels();
   const navigate = useNavigate();
   const [status, setStatus] = useState<OnboardingStatus | null>(null);
   const [activeStep, setActiveStep] = useState(1);
@@ -280,7 +284,7 @@ export default function OnboardingWizard() {
           // is nothing to select — gating here would hard-lock the new admin
           // at step 4 with RequireOnboarding also blocking the rest of the app.
           if (modules.length > 0 && selectedModules.length === 0) {
-            showToast("error", "Please select at least one module to continue.");
+            showToast("error", translateLabel("interfaceMessages.pleaseSelectAtLeastOneModuleToContinue"));
             return;
           }
           stepData = { modules: selectedModules, skip_trial: skipTrial };
@@ -406,7 +410,7 @@ export default function OnboardingWizard() {
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Building2 className="h-7 w-7 text-brand-600" />
-            <span className="text-base font-semibold tracking-tight text-foreground">EMP Cloud Setup</span>
+            <span className="text-base font-semibold tracking-tight text-foreground"><LocalizedText translationKey="interfaceText.empCloudSetup" /></span>
           </div>
         </div>
       </div>
@@ -415,12 +419,10 @@ export default function OnboardingWizard() {
       <div className="bg-card border-b border-border px-6 py-6">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-medium text-foreground tabular-nums">
-              Step {activeStep} of 5
+            <span className="text-[13px] font-medium text-foreground tabular-nums"><LocalizedText translationKey="interfaceText.step" />{" "}{activeStep} of 5
             </span>
             <span className="text-[13px] text-muted-foreground tabular-nums">
-              {Math.round((activeStep / 5) * 100)}% complete
-            </span>
+              {Math.round((activeStep / 5) * 100)}<LocalizedText translationKey="interfaceText.complete" /></span>
           </div>
 
           {/* Progress bar */}
@@ -468,7 +470,7 @@ export default function OnboardingWizard() {
                         isActive ? "text-brand-600" : isCompleted ? "text-foreground" : "text-muted-foreground"
                       }`}
                     >
-                      {status?.steps[idx]?.name || `Step ${stepNum}`}
+                      {status?.steps[idx]?.name || translateLabel("contextText.step", { step: stepNum })}
                     </span>
                   </div>
                 </div>
@@ -485,7 +487,7 @@ export default function OnboardingWizard() {
             {/* Step header */}
             <div className="px-8 pt-8 pb-4">
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                {status?.steps[activeStep - 1]?.name || `Step ${activeStep}`}
+                {status?.steps[activeStep - 1]?.name || translateLabel("contextText.step", { step: activeStep })}
               </h2>
               <p className="text-[13px] text-muted-foreground mt-0.5">
                 {STEP_DESCRIPTIONS[activeStep - 1]}
@@ -588,9 +590,7 @@ export default function OnboardingWizard() {
                     disabled={submitting}
                     className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
                   >
-                    <ChevronLeft className="h-4 w-4" />
-                    Back
-                  </button>
+                    <ChevronLeft className="h-4 w-4" /><LocalizedText translationKey="common.back" /></button>
                 ) : (
                   <div />
                 )}
@@ -600,19 +600,15 @@ export default function OnboardingWizard() {
                 <button
                   onClick={handleNext}
                   disabled={submitting || (activeStep === 4 && modules.length > 0 && selectedModuleCount === 0)}
-                  title={activeStep === 4 && modules.length > 0 && selectedModuleCount === 0 ? "Select at least one module to continue" : undefined}
+                  title={activeStep === 4 && modules.length > 0 && selectedModuleCount === 0 ? translateLabel("interfaceMessages.pleaseSelectAtLeastOneModuleToContinue") : undefined}
                   className="inline-flex items-center gap-2 bg-brand-600 text-white px-5 py-2.5 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   {activeStep === 5 ? (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Finish Setup
-                    </>
+                      <Sparkles className="h-4 w-4" /><LocalizedText translationKey="interfaceText.finishSetup" /></>
                   ) : (
-                    <>
-                      Next
-                      <ChevronRight className="h-4 w-4" />
+                    <><LocalizedText translationKey="kb.next" /><ChevronRight className="h-4 w-4" />
                     </>
                   )}
                 </button>
@@ -666,16 +662,17 @@ function Step1CompanyInfo({
   onLogoSelected: (file: File, preview: string) => void;
   onLogoCleared: () => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const acceptFile = (file: File) => {
     if (!file.type.startsWith("image/")) {
-      showToast("error", "Please upload an image file (PNG, JPG, WebP, or SVG).");
+      showToast("error", translateLabel("interfaceMessages.pleaseUploadAnImageFilePngJpgWebp"));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      showToast("error", "Logo must be 2MB or smaller.");
+      showToast("error", translateLabel("interfaceMessages.logoMustBe2MbOrSmaller"));
       return;
     }
     const reader = new FileReader();
@@ -688,7 +685,7 @@ function Step1CompanyInfo({
   return (
     <div className="space-y-5 pt-2">
       <div>
-        <label className="block text-[13px] font-medium text-foreground mb-1">Company Name</label>
+        <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="registerPage.field.companyName.label" /></label>
         <input
           type="text"
           value={companyName}
@@ -700,7 +697,7 @@ function Step1CompanyInfo({
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <label className="block text-[13px] font-medium text-foreground mb-1">Country</label>
+          <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="orgList.filters.country" /></label>
           <input
             type="text"
             value={country}
@@ -710,7 +707,7 @@ function Step1CompanyInfo({
           />
         </div>
         <div>
-          <label className="block text-[13px] font-medium text-foreground mb-1">State</label>
+          <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="settingsPage.fields.state" /></label>
           <input
             type="text"
             value={state}
@@ -720,7 +717,7 @@ function Step1CompanyInfo({
           />
         </div>
         <div>
-          <label className="block text-[13px] font-medium text-foreground mb-1">City</label>
+          <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="settingsPage.fields.city" /></label>
           <input
             type="text"
             value={city}
@@ -733,7 +730,7 @@ function Step1CompanyInfo({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-[13px] font-medium text-foreground mb-1">Timezone</label>
+          <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="settingsPage.fields.timezone" /></label>
           <select
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
@@ -747,7 +744,7 @@ function Step1CompanyInfo({
           </select>
         </div>
         <div>
-          <label className="block text-[13px] font-medium text-foreground mb-1">Language</label>
+          <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="settingsPage.fields.language" /></label>
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
@@ -755,7 +752,7 @@ function Step1CompanyInfo({
           >
             {LANGUAGES.map((lang) => (
               <option key={lang.value} value={lang.value}>
-                {lang.label}
+                {new Intl.DisplayNames([getFormattingLocale()], { type: "language" }).of(lang.value) || lang.label}
               </option>
             ))}
           </select>
@@ -763,8 +760,7 @@ function Step1CompanyInfo({
       </div>
 
       <div>
-        <label className="block text-[13px] font-medium text-foreground mb-1">
-          Company Logo <span className="text-muted-foreground font-normal">(optional)</span>
+        <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.companyLogo" />{" "}<span className="text-muted-foreground font-normal"><LocalizedText translationKey="attendanceSettings.optional" /></span>
         </label>
         <div
           className={`border-2 border-dashed rounded-md p-4 text-center transition-colors cursor-pointer ${
@@ -791,7 +787,7 @@ function Step1CompanyInfo({
             <div className="flex flex-col items-center gap-2">
               <img
                 src={logoPreview}
-                alt="Company logo preview"
+                alt={translateLabel("interfaceAttributes.companyLogoPreview")}
                 className="h-20 w-20 object-contain rounded"
               />
               <p className="text-[11px] text-muted-foreground">
@@ -804,17 +800,13 @@ function Step1CompanyInfo({
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
                   className="text-red-500 hover:text-red-600 ml-2"
-                >
-                  remove
-                </button>
+                ><LocalizedText translationKey="common.remove" /></button>
               </p>
             </div>
           ) : (
             <>
               <Building2 className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
-              <p className="text-[13px] text-muted-foreground">
-                Drag &amp; drop your logo here, or click to browse
-              </p>
+              <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.dragDropYourLogoHereOrClickTo" /></p>
               <p className="text-[11px] text-muted-foreground mt-1">PNG, JPG, WebP, SVG up to 2MB</p>
             </>
           )}
@@ -856,11 +848,10 @@ function Step2Departments({
   setCustomDept: (v: string) => void;
   addCustomDept: () => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   return (
     <div className="space-y-5 pt-2">
-      <p className="text-[13px] text-muted-foreground">
-        Select the departments you want to create. You can always add more later.
-      </p>
+      <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.selectTheDepartmentsYouWantToCreateYou" /></p>
 
       <div className="grid grid-cols-2 gap-3">
         {departments.map((dept) => {
@@ -895,16 +886,14 @@ function Step2Departments({
           onChange={(e) => setCustomDept(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addCustomDept()}
           className="flex-1 px-3 py-2.5 border border-border rounded-md text-[13px] bg-card text-foreground focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
-          placeholder="Add custom department..."
+          placeholder={translateLabel("interfaceAttributes.addCustomDepartment")}
         />
         <button
           onClick={addCustomDept}
           disabled={!customDept.trim()}
           className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-muted text-foreground rounded-md text-[13px] font-medium hover:bg-muted-foreground/10 disabled:opacity-50 transition-colors"
         >
-          <Plus className="h-4 w-4" />
-          Add
-        </button>
+          <Plus className="h-4 w-4" /><LocalizedText translationKey="common.add" /></button>
       </div>
     </div>
   );
@@ -927,9 +916,7 @@ function Step3InviteTeam({
 }) {
   return (
     <div className="space-y-5 pt-2">
-      <p className="text-[13px] text-muted-foreground">
-        Invite your team members by email. They will receive an invitation to join your organization.
-      </p>
+      <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.inviteYourTeamMembersByEmailTheyWill" /></p>
 
       <div className="space-y-3">
         {invitations.map((inv, idx) => (
@@ -946,10 +933,10 @@ function Step3InviteTeam({
               onChange={(e) => updateInvitation(idx, "role", e.target.value)}
               className="w-36 px-3 py-2.5 border border-border rounded-md text-[13px] focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-card text-foreground"
             >
-              <option value="employee">Employee</option>
-              <option value="manager">Manager</option>
-              <option value="hr_admin">HR Admin</option>
-              <option value="org_admin">Admin</option>
+              <option value="employee"><LocalizedText translationKey="roles.employee" /></option>
+              <option value="manager"><LocalizedText translationKey="roles.manager" /></option>
+              <option value="hr_admin"><LocalizedText translationKey="roles.hr_admin" /></option>
+              <option value="org_admin"><LocalizedText translationKey="feed.page.admin" /></option>
             </select>
             {invitations.length > 1 && (
               <button
@@ -967,9 +954,7 @@ function Step3InviteTeam({
         onClick={addInvitation}
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-600 hover:text-brand-700 transition-colors"
       >
-        <Plus className="h-4 w-4" />
-        Add another person
-      </button>
+        <Plus className="h-4 w-4" /><LocalizedText translationKey="interfaceText.addAnotherPerson" /></button>
     </div>
   );
 }
@@ -993,37 +978,32 @@ function Step4Modules({
   skipTrial: boolean;
   setSkipTrial: (v: boolean) => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   if (modules.length === 0) {
     return (
       <div className="pt-2 text-center py-12">
         <Package className="h-10 w-10 text-muted-foreground/50 mx-auto mb-3" />
-        <p className="text-[13px] text-muted-foreground">No modules available at the moment.</p>
-        <p className="text-[11px] text-muted-foreground mt-1">
-          You can subscribe to modules later from the Modules page.
-        </p>
+        <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.noModulesAvailableAtTheMoment" /></p>
+        <p className="text-[11px] text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.youCanSubscribeToModulesLaterFromThe" /></p>
       </div>
     );
   }
 
   const PLAN_TIERS = [
-    { value: "basic", label: "Basic" },
-    { value: "professional", label: "Professional" },
-    { value: "enterprise", label: "Enterprise" },
+    { value: "basic", label: translateLabel("subscriptionsPage.planTier.basic") },
+    { value: "professional", label: translateLabel("subscriptionsPage.planTier.professional") },
+    { value: "enterprise", label: translateLabel("subscriptionsPage.planTier.enterprise") },
   ];
 
   const selectedCount = modules.filter((m) => m.selected).length;
 
   return (
     <div className="space-y-5 pt-2">
-      <p className="text-[13px] text-muted-foreground">
-        Choose the modules your organization needs, then set the plan tier and number of licenses for each.
-      </p>
+      <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.chooseTheModulesYourOrganizationNeedsThenSet" /></p>
 
       {selectedCount === 0 && (
         <div className="flex items-center gap-2 px-3 py-2.5 rounded-md border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-[13px] text-amber-800 dark:text-amber-200">
-          <Package className="h-4 w-4 shrink-0" />
-          Select at least one module to continue — this step can't be skipped.
-        </div>
+          <Package className="h-4 w-4 shrink-0" /><LocalizedText translationKey="interfaceText.selectAtLeastOneModuleToContinueThis" /></div>
       )}
 
       <label className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted/50 cursor-pointer hover:bg-muted transition-colors">
@@ -1034,10 +1014,8 @@ function Step4Modules({
           className="mt-0.5 rounded border-border"
         />
         <div>
-          <div className="text-[13px] font-medium text-foreground">Skip trial — start paid subscription immediately</div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
-            When checked, subscriptions are activated right away and an invoice is generated for each module. Leave unchecked to get a 14-day free trial.
-          </div>
+          <div className="text-[13px] font-medium text-foreground"><LocalizedText translationKey="interfaceText.skipTrialStartPaidSubscriptionImmediately" /></div>
+          <div className="text-[11px] text-muted-foreground mt-0.5"><LocalizedText translationKey="interfaceText.whenCheckedSubscriptionsAreActivatedRightAwayAnd" /></div>
         </div>
       </label>
 
@@ -1070,7 +1048,7 @@ function Step4Modules({
             {mod.selected && (
               <div className="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-brand-100">
                 <div>
-                  <label className="block text-[11px] font-medium text-foreground mb-1">Plan tier</label>
+                  <label className="block text-[11px] font-medium text-foreground mb-1"><LocalizedText translationKey="billing.editModal.planTier" /></label>
                   <select
                     value={mod.plan_tier}
                     onChange={(e) => updateModulePlan(mod.id, e.target.value)}
@@ -1082,7 +1060,7 @@ function Step4Modules({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-foreground mb-1">Licenses (seats)</label>
+                  <label className="block text-[11px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.licensesSeats" /></label>
                   <input
                     type="number"
                     min={1}
@@ -1133,10 +1111,8 @@ function Step5QuickSetup({
     <div className="space-y-6 pt-2">
       {/* Leave Types */}
       <div>
-        <h3 className="text-[13px] font-semibold text-foreground mb-1">Default Leave Types</h3>
-        <p className="text-[11px] text-muted-foreground mb-3">
-          Set up the standard leave types for your organization. You can customize these later.
-        </p>
+        <h3 className="text-[13px] font-semibold text-foreground mb-1"><LocalizedText translationKey="interfaceText.defaultLeaveTypes" /></h3>
+        <p className="text-[11px] text-muted-foreground mb-3"><LocalizedText translationKey="interfaceText.setUpTheStandardLeaveTypesForYour" /></p>
 
         <div className="space-y-3">
           {leaveTypes.map((lt, idx) => (
@@ -1168,7 +1144,7 @@ function Step5QuickSetup({
                   disabled={!lt.enabled}
                   className="w-16 px-2 py-1.5 border border-border rounded text-[13px] text-center focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none disabled:opacity-50"
                 />
-                <span className="text-[11px] text-muted-foreground">days/yr</span>
+                <span className="text-[11px] text-muted-foreground"><LocalizedText translationKey="interfaceText.daysYr" /></span>
               </div>
             </div>
           ))}
@@ -1177,14 +1153,12 @@ function Step5QuickSetup({
 
       {/* Default Shift */}
       <div>
-        <h3 className="text-[13px] font-semibold text-foreground mb-1">Default Work Shift</h3>
-        <p className="text-[11px] text-muted-foreground mb-3">
-          Set up the default working hours for your team.
-        </p>
+        <h3 className="text-[13px] font-semibold text-foreground mb-1"><LocalizedText translationKey="interfaceText.defaultWorkShift" /></h3>
+        <p className="text-[11px] text-muted-foreground mb-3"><LocalizedText translationKey="interfaceText.setUpTheDefaultWorkingHoursForYour" /></p>
 
         <div className="p-4 rounded-lg border border-border bg-card space-y-4">
           <div>
-            <label className="block text-[13px] font-medium text-foreground mb-1">Shift Name</label>
+            <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="attendance.shifts.shiftName" /></label>
             <input
               type="text"
               value={shiftName}
@@ -1195,7 +1169,7 @@ function Step5QuickSetup({
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">Start Time</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="attendance.shifts.startTime" /></label>
               <input
                 type="time"
                 value={shiftStart}
@@ -1204,7 +1178,7 @@ function Step5QuickSetup({
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">End Time</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="attendance.shifts.endTime" /></label>
               <input
                 type="time"
                 value={shiftEnd}
@@ -1213,7 +1187,7 @@ function Step5QuickSetup({
               />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">Work Days</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="interfaceText.workDays" /></label>
               <input
                 type="text"
                 value={workDays}

@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -251,7 +252,7 @@ export default function SystemNotificationsPage() {
                         {t("systemNotifications.item.targetPrefix")} {notif.target_type === "all" ? t("systemNotifications.item.targetAll") : notif.target_org_name || t("systemNotifications.item.orgFallback", { id: notif.target_org_id })}
                       </span>
                       <span>{t("systemNotifications.item.byPrefix")} {notif.created_by_name || t("systemNotifications.item.systemAuthor")}</span>
-                      <span>{new Date(notif.created_at).toLocaleString()}</span>
+                      <span>{new Date(notif.created_at).toLocaleString(getFormattingLocale())}</span>
                     </div>
                   </div>
                   {notif.is_active && (

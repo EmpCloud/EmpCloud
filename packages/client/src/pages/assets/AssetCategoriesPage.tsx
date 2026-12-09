@@ -371,13 +371,7 @@ export default function AssetCategoriesPage() {
             defaultValue: "Inactive Categories",
           })}
           value={statusDataAvailable ? inactiveCount : "—"}
-          detail={t("assetCategories.stats.inactiveHelp", {
-            defaultValue: statusDataAvailable
-              ? inactiveCount === 0
-                ? "No inactive categories"
-                : "Paused or unavailable"
-              : "Status data unavailable",
-          })}
+          detail={t(!statusDataAvailable ? "assetCategories.stats.statusUnavailable" : inactiveCount === 0 ? "assetCategories.stats.noInactive" : "assetCategories.stats.inactiveHelp")}
         />
       </StatGrid>
 

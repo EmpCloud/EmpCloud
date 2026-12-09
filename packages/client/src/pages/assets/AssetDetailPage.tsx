@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, Link } from "react-router-dom";
@@ -458,7 +459,7 @@ export default function AssetDetailPage() {
                   <p className="text-[11px] text-muted-foreground mb-1">{t("assetDetail.info.purchaseDate")}</p>
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <p className="text-sm text-foreground">{new Date(asset.purchase_date).toLocaleDateString()}</p>
+                    <p className="text-sm text-foreground">{new Date(asset.purchase_date).toLocaleDateString(getFormattingLocale())}</p>
                   </div>
                 </div>
               )}
@@ -478,7 +479,7 @@ export default function AssetDetailPage() {
                   <div className="flex items-center gap-2">
                     <Shield className={`h-4 w-4 ${warrantyExpired ? "text-red-500" : "text-green-500"}`} />
                     <p className={`text-sm ${warrantyExpired ? "text-red-600 dark:text-red-400 font-medium" : "text-foreground"}`}>
-                      {new Date(asset.warranty_expiry).toLocaleDateString()}
+                      {new Date(asset.warranty_expiry).toLocaleDateString(getFormattingLocale())}
                       {warrantyExpired && t("assetDetail.info.expiredSuffix")}
                     </p>
                   </div>
@@ -511,7 +512,7 @@ export default function AssetDetailPage() {
                 {asset.assigned_at && (
                   <div>
                     <p className="text-[11px] text-blue-600 dark:text-blue-400 mb-1">{t("assetDetail.assignment.assignedAt")}</p>
-                    <p className="text-sm text-blue-900 dark:text-blue-100">{new Date(asset.assigned_at).toLocaleString()}</p>
+                    <p className="text-sm text-blue-900 dark:text-blue-100">{new Date(asset.assigned_at).toLocaleString(getFormattingLocale())}</p>
                   </div>
                 )}
                 {asset.assigned_by_name && (
@@ -551,7 +552,7 @@ export default function AssetDetailPage() {
                           <p className="text-xs text-muted-foreground mt-0.5">{entry.notes}</p>
                         )}
                         <p className="text-[11px] tabular-nums text-muted-foreground mt-1">
-                          {entry.performed_by_name} &middot; {new Date(entry.created_at).toLocaleString()}
+                          {entry.performed_by_name} &middot; {new Date(entry.created_at).toLocaleString(getFormattingLocale())}
                         </p>
                       </div>
                       {isHR && (

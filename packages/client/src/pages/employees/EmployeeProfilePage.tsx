@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -365,7 +366,7 @@ export default function EmployeeProfilePage() {
             <div className="text-right text-sm text-muted-foreground">
               {profile.emp_code && <p>{t("employeeProfile.header.empCode", { code: profile.emp_code })}</p>}
               {profile.date_of_joining && (
-                <p>{t("employeeProfile.header.joined", { date: new Date(profile.date_of_joining).toLocaleDateString() })}</p>
+                <p>{t("employeeProfile.header.joined", { date: new Date(profile.date_of_joining).toLocaleDateString(getFormattingLocale()) })}</p>
               )}
             </div>
             {activeTab === "personal" && canEdit && (
@@ -810,7 +811,7 @@ function PersonalTab({ profile, editing, onSave, saving, error, allUsers, depart
       <FieldRow label={t("employeeProfile.personal.field.gender")} value={profile.gender ? t(`employeeProfile.gender.${profile.gender}`, { defaultValue: profile.gender }) : null} />
       <FieldRow
         label={t("employeeProfile.personal.field.dateOfBirth")}
-        value={profile.date_of_birth ? new Date(profile.date_of_birth).toLocaleDateString() : null}
+        value={profile.date_of_birth ? new Date(profile.date_of_birth).toLocaleDateString(getFormattingLocale()) : null}
       />
       <FieldRow label={t("employeeProfile.personal.field.bloodGroup")} value={profile.blood_group} />
       <FieldRow label={t("employeeProfile.personal.field.maritalStatus")} value={profile.marital_status ? t(`employeeProfile.maritalStatus.${profile.marital_status}`, { defaultValue: profile.marital_status }) : null} />
@@ -821,27 +822,27 @@ function PersonalTab({ profile, editing, onSave, saving, error, allUsers, depart
       <FieldRow label={t("employeeProfile.personal.field.passportNumber")} value={profile.passport_number} />
       <FieldRow
         label={t("employeeProfile.personal.field.passportExpiry")}
-        value={profile.passport_expiry ? new Date(profile.passport_expiry).toLocaleDateString() : null}
+        value={profile.passport_expiry ? new Date(profile.passport_expiry).toLocaleDateString(getFormattingLocale()) : null}
       />
       <FieldRow label={t("employeeProfile.personal.field.visaStatus")} value={profile.visa_status} />
       <FieldRow
         label={t("employeeProfile.personal.field.visaExpiry")}
-        value={profile.visa_expiry ? new Date(profile.visa_expiry).toLocaleDateString() : null}
+        value={profile.visa_expiry ? new Date(profile.visa_expiry).toLocaleDateString(getFormattingLocale()) : null}
       />
       <FieldRow label={t("employeeProfile.personal.field.emergencyContact")} value={profile.emergency_contact_name} />
       <FieldRow label={t("employeeProfile.personal.field.emergencyPhone")} value={profile.emergency_contact_phone} />
       <FieldRow label={t("employeeProfile.personal.field.emergencyRelation")} value={profile.emergency_contact_relation} />
       <FieldRow
         label={t("employeeProfile.personal.field.probationStart")}
-        value={profile.probation_start_date ? new Date(profile.probation_start_date).toLocaleDateString() : null}
+        value={profile.probation_start_date ? new Date(profile.probation_start_date).toLocaleDateString(getFormattingLocale()) : null}
       />
       <FieldRow
         label={t("employeeProfile.personal.field.probationEnd")}
-        value={profile.probation_end_date ? new Date(profile.probation_end_date).toLocaleDateString() : null}
+        value={profile.probation_end_date ? new Date(profile.probation_end_date).toLocaleDateString(getFormattingLocale()) : null}
       />
       <FieldRow
         label={t("employeeProfile.personal.field.confirmationDate")}
-        value={profile.confirmation_date ? new Date(profile.confirmation_date).toLocaleDateString() : null}
+        value={profile.confirmation_date ? new Date(profile.confirmation_date).toLocaleDateString(getFormattingLocale()) : null}
       />
       <FieldRow label={t("employeeProfile.personal.field.noticePeriodDays")} value={profile.notice_period_days} />
       <FieldRow label={t("employeeProfile.personal.field.reportingManager")} value={profile.reporting_manager_name || (profile.reporting_manager_id ? t("employeeProfile.personal.reportingManagerFallback", { id: profile.reporting_manager_id }) : null)} />
@@ -1678,11 +1679,11 @@ function ExperienceTab({ data, userId, canEdit }: { data?: any[]; userId: number
                   </div>
                   <p className="text-sm text-muted-foreground">{exp.company_name}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {exp.start_date ? new Date(exp.start_date).toLocaleDateString() : ""} -{" "}
+                    {exp.start_date ? new Date(exp.start_date).toLocaleDateString(getFormattingLocale()) : ""} -{" "}
                     {exp.is_current
                       ? t("employeeProfile.experience.present")
                       : exp.end_date
-                      ? new Date(exp.end_date).toLocaleDateString()
+                      ? new Date(exp.end_date).toLocaleDateString(getFormattingLocale())
                       : ""}
                   </p>
                   {exp.description && (
@@ -1959,7 +1960,7 @@ function DependentsTab({ data, userId, canEdit }: { data?: any[]; userId: number
                   <td className="px-4 py-3 text-sm text-foreground">{dep.name}</td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">{dep.relationship}</td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {dep.date_of_birth ? new Date(dep.date_of_birth).toLocaleDateString() : t("employeeProfile.field.emptyValue")}
+                    {dep.date_of_birth ? new Date(dep.date_of_birth).toLocaleDateString(getFormattingLocale()) : t("employeeProfile.field.emptyValue")}
                   </td>
                   <td className="px-4 py-3 text-sm text-muted-foreground capitalize">{dep.gender ? t(`employeeProfile.gender.${dep.gender}`, { defaultValue: dep.gender }) : t("employeeProfile.field.emptyValue")}</td>
                   <td className="px-4 py-3 text-sm">
@@ -2482,7 +2483,7 @@ function CustomFieldDisplay({ def, value }: { def: FieldDef; value: unknown }) {
       displayValue = value.join(", ");
     } else if (def.field_type === "date" || def.field_type === "datetime") {
       try {
-        displayValue = new Date(value as string).toLocaleDateString();
+        displayValue = new Date(value as string).toLocaleDateString(getFormattingLocale());
       } catch {
         displayValue = String(value);
       }

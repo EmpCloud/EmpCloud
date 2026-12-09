@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/client";
 import { useEffect, useState } from "react";
@@ -56,51 +57,48 @@ type RegRow = {
 
 // `original_check_in/out` are real punch timestamps captured server-side in
 // UTC, so we shift them into the location's timezone for display.
-function fmtTimeAtTZ(iso: string | null | undefined, tz?: string | null): string {
+function fmtTimeAtTZ(iso: string | null | undefined, tz?: string | null, locale?: string): string {
   if (!iso) return "-";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: true,
       timeZone: tz || undefined,
     }).format(new Date(iso));
   } catch {
     // Bad / unrecognised tz string — fall back to viewer-local rendering.
-    return new Date(iso).toLocaleTimeString();
+    return new Date(iso).toLocaleTimeString(locale);
   }
 }
 
-function fmtDateTimeAtTZ(iso: string | null | undefined, tz?: string | null): string {
+function fmtDateTimeAtTZ(iso: string | null | undefined, tz?: string | null, locale?: string): string {
   if (!iso) return "-";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      hour12: true,
       timeZone: tz || undefined,
     }).format(new Date(iso));
   } catch {
-    return new Date(iso).toLocaleString();
+    return new Date(iso).toLocaleString(locale);
   }
 }
 
-function fmtCompactTimeAtTZ(iso: string | null | undefined, tz?: string | null): string {
+function fmtCompactTimeAtTZ(iso: string | null | undefined, tz?: string | null, locale?: string): string {
   if (!iso) return "-";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
-      hour12: true,
       timeZone: tz || undefined,
     }).format(new Date(iso));
   } catch {
-    return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
 }
 
@@ -108,9 +106,10 @@ function fmtCompactRange(
   checkIn: string | null | undefined,
   checkOut: string | null | undefined,
   tz?: string | null,
+  locale?: string,
 ): string {
   if (!checkIn && !checkOut) return "-";
-  return `${fmtCompactTimeAtTZ(checkIn, tz)} - ${fmtCompactTimeAtTZ(checkOut, tz)}`;
+  return `${fmtCompactTimeAtTZ(checkIn, tz, locale)} - ${fmtCompactTimeAtTZ(checkOut, tz, locale)}`;
 }
 
 function requestDate(value: string): Date {
@@ -118,16 +117,16 @@ function requestDate(value: string): Date {
   return new Date(`${dateOnly}T00:00:00`);
 }
 
-function fmtRequestDate(value: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+function fmtRequestDate(value: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   }).format(requestDate(value));
 }
 
-function fmtRequestWeekday(value: string): string {
-  return new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(requestDate(value));
+function fmtRequestWeekday(value: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(requestDate(value));
 }
 
 function initialsFor(row: RegRow): string {
@@ -153,7 +152,7 @@ function rowTZ(r: { location_timezone?: string | null; organization_timezone?: s
 }
 
 export default function RegularizationsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [tab, setTab] = useState<"pending" | "all" | "my">("pending");
@@ -434,7 +433,7 @@ export default function RegularizationsPage() {
           {
             label: t("attendance.regularizations.approvedRequests", { defaultValue: "Approved Requests" }),
             value: summary?.approved ?? 0,
-            detail: summary?.total ? `${Math.round(((summary.approved ?? 0) / summary.total) * 100)}% of total` : "0% of total",
+            detail: t("attendance.regularizations.ofTotal", { percent: new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 0 }).format(summary?.total ? (summary.approved ?? 0) / summary.total : 0) }),
             icon: CheckCircle2,
             card: "border-emerald-100 dark:border-emerald-900/50",
             iconBox: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300",
@@ -444,7 +443,7 @@ export default function RegularizationsPage() {
           {
             label: t("attendance.regularizations.rejectedRequests", { defaultValue: "Rejected Requests" }),
             value: summary?.rejected ?? 0,
-            detail: summary?.total ? `${Math.round(((summary.rejected ?? 0) / summary.total) * 100)}% of total` : "0% of total",
+            detail: t("attendance.regularizations.ofTotal", { percent: new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 0 }).format(summary?.total ? (summary.rejected ?? 0) / summary.total : 0) }),
             icon: X,
             card: "border-rose-100 dark:border-rose-900/50",
             iconBox: "bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300",
@@ -705,7 +704,7 @@ export default function RegularizationsPage() {
                         if (next.has(r.id)) next.delete(r.id); else next.add(r.id);
                         return next;
                       })}
-                      aria-label={t("attendance.regularizations.selectRequest", { defaultValue: `Select request ${r.id}` })}
+                      aria-label={t("attendance.regularizations.selectRequest", { id: r.id, defaultValue: "Select request {{id}}" })}
                       className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500/30"
                     />
                   </td>
@@ -723,16 +722,16 @@ export default function RegularizationsPage() {
                     </td>
                   )}
                   <td className="px-4 py-2 text-[13px] tabular-nums text-foreground">
-                    <div className="font-medium">{fmtRequestDate(r.date)}</div>
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">{fmtRequestWeekday(r.date)}</div>
+                    <div className="font-medium">{fmtRequestDate(r.date, i18n.language)}</div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">{fmtRequestWeekday(r.date, i18n.language)}</div>
                   </td>
                   <td className="px-4 py-2 text-[12px] tabular-nums text-slate-600 dark:text-slate-300">
-                    <div>{fmtTimeAtTZ(r.original_check_in, rowTZ(r))}</div>
-                    <div>{fmtTimeAtTZ(r.original_check_out, rowTZ(r))}</div>
+                    <div>{fmtTimeAtTZ(r.original_check_in, rowTZ(r), i18n.language)}</div>
+                    <div>{fmtTimeAtTZ(r.original_check_out, rowTZ(r), i18n.language)}</div>
                   </td>
                   <td className="px-4 py-2 text-[12px] tabular-nums text-slate-600 dark:text-slate-300">
-                    <div>{fmtTimeAtTZ(r.requested_check_in, rowTZ(r))}</div>
-                    <div>{fmtTimeAtTZ(r.requested_check_out, rowTZ(r))}</div>
+                    <div>{fmtTimeAtTZ(r.requested_check_in, rowTZ(r), i18n.language)}</div>
+                    <div>{fmtTimeAtTZ(r.requested_check_out, rowTZ(r), i18n.language)}</div>
                   </td>
                   <td className="max-w-[220px] truncate px-4 py-2 text-[13px] text-slate-600 dark:text-slate-300">{r.reason}</td>
                   <td className="px-4 py-2.5">
@@ -809,15 +808,15 @@ export default function RegularizationsPage() {
                 <div className="mt-2 grid grid-cols-3 divide-x divide-border border-y border-border py-2">
                   <div className="pr-2">
                     <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><CalendarDays aria-hidden="true" className="h-4 w-4" />{t('attendance.regularizations.requestDate', { defaultValue: 'Request Date' })}</p>
-                    <p className="mt-1 text-[12px] font-semibold tabular-nums text-foreground">{fmtRequestDate(r.date)}</p>
+                    <p className="mt-1 text-[12px] font-semibold tabular-nums text-foreground">{fmtRequestDate(r.date, i18n.language)}</p>
                   </div>
                   <div className="px-2">
                     <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><Clock aria-hidden="true" className="h-4 w-4" />{t('attendance.regularizations.table.originalInOut')}</p>
-                    <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-foreground">{fmtCompactRange(r.original_check_in, r.original_check_out, rowTZ(r))}</p>
+                    <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-foreground">{fmtCompactRange(r.original_check_in, r.original_check_out, rowTZ(r), i18n.language)}</p>
                   </div>
                   <div className="pl-2">
                     <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><Clock aria-hidden="true" className="h-4 w-4" />{t('attendance.regularizations.table.requestedInOut')}</p>
-                    <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-foreground">{fmtCompactRange(r.requested_check_in, r.requested_check_out, rowTZ(r))}</p>
+                    <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-foreground">{fmtCompactRange(r.requested_check_in, r.requested_check_out, rowTZ(r), i18n.language)}</p>
                   </div>
                 </div>
                 <p className="mt-2 flex min-h-5 items-center gap-2 truncate pb-2 text-[12px] text-muted-foreground" title={r.reason}>
@@ -860,7 +859,7 @@ export default function RegularizationsPage() {
             <div className="flex items-start justify-between border-b border-border px-6 py-4">
               <div>
                 <h3 className="text-base font-semibold text-foreground">{t('attendance.regularizations.detailTitle')}</h3>
-                <p className="text-xs tabular-nums text-muted-foreground mt-0.5">{new Date(selectedRow.date).toLocaleDateString()}</p>
+                <p className="text-xs tabular-nums text-muted-foreground mt-0.5">{fmtRequestDate(selectedRow.date, i18n.language)}</p>
               </div>
               <button
                 type="button"
@@ -885,7 +884,7 @@ export default function RegularizationsPage() {
               )}
               {selectedRow.location_name && (
                 <div className="grid grid-cols-3 gap-4 px-6 py-3">
-                  <dt className="text-muted-foreground">Location</dt>
+                  <dt className="text-muted-foreground"><LocalizedText translationKey="attendance.location" /></dt>
                   <dd className="col-span-2 text-foreground">
                     {selectedRow.location_name}
                     {selectedRow.location_timezone && (
@@ -897,15 +896,15 @@ export default function RegularizationsPage() {
               <div className="grid grid-cols-3 gap-4 px-6 py-3">
                 <dt className="text-muted-foreground">{t('attendance.regularizations.table.originalInOut')}</dt>
                 <dd className="col-span-2 text-foreground">
-                  <div>{fmtDateTimeAtTZ(selectedRow.original_check_in, rowTZ(selectedRow))}</div>
-                  <div className="text-muted-foreground">{fmtDateTimeAtTZ(selectedRow.original_check_out, rowTZ(selectedRow))}</div>
+                  <div>{fmtDateTimeAtTZ(selectedRow.original_check_in, rowTZ(selectedRow), i18n.language)}</div>
+                  <div className="text-muted-foreground">{fmtDateTimeAtTZ(selectedRow.original_check_out, rowTZ(selectedRow), i18n.language)}</div>
                 </dd>
               </div>
               <div className="grid grid-cols-3 gap-4 px-6 py-3">
                 <dt className="text-muted-foreground">{t('attendance.regularizations.table.requestedInOut')}</dt>
                 <dd className="col-span-2 text-foreground">
-                  <div>{fmtDateTimeAtTZ(selectedRow.requested_check_in, rowTZ(selectedRow))}</div>
-                  <div className="text-muted-foreground">{fmtDateTimeAtTZ(selectedRow.requested_check_out, rowTZ(selectedRow))}</div>
+                  <div>{fmtDateTimeAtTZ(selectedRow.requested_check_in, rowTZ(selectedRow), i18n.language)}</div>
+                  <div className="text-muted-foreground">{fmtDateTimeAtTZ(selectedRow.requested_check_out, rowTZ(selectedRow), i18n.language)}</div>
                 </dd>
               </div>
               <div className="grid grid-cols-3 gap-4 px-6 py-3">

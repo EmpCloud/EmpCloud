@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/client";
@@ -432,7 +433,7 @@ export default function DataSanityPage() {
           {/* Last run timestamp */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
-            {t("dataSanity.lastRun")} {new Date(report.timestamp).toLocaleString()}
+            {t("dataSanity.lastRun")} {new Date(report.timestamp).toLocaleString(getFormattingLocale())}
             {isFetching && <RefreshCw className="h-3 w-3 animate-spin text-brand-500 ml-2" />}
           </div>
 

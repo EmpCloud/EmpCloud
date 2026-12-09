@@ -1,5 +1,7 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { Bot, Download, LoaderCircle, Menu, MessageSquare, Mic, Pencil, Plus, Send, Sparkles, Square, Trash2, User, Volume2, X, CalendarDays, CalendarClock, Wallet, ArrowUpRight } from "lucide-react";
+import { Bot, Download, LoaderCircle, Menu, MessageSquare, Mic, Pencil, Plus, Send, Sparkles, Square, Trash2, User, Volume2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -7,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import api from "@/api/client";
 import { useAuthStore } from "@/lib/auth-store";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { useAssistantVoice } from "./assistant-voice";
 
 type ChatMessage = {
@@ -28,10 +29,10 @@ type ConversationDetail = Conversation & {
 };
 
 const SUGGESTED_QUESTIONS = [
-  { label: "Leave balance", question: "What is my leave balance?", icon: CalendarDays },
-  { label: "Attendance", question: "Show my attendance for this month", icon: CalendarClock },
-  { label: "Shift schedule", question: "What is my shift schedule this week?", icon: CalendarClock },
-  { label: "Net pay", question: "What was my net pay last month?", icon: Wallet },
+  "What is my leave balance?",
+  "Show my attendance for this month",
+  "What is my shift schedule this week?",
+  "What was my net pay last month?",
 ];
 
 function AssistantAnswer({ children }: { children: string }) {
@@ -80,6 +81,7 @@ function AssistantAnswer({ children }: { children: string }) {
 }
 
 export default function AssistantPage() {
+  const translateLabel = useLocalizedLabels();
   const { i18n } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -170,7 +172,7 @@ export default function AssistantPage() {
 
   function openRenameConversation(conversation: Conversation) {
     setRenameTarget(conversation);
-    setRenameTitle(conversation.title || "Untitled chat");
+    setRenameTitle(conversation.title || translateLabel("dynamicText.untitledChat"));
   }
 
   async function saveConversationName() {
@@ -340,54 +342,57 @@ export default function AssistantPage() {
   }
 
   return (
-    <section className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] min-w-0 flex-col gap-4 px-2 pb-6">
-      <PageHeader
-        size="prominent"
-        icon={Sparkles}
-        title="HR Assistant"
-        description="Ask questions about your live HR data"
-        actions={
-          <>
-            <button type="button" onClick={() => setHistoryOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden" aria-label="Open chat history">
-              <Menu aria-hidden="true" className="h-4 w-4" /> Chat history
-            </button>
-            <button type="button" onClick={newChat} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-              <Plus aria-hidden="true" className="h-4 w-4" /> New chat
-            </button>
-          </>
-        }
-      />
+    <section className="-m-4 flex h-[calc(100%+2rem)] min-h-0 min-w-0 flex-col overflow-hidden bg-background">
+      <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-2.5 md:px-6">
+        <button type="button" onClick={() => setHistoryOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden" aria-label={translateLabel("interfaceAttributes.openChatHistory")}>
+          <Menu aria-hidden="true" className="h-4 w-4" />
+        </button>
+        <div aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-600 text-white shadow-sm">
+          <Sparkles className="h-5 w-5" />
+        </div>
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground"><LocalizedText translationKey="nav.hrAssistant" /></h1>
+          <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.askQuestionsAboutYourLiveHrData" /></p>
+        </div>
+        <button type="button" onClick={newChat} className="ml-auto inline-flex min-h-9 items-center gap-2 rounded-md border border-border px-3 text-[13px] font-medium text-foreground transition-colors duration-150 hover:border-brand-300 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          <span className="hidden sm:inline"><LocalizedText translationKey="messagesPage.list.newChat" /></span>
+        </button>
+      </header>
 
-      <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        {historyOpen && <button type="button" className="absolute inset-0 z-20 bg-black/30 md:hidden" onClick={() => setHistoryOpen(false)} aria-label="Close chat history overlay" />}
-        <aside className={`${historyOpen ? "flex" : "hidden"} absolute inset-y-0 left-0 z-30 w-72 flex-col border-r border-border bg-card md:static md:flex md:w-72`} aria-label="Chat history">
-          <div className="flex items-center justify-between border-b border-border px-5 py-5">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {historyOpen && <button type="button" className="absolute inset-0 z-20 bg-black/30 md:hidden" onClick={() => setHistoryOpen(false)} aria-label={translateLabel("interfaceAttributes.closeChatHistoryOverlay")} />}
+        <aside className={`${historyOpen ? "flex" : "hidden"} absolute inset-y-0 left-0 z-30 w-72 flex-col border-r border-border bg-card md:static md:flex md:w-64`} aria-label={translateLabel("interfaceText.chatHistory")}>
+          <div className="flex items-center justify-between border-b px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <MessageSquare aria-hidden="true" className="h-4 w-4 text-brand-600" /> Chat history
-            </div>
-            <button type="button" onClick={() => setHistoryOpen(false)} className="rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden" aria-label="Close chat history">
+              <MessageSquare aria-hidden="true" className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.chatHistory" /></div>
+            <button type="button" onClick={() => setHistoryOpen(false)} className="rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden" aria-label={translateLabel("interfaceAttributes.closeChatHistory")}>
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+          <div className="p-3">
+            <button type="button" onClick={newChat} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-3 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+              <Plus aria-hidden="true" className="h-4 w-4" />{" "}<LocalizedText translationKey="messagesPage.list.newChat" /></button>
+          </div>
+          <div className="flex-1 overflow-y-auto px-2 pb-3">
             {isLoadingHistory ? (
               <div className="flex justify-center py-8" role="status" aria-live="polite">
                 <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin text-muted-foreground motion-reduce:animate-none" />
-                <span className="sr-only">Loading chat history…</span>
+                <span className="sr-only"><LocalizedText translationKey="interfaceText.loadingChatHistory" /></span>
               </div>
             ) : conversations.length === 0 ? (
-              <p className="px-3 py-8 text-center text-xs text-muted-foreground">No conversations yet</p>
+              <p className="px-3 py-8 text-center text-xs text-muted-foreground"><LocalizedText translationKey="messagesPage.list.noConversationsTitle" /></p>
             ) : conversations.map((conversation) => (
-              <div key={conversation.id} className={`group mb-1.5 flex items-center rounded-xl border border-transparent ${conversationId === conversation.id ? "border-brand-100 bg-brand-50 text-brand-700 dark:border-brand-900 dark:bg-brand-950/30 dark:text-brand-300" : "hover:bg-muted"}`}>
-                <button type="button" onClick={() => void openConversation(conversation.id)} className="min-w-0 flex-1 px-3 py-3 text-left" disabled={isOpeningConversation}>
-                  <span className="block truncate text-sm font-medium">{conversation.title || "Untitled chat"}</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{conversation.message_count} messages</span>
+              <div key={conversation.id} className={`group mb-1 flex items-center rounded-md ${conversationId === conversation.id ? "bg-brand-50 text-brand-700 dark:bg-brand-950/30 dark:text-brand-300" : "hover:bg-muted"}`}>
+                <button type="button" onClick={() => void openConversation(conversation.id)} className="min-w-0 flex-1 px-3 py-2.5 text-left" disabled={isOpeningConversation}>
+                  <span className="block truncate text-sm font-medium">{conversation.title || translateLabel("dynamicText.untitledChat")}</span>
+                  <span className="block text-xs text-muted-foreground">{conversation.message_count}{" "}<LocalizedText translationKey="nav.messages" /></span>
                 </button>
                 <div className="mr-1 flex shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                  <button type="button" onClick={() => openRenameConversation(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-background hover:text-foreground" aria-label={`Rename ${conversation.title || "conversation"}`}>
+                  <button type="button" onClick={() => openRenameConversation(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-background hover:text-foreground" aria-label={translateLabel("dynamicText.renameName", { name: conversation.title || translateLabel("dynamicText.conversation") })}>
                     <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" onClick={() => setDeleteTarget(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-red-50 hover:text-red-600" aria-label={`Delete ${conversation.title || "conversation"}`}>
+                  <button type="button" onClick={() => setDeleteTarget(conversation)} className="rounded-md p-1.5 text-muted-foreground hover:bg-red-50 hover:text-red-600" aria-label={translateLabel("dynamicText.deleteName", { name: conversation.title || translateLabel("dynamicText.conversation") })}>
                     <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -396,37 +401,25 @@ export default function AssistantPage() {
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background/60">
-      <div className="min-h-0 flex-1 overflow-y-auto">
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 py-6 md:px-8">
           {messages.length === 0 ? (
-            <div className="m-auto w-full max-w-3xl py-8">
-              <div className="rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 via-card to-card px-6 py-8 dark:border-brand-900/50 dark:from-brand-950/30 sm:px-8">
-                <div aria-hidden="true" className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
-                  <Sparkles className="h-6 w-6" />
-                </div>
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">How can I help you today?</h2>
-                <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
-                  Ask about your attendance, leave, payroll, or productivity.
-                </p>
+            <div className="m-auto flex w-full max-w-2xl flex-col items-center py-10 text-center">
+              <div aria-hidden="true" className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
+                <Bot className="h-6 w-6" />
               </div>
-              <p className="mb-3 mt-7 text-sm font-semibold text-foreground">Try asking</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {SUGGESTED_QUESTIONS.map(({ label, question, icon: Icon }) => (
+              <h2 className="text-xl font-semibold tracking-tight text-foreground"><LocalizedText translationKey="interfaceText.howCanIHelp" /></h2>
+              <p className="mt-1.5 max-w-md text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.getQuickAnswersFromAttendanceLeavePayrollAnd" /></p>
+              <div className="mt-7 grid w-full gap-2 sm:grid-cols-2">
+                {SUGGESTED_QUESTIONS.map((question) => (
                   <button
                     key={question}
                     type="button"
                     onClick={() => void sendMessage(question)}
-                    className="group flex min-h-[88px] items-start gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/20"
+                    className="rounded-lg border border-border bg-card px-3 py-2.5 text-left text-[13px] text-foreground transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-brand-950/20"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300">
-                      <Icon aria-hidden="true" className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-foreground">{label}</span>
-                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">{question}</span>
-                    </span>
-                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-brand-600" />
+                    {question}
                   </button>
                 ))}
               </div>
@@ -444,7 +437,7 @@ export default function AssistantPage() {
                     </div>
                   )}
                   <div
-                    className={`rounded-2xl px-4 py-3 text-sm leading-6 ${
+                    className={`rounded-lg px-3.5 py-2.5 text-[13px] leading-5 ${
                       message.role === "user"
                         ? "max-w-[85%] whitespace-pre-wrap rounded-br-md bg-brand-600 text-white md:max-w-[75%]"
                         : "min-w-0 max-w-[calc(100%-2.75rem)] rounded-bl-md border bg-card text-foreground shadow-sm md:max-w-[90%]"
@@ -462,19 +455,19 @@ export default function AssistantPage() {
                                 onClick={() => void downloadMessageAsPdf(message, messageIndex)}
                                 disabled={Boolean(exportingMessageId)}
                                 className="inline-flex min-h-9 items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-brand-700 transition-colors duration-150 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 dark:text-brand-300 dark:hover:bg-brand-950/40"
-                                aria-label="Download response as PDF"
+                                aria-label={translateLabel("interfaceAttributes.downloadResponseAsPdf")}
                               >
                                 {exportingMessageId === message.id
                                   ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                                   : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
-                                {exportingMessageId === message.id ? "Creating PDF…" : "Download PDF"}
+                                {exportingMessageId === message.id ? translateLabel("interfaceMessages.creatingPdf") : translateLabel("billing.invoices.downloadPdf")}
                               </button>
                             </div>
                           )}
                         </div>
                       ) : (
                         <span className="flex items-center gap-2 text-muted-foreground">
-                          <LoaderCircle className="h-4 w-4 animate-spin" /> {streamStatus || "Preparing your answer…"}
+                          <LoaderCircle className="h-4 w-4 animate-spin" /> {streamStatus || translateLabel("fallbackLabels.preparingAnswer")}
                         </span>
                       )
                     ) : (
@@ -494,7 +487,7 @@ export default function AssistantPage() {
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border bg-card px-4 py-3 md:px-6 md:py-4">
+      <div className="border-t bg-card/95 px-4 py-3 backdrop-blur md:px-6 md:py-4">
         <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl">
           {error && <p className="mb-2 text-sm text-red-600" role="alert">{error}</p>}
           {voice.enabled && (
@@ -502,15 +495,15 @@ export default function AssistantPage() {
               {voiceStatus}
             </p>
           )}
-          <div className="flex items-end gap-2 rounded-xl border border-border bg-background p-2 shadow-sm focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-100 dark:focus-within:ring-brand-950">
+          <div className="flex items-end gap-2 rounded-lg border border-border bg-background p-1.5 shadow-sm focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-100 dark:focus-within:ring-brand-950">
             <button
               type="button"
               onClick={toggleVoiceMode}
-              aria-label={voice.enabled ? "Stop voice mode" : "Start voice mode"}
+              aria-label={voice.enabled ? translateLabel("accessibleActions.stopVoice") : translateLabel("accessibleActions.startVoice")}
               aria-pressed={voice.enabled}
               aria-disabled={!voice.supported || (isSending && !voice.enabled)}
               aria-describedby={voice.enabled ? "assistant-voice-status" : "assistant-voice-help"}
-              title={voice.supported ? "Start a hands-free voice conversation" : "Voice mode requires the latest Chrome or Edge"}
+              title={voice.supported ? translateLabel("accessibleActions.startHandsfree") : translateLabel("accessibleActions.voiceRequires")}
               className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
                 voice.enabled
                   ? "bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/30 dark:text-red-300"
@@ -524,35 +517,33 @@ export default function AssistantPage() {
             </button>
             <span id="assistant-voice-help" className="sr-only">
               {voice.supported
-                ? "Starts a hands-free conversation. Your speech is submitted and the assistant reply is read aloud."
-                : "Voice mode requires the latest Chrome or Edge browser."}
+                ? translateLabel("interfaceMessages.startsAHandsFreeConversationYourSpeechIs")
+                : translateLabel("interfaceMessages.voiceModeRequiresTheLatestChromeOrEdge")}
             </span>
             <textarea
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about attendance, leave, payroll, or productivity…"
+              placeholder={translateLabel("interfaceAttributes.askAboutAttendanceLeavePayrollOrProductivity")}
               rows={1}
               maxLength={4000}
               disabled={isSending}
-              aria-label="Message HR Assistant"
+              aria-label={translateLabel("interfaceAttributes.messageHrAssistant")}
               aria-describedby={voice.enabled ? "assistant-voice-status" : undefined}
               className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60"
             />
             {isSending ? (
-              <button type="button" onClick={stopStreaming} aria-label="Stop response" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-foreground text-background transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+              <button type="button" onClick={stopStreaming} aria-label={translateLabel("interfaceAttributes.stopResponse")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-foreground text-background transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                 <Square aria-hidden="true" className="h-4 w-4 fill-current" />
               </button>
             ) : (
-              <button type="submit" disabled={!input.trim()} aria-label="Send message" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-600 text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40">
+              <button type="submit" disabled={!input.trim()} aria-label={translateLabel("messageThread.composer.send")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-600 text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40">
                 <Send aria-hidden="true" className="h-4 w-4" />
               </button>
             )}
           </div>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            Answers are limited to data you’re authorized to access.
-          </p>
+          <p className="mt-2 text-center text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.answersAreLimitedToDataYouReAuthorized" /></p>
         </form>
       </div>
         </main>
@@ -565,17 +556,17 @@ export default function AssistantPage() {
             <form onSubmit={(event) => { event.preventDefault(); void saveConversationName(); }}>
               <div className="flex items-start justify-between gap-4 p-4">
                 <div>
-                  <Dialog.Title className="text-base font-semibold text-foreground">Rename conversation</Dialog.Title>
-                  <Dialog.Description className="mt-1 text-sm text-muted-foreground">Choose a clear title for this chat.</Dialog.Description>
+                  <Dialog.Title className="text-base font-semibold text-foreground"><LocalizedText translationKey="interfaceText.renameConversation" /></Dialog.Title>
+                  <Dialog.Description className="mt-1 text-sm text-muted-foreground"><LocalizedText translationKey="interfaceText.chooseAClearTitleForThisChat" /></Dialog.Description>
                 </div>
                 <Dialog.Close asChild>
-                  <button type="button" disabled={isRenaming} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" aria-label="Close rename conversation">
+                  <button type="button" disabled={isRenaming} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" aria-label={translateLabel("interfaceAttributes.closeRenameConversation")}>
                     <X className="h-4 w-4" />
                   </button>
                 </Dialog.Close>
               </div>
               <div className="px-4 pb-4">
-                <label htmlFor="assistant-conversation-title" className="mb-2 block text-sm font-medium text-foreground">Conversation title</label>
+                <label htmlFor="assistant-conversation-title" className="mb-2 block text-sm font-medium text-foreground"><LocalizedText translationKey="interfaceText.conversationTitle" /></label>
                 <input
                   id="assistant-conversation-title"
                   autoFocus
@@ -585,13 +576,13 @@ export default function AssistantPage() {
                   disabled={isRenaming}
                   className="h-10 w-full rounded-md border border-border bg-background px-3 text-[13px] text-foreground outline-none transition-[border-color,box-shadow] duration-150 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 disabled:opacity-60 dark:focus:ring-brand-950"
                 />
-                {!renameTitle.trim() && <p className="mt-2 text-xs text-red-600">A conversation title is required.</p>}
+                {!renameTitle.trim() && <p className="mt-2 text-xs text-red-600"><LocalizedText translationKey="interfaceText.aConversationTitleIsRequired" /></p>}
                 <p className="mt-2 text-right text-xs text-muted-foreground">{renameTitle.length}/255</p>
               </div>
               <div className="flex justify-end gap-2 rounded-b-lg border-t border-border bg-muted px-4 py-3">
-                <button type="button" onClick={() => setRenameTarget(undefined)} disabled={isRenaming} className="min-h-9 rounded-md border border-border bg-card px-4 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50">Cancel</button>
+                <button type="button" onClick={() => setRenameTarget(undefined)} disabled={isRenaming} className="min-h-9 rounded-md border border-border bg-card px-4 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"><LocalizedText translationKey="kb.cancel" /></button>
                 <button type="submit" disabled={isRenaming || !renameTitle.trim()} className="min-h-9 rounded-md bg-brand-600 px-4 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50">
-                  {isRenaming ? "Saving…" : "Save"}
+                  {isRenaming ? translateLabel("assetDetail.editModal.saving") : translateLabel("settingsPage.rowActions.save")}
                 </button>
               </div>
             </form>
@@ -601,8 +592,8 @@ export default function AssistantPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete conversation?"
-        description={`“${deleteTarget?.title || "Untitled chat"}” and its message history will be removed from your chat list.`}
+        title={translateLabel("interfaceAttributes.deleteConversation")}
+        description={translateLabel("dynamicText.removeConversation", { name: deleteTarget?.title || translateLabel("dynamicText.untitledChat") })}
         confirmText="Delete"
         variant="danger"
         loading={isDeleting}

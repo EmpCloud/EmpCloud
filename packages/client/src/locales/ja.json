@@ -165,7 +165,27 @@
         "custom": "カスタム",
         "onboarding": "オンボーディング",
         "exit_survey": "退職アンケート"
-      }
+      },
+      "upcomingDates": "今後の予定",
+      "perPage": "1ページ{{count}}件",
+      "publishSuccess": "アンケートを公開しました。",
+      "publishError": "アンケートを公開できませんでした。",
+      "closeSuccess": "アンケートを終了しました。",
+      "closeError": "アンケートを終了できませんでした。",
+      "deleteSuccess": "アンケートを削除しました。",
+      "deleteError": "アンケートを削除できませんでした。",
+      "searchPlaceholder": "タイトルやキーワードでアンケートを検索…",
+      "allDates": "すべての日付",
+      "currentDates": "実施中",
+      "endedDates": "終了済み",
+      "unscheduledDates": "日付なし",
+      "selectAll": "このページのすべてのアンケートを選択",
+      "loadError": "アンケートを読み込めませんでした。",
+      "selectSurvey": "アンケート{{title}}を選択",
+      "showingRange": "アンケート {{from}}–{{to}} / {{total}}",
+      "perPageLabel": "ページあたりのアンケート数",
+      "goToPage": "{{page}}ページへ移動",
+      "deleteDescription": "このアンケートの下書きは完全に削除されます。元に戻せません。"
     }
   },
   "assets": {
@@ -227,7 +247,21 @@
         "good": "良好",
         "fair": "普通",
         "poor": "不良"
-      }
+      },
+      "reset": "リセット",
+      "clear": "クリア",
+      "selected": "{{count}}件選択中",
+      "selectAsset": "{{name}}を選択",
+      "viewAsset": "{{name}}を表示",
+      "filters": "資産の絞り込み",
+      "statusFilter": "状態で絞り込み",
+      "categoryFilter": "カテゴリーで絞り込み",
+      "assigneeFilter": "割当先で絞り込み中",
+      "loadFailed": "資産を読み込めませんでした。",
+      "tableCaption": "組織の資産",
+      "selectAll": "このページのすべての資産を選択",
+      "range": "資産 {{first}}–{{last}} / {{total}}",
+      "rowsPerPage": "ページあたりの行数"
     }
   },
   "feedback": {
@@ -386,7 +420,13 @@
       "communication": "コミュニケーション",
       "people_and_hr": "人材・人事",
       "workplace_and_community": "ワークプレイス・コミュニティ"
-    }
+    },
+    "assetCategories": "資産カテゴリー",
+    "whistleblowingDashboard": "内部通報ダッシュボード",
+    "rolesPermissions": "役割と権限",
+    "manageSubscriptions": "サブスクリプションを管理",
+    "invoices": "請求書",
+    "pricing": "料金"
   },
   "common": {
     "save": "保存",
@@ -441,7 +481,15 @@
     "noNotifications": "通知はまだありません",
     "viewAll": "すべて表示",
     "review": "確認",
-    "cancelInvitationTooltip": "この招待をキャンセルし、未有効化のユーザーを削除します"
+    "cancelInvitationTooltip": "この招待をキャンセルし、未有効化のユーザーを削除します",
+    "showLess": "少なく表示",
+    "previousPage": "前のページ",
+    "nextPage": "次のページ",
+    "remove": "削除",
+    "add": "追加",
+    "deactivate": "無効化",
+    "resetFilters": "絞り込みをリセット",
+    "goToPage": "{{page}}ページへ移動"
   },
   "auth": {
     "signIn": "サインイン",
@@ -537,7 +585,8 @@
       "announcements": "お知らせ",
       "policies": "ポリシー"
     },
-    "opensInNewTab": "新しいタブで開く"
+    "opensInNewTab": "新しいタブで開く",
+    "mainNavigation": "メインナビゲーション"
   },
   "plans": {
     "basic": "ベーシック",
@@ -888,7 +937,14 @@
       "next": "次へ",
       "downloadFailed": "書類のダウンロードに失敗しました。",
       "deleteTitle": "この書類を削除しますか？",
-      "deleteDesc": "この書類は完全に削除されます。この操作は取り消せません。"
+      "deleteDesc": "この書類は完全に削除されます。この操作は取り消せません。",
+      "moreFilters": "その他のフィルター",
+      "select": "選択",
+      "perPage": "件/ページ",
+      "quickViews": "クイックビュー",
+      "selectAll": "すべての文書を選択",
+      "selected": "選択済み",
+      "deleteSelectedDesc": "選択した文書（{{count}}件）を削除しますか？元に戻せません。"
     }
   },
   "policies": {
@@ -1187,11 +1243,42 @@
       "maxOvertimeHelp": "シフト終了後、未完了のチェックインをアクティブとして扱う時間です。システム既定の12時間を使用するには0を設定します。",
       "shiftOptions": "シフトオプション",
       "duplicateName": "{{name}} のコピー",
-      "stats": { "total": "シフト総数", "active": "有効なシフト", "day": "日勤", "night": "夜勤", "createdThisMonth": "↑ 今月 {{count}} 件", "allConfigured": "設定済みの全シフト", "percentOfTotal": "全体の{{percent}}%" },
-      "filters": { "searchLabel": "シフト名で検索", "searchPlaceholder": "シフト名で検索…", "type": "シフトタイプ", "allTypes": "すべてのタイプ", "day": "日勤", "night": "夜勤", "apply": "フィルターを適用" },
-      "list": { "title": "シフト一覧（{{count}}）", "show": "表示", "perPage": "件/ページ", "range": "{{total}}件中{{start}}–{{end}}件", "emptyRange": "0件中0件", "caption": "設定済み勤務シフト" },
-      "actions": { "closeForm": "シフトフォームを閉じる", "edit": "{{name}}を編集", "duplicate": "複製", "duplicateNamed": "{{name}}を複製", "deactivate": "{{name}}を無効化" },
-      "errors": { "deactivate": "シフトを無効化できませんでした。" },
+      "stats": {
+        "total": "シフト総数",
+        "active": "有効なシフト",
+        "day": "日勤",
+        "night": "夜勤",
+        "createdThisMonth": "↑ 今月 {{count}} 件",
+        "allConfigured": "設定済みの全シフト",
+        "percentOfTotal": "全体の{{percent}}%"
+      },
+      "filters": {
+        "searchLabel": "シフト名で検索",
+        "searchPlaceholder": "シフト名で検索…",
+        "type": "シフトタイプ",
+        "allTypes": "すべてのタイプ",
+        "day": "日勤",
+        "night": "夜勤",
+        "apply": "フィルターを適用"
+      },
+      "list": {
+        "title": "シフト一覧（{{count}}）",
+        "show": "表示",
+        "perPage": "件/ページ",
+        "range": "{{total}}件中{{start}}–{{end}}件",
+        "emptyRange": "0件中0件",
+        "caption": "設定済み勤務シフト"
+      },
+      "actions": {
+        "closeForm": "シフトフォームを閉じる",
+        "edit": "{{name}}を編集",
+        "duplicate": "複製",
+        "duplicateNamed": "{{name}}を複製",
+        "deactivate": "{{name}}を無効化"
+      },
+      "errors": {
+        "deactivate": "シフトを無効化できませんでした。"
+      },
       "table": {
         "name": "名前",
         "timing": "時間",
@@ -1250,7 +1337,35 @@
         "status": "ステータス",
         "actions": "操作"
       },
-      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records"
+      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records",
+      "pendingRequests": "承認待ちの申請",
+      "approvedRequests": "承認済みの申請",
+      "rejectedRequests": "却下された申請",
+      "totalRequests": "申請総数",
+      "awaitingApproval": "承認待ち",
+      "allTime": "全期間",
+      "allRequests": "すべての申請",
+      "myRequests": "自分の申請",
+      "location": "拠点",
+      "allLocations": "すべての拠点",
+      "department": "部署",
+      "allDepartments": "すべての部署",
+      "dateRange": "期間",
+      "reset": "リセット",
+      "applyFilters": "フィルターを適用",
+      "sortBy": "並べ替え",
+      "dateNewest": "日付（新しい順）",
+      "dateOldest": "日付（古い順）",
+      "view": "表示",
+      "tableView": "テーブル表示",
+      "gridView": "グリッド表示",
+      "searchEmployee": "従業員を検索",
+      "searchPlaceholder": "従業員名、メール、コードで検索…",
+      "selectAll": "表示中のすべての申請を選択",
+      "selectRequest": "申請 {{id}} を選択",
+      "request": "勤怠修正申請",
+      "requestDate": "申請日",
+      "ofTotal": "全体の {{percent}}"
     },
     "shiftSchedule": {
       "title": "シフトスケジュール",
@@ -1268,7 +1383,9 @@
         "editTooltip": "割り当てを編集",
         "removeTooltip": "割り当てを削除",
         "assignTooltip": "シフトを割り当て",
-        "removeConfirm": "このシフト割り当てを削除しますか？"
+        "removeConfirm": "このシフト割り当てを削除しますか？",
+        "off": "休",
+        "offTooltip": "この日は{{shift}}の休日です"
       },
       "bulk": {
         "title": "シフトの一括割り当て",
@@ -1284,7 +1401,8 @@
       "quick": {
         "title": "シフトを割り当て",
         "dateLabel": "日付",
-        "assign": "割り当て"
+        "assign": "割り当て",
+        "offDayWarning": "選択日はこのシフトの休日です。勤務曜日を変更するまでセルには「休日」と表示されます。"
       },
       "edit": {
         "title": "割り当てを編集",
@@ -1292,7 +1410,10 @@
         "from": "開始",
         "toOptional": "終了（任意）",
         "saving": "保存中...",
-        "save": "保存"
+        "save": "保存",
+        "weekoffOverrideHint": "選択期間は週休日として保存されます。前後の日付には既存シフトが適用されます。",
+        "weekoffToggle": "週休日に設定",
+        "weekoffHint": "選択期間を休日にし、前後のシフト日付は維持します。"
       },
       "my": {
         "loading": "スケジュールを読み込み中...",
@@ -1320,7 +1441,8 @@
         "entries": "件",
         "showingRange": "{{total}} 件中 {{from}}〜{{to}} 件を表示",
         "noResults": "検索条件に一致する従業員はいません。"
-      }
+      },
+      "thisMonth": "今月"
     },
     "my": {
       "title": "自分の勤怠",
@@ -1940,7 +2062,9 @@
         "breached": "違反",
         "at-risk": "リスクあり",
         "on-track": "順調"
-      }
+      },
+      "createdDateLabel": "作成日",
+      "searchPlaceholderDetailed": "ID、件名、キーワードでチケットを検索…"
     },
     "title": "ヘルプデスク",
     "myTickets": "自分のチケット",
@@ -2837,7 +2961,27 @@
     "optional": "（任意）",
     "endDateHint": "無期限の上書きにする場合は空欄のままにします。",
     "notePlaceholder": "例: 2週間の在宅勤務、現場プロジェクト、休暇カバーなど…",
-    "createOverride": "上書きを作成"
+    "createOverride": "上書きを作成",
+    "resetDefault": "デフォルトにリセット",
+    "enabled": "有効",
+    "disabled": "無効",
+    "configure": "設定",
+    "telegramTestSent": "{{date}}のレポートを{{sent}}/{{chats}}件のチャットに送信しました：全{{total}}名中、出勤{{present}}名、欠勤{{absent}}名。",
+    "telegramTestFailed": "テストレポートを送信できませんでした。",
+    "telegramInvalidId": "チャットIDは数値で指定してください。ボットに/startを送信して取得できます。",
+    "telegramDuplicateId": "このチャットIDは追加済みです。",
+    "telegramTitle": "日次勤怠レポート（Telegram）",
+    "telegramDesc": "毎日午前0時に、前日の打刻と欠勤一覧を含む完全なレポートを以下のチャットへ送信します。",
+    "telegramDescShort": "選択したTelegramチャットに日次勤怠概要を送信します。",
+    "telegramEnable": "日次レポートを有効化",
+    "telegramRecipients": "送信先チャットID",
+    "telegramHowTo": "EMP Cloudボットに直接またはグループで/startを送信し、返信されたIDを貼り付けます。複数追加できます。",
+    "added": "追加済み",
+    "telegramIdPlaceholder": "例：123456789 または -1001234567890",
+    "telegramSendTest": "テストレポートを送信",
+    "telegramSendTestHelp": "前日分の実際のレポートを上記の全チャットへ送信します。日次レポートが無効でも送信できます。",
+    "telegramNeedChatId": "先にチャットIDを追加してからテストレポートを送信してください。",
+    "geofencesSummary": "モバイル打刻用の位置範囲を作成します。"
   },
   "kioskPin": {
     "backToBiometrics": "生体認証に戻る",
@@ -2895,7 +3039,23 @@
     "errEnterEmail": "連携するメールアドレスを入力してください",
     "linkOrganization": "組織を連携",
     "errAddOrg": "連携組織の追加に失敗しました",
-    "errRemoveOrg": "連携組織の削除に失敗しました"
+    "errRemoveOrg": "連携組織の削除に失敗しました",
+    "howItWorks": "使い方を見る",
+    "securityGuidelines": "PINのセキュリティガイド",
+    "recentActivity": "最近のアクセス履歴",
+    "activityUnavailable": "アクセス履歴はここでは利用できません。",
+    "whatItDoes": "機能について",
+    "livenessBenefitOne": "まばたきや動きを検出し、本物の顔と偽物を区別します",
+    "livenessBenefitTwo": "写真や動画によるなりすましの防止に役立ちます",
+    "livenessBenefitThree": "高いセキュリティが必要な環境に推奨",
+    "addOrganization": "組織を追加",
+    "noOrgsLinkedHint": "組織を追加すると、その組織の従業員がキオスク端末にログインできます。",
+    "pinRuleTitle": "6桁のPIN",
+    "pinRuleDescription": "安全な6桁のPINを使用してください",
+    "privateRuleTitle": "秘密に保つ",
+    "privateRuleDescription": "PINを他の人と共有しないでください",
+    "changeRuleTitle": "定期的に変更",
+    "changeRuleDescription": "PINを定期的に更新してください"
   },
   "holidays": {
     "title": "祝日",
@@ -3045,7 +3205,28 @@
     "yes": "はい",
     "no": "いいえ",
     "editArticleTooltip": "記事を編集",
-    "deleteArticleTooltip": "記事を削除"
+    "deleteArticleTooltip": "記事を削除",
+    "categories": "カテゴリー",
+    "sortRecent": "並べ替え：新しい順",
+    "gridView": "グリッド表示",
+    "listView": "リスト表示",
+    "totalArticles": "記事総数",
+    "publishedKnowledge": "公開済みナレッジ",
+    "trendUnavailable": "傾向は利用できません",
+    "totalViews": "閲覧総数",
+    "acrossAllArticles": "すべての記事",
+    "helpfulRate": "役立ち評価率",
+    "readerFeedback": "読者の評価に基づく",
+    "organizedKnowledge": "整理されたナレッジ",
+    "overview": "ナレッジベースの概要",
+    "searchLongPlaceholder": "記事、キーワード、質問を検索…",
+    "sortArticles": "記事の並べ替え",
+    "sortMostViewed": "並べ替え：閲覧数順",
+    "sortTitle": "並べ替え：タイトル",
+    "viewStyle": "記事の表示形式",
+    "unknownAuthor": "著者不明",
+    "showingArticles": "記事 {{start}}–{{end}} / {{total}}",
+    "goToPage": "{{page}}ページへ移動"
   },
   "surveyRespond": {
     "title": "アンケート",
@@ -3152,7 +3333,17 @@
       "found": "発見",
       "damaged": "破損",
       "updated": "更新"
-    }
+    },
+    "allCategories": "すべてのカテゴリ",
+    "errorTitle": "資産ダッシュボードを読み込めませんでした",
+    "errorDescription": "最新データを読み込めませんでした。接続を確認して再試行してください。",
+    "categoryFilter": "資産カテゴリーで絞り込み",
+    "categoryShare": "{{category}}は資産の{{percentage}}%です",
+    "showMoreCategories": "他のカテゴリーを表示：{{count}}",
+    "noAssetsInCategory": "このカテゴリーに資産はありません",
+    "assigneeSort": "主な割当先の並べ替え",
+    "byAssets": "資産数順",
+    "byName": "名前順"
   },
   "messageThread": {
     "presence": {
@@ -3942,7 +4133,11 @@
       "active": "有効",
       "inactive": "非アクティブ",
       "totalEmployees": "従業員総数",
-      "mrr": "月間経常収益"
+      "mrr": "月間経常収益",
+      "subscribed": "契約中の組織",
+      "licenses": "使用中 / 購入済みライセンス",
+      "trials": "試用中の組織",
+      "paymentAttention": "支払いの確認が必要"
     },
     "filters": {
       "search": "検索",
@@ -4266,23 +4461,66 @@
       "seatUtilization": "シート利用率",
       "activeUsers": "アクティブユーザー",
       "inactive_one": "非アクティブ {{count}} 人",
-      "inactive_other": "非アクティブ {{count}} 人"
+      "inactive_other": "非アクティブ {{count}} 人",
+      "needsAttention": "対応が必要",
+      "totalSubscriptions": "サブスクリプション総数",
+      "currentSubscriptions": "有効または試用中：{{count}}",
+      "subscriptionHealth": "サブスクリプションの状態",
+      "activeTrial": "有効 {{active}} · 試用中 {{trial}}",
+      "seatUsage": "使用中 {{used}} · 利用可能 {{available}}",
+      "attentionHint": "支払い期限超過、保留、または停止中",
+      "noAttention": "現在サブスクリプションに問題はありません"
     },
     "charts": {
       "planTierDistribution": "プランティア分布",
       "subscriptionStatus": "サブスクリプションステータス",
       "billingCycle": "請求サイクル",
       "seatUtilizationByTier": "プランティア別シート利用率",
-      "subscriptionChurn": "サブスクリプション解約"
+      "subscriptionChurn": "サブスクリプション解約",
+      "statusDescription": "契約状態ごとの現在の状況。",
+      "statusAria": "{{count}}件のサブスクリプションの状態分布",
+      "planCapacity": "プラン構成と座席容量",
+      "planCapacityDescription": "有効なプランごとの導入状況とライセンス座席の使用状況を比較します。",
+      "billingCycleDescription": "有効な契約と試用契約の更新頻度。",
+      "churnDescription": "過去12か月に解約された契約。",
+      "churnAria": "月別の解約数"
     },
     "churn": {
-      "cancelledSeries": "キャンセル済み"
+      "cancelledSeries": "キャンセル済み",
+      "total": "解約：{{count}}",
+      "error": "解約履歴は一時的に利用できません",
+      "emptyTitle": "解約はありません",
+      "emptyDescription": "過去12か月に解約は記録されていません。"
     },
     "seats": "{{used}} / {{total}} シート",
     "empty": {
       "noData": "データなし",
       "noTierData": "プランティアデータなし"
-    }
+    },
+    "actions": {
+      "refresh": "更新",
+      "retry": "再試行",
+      "manage": "サブスクリプションを管理",
+      "review": "サブスクリプションを確認"
+    },
+    "subscriptionCount": "{{count}} 件のサブスクリプション",
+    "total": "合計",
+    "current": "現在",
+    "error": {
+      "title": "サブスクリプション分析を読み込めませんでした",
+      "description": "サーバーへの接続を確認して再試行してください。"
+    },
+    "overview": "サブスクリプションの概要",
+    "insight": {
+      "attentionTitle": "サブスクリプションの確認が必要",
+      "healthyTitle": "サブスクリプションは正常です",
+      "attentionBody": "確認が必要な契約は{{count}}件です。管理画面で状態を確認してください。",
+      "healthyBody": "現在の契約はすべて有効または試用中です。過去12か月の解約数：{{count}}。"
+    },
+    "planShare": "{{count}}件 · 現在の{{share}}%",
+    "utilized": "使用中",
+    "tierUtilizationAria": "{{tier}}の座席使用状況",
+    "availableSeats": "利用可能：{{count}}"
   },
   "systemNotifications": {
     "title": "システム通知",
@@ -5320,7 +5558,8 @@
       "categoryPlaceholder": "カテゴリを選択",
       "expiryLabel": "有効期限",
       "submit": "アップロード",
-      "submitting": "アップロード中..."
+      "submitting": "アップロード中...",
+      "noCategories": "カテゴリーがありません。人事管理者に追加を依頼してください。"
     },
     "list": {
       "loading": "ドキュメントを読み込んでいます...",
@@ -6529,7 +6768,10 @@
       "compliance": "SLA遵守率",
       "compliant": "準拠",
       "breached": "違反",
-      "resolvedWithinSla": "SLA内に解決したチケット"
+      "resolvedWithinSla": "SLA内に解決したチケット",
+      "pending": "保留中",
+      "resolved": "解決済み",
+      "withinSla": "SLA内"
     },
     "metrics": {
       "avgResolutionTime": "平均解決時間",
@@ -6575,7 +6817,10 @@
       "resolved": "解決済み",
       "closed": "クローズ",
       "reopened": "再オープン"
-    }
+    },
+    "vsLastMonth": "先月比",
+    "vsYesterday": "昨日比",
+    "dateRangeHelp": "現在の集計期間"
   },
   "ticketDetail": {
     "loading": "チケットを読み込んでいます...",
@@ -6670,7 +6915,9 @@
     "empty": {
       "title": "送信済みのフィードバックはありません",
       "description": "人事部に匿名で意見を共有しましょう。",
-      "submitCta": "フィードバックを送信"
+      "submitCta": "フィードバックを送信",
+      "filteredTitle": "一致するフィードバックはありません",
+      "filteredDescription": "検索や絞り込みを変更してください。"
     },
     "card": {
       "urgentBadge": "緊急",
@@ -6686,15 +6933,46 @@
       "markUrgent": "緊急としてマーク",
       "cancel": "キャンセル",
       "save": "変更を保存",
-      "saving": "保存中..."
+      "saving": "保存中...",
+      "description": "人事が確認する前にフィードバックを更新してください。"
     },
     "error": {
-      "updateFailed": "フィードバックの更新に失敗しました"
+      "updateFailed": "フィードバックの更新に失敗しました",
+      "loadTitle": "フィードバックを読み込めませんでした",
+      "loadFailed": "もう一度お試しください。"
     },
     "pagination": {
       "summary": "{{totalPages}} ページ中 {{page}} ページ目（全 {{total}} 件）",
       "previous": "前へ",
       "next": "次へ"
+    },
+    "stats": {
+      "total": "フィードバック総数",
+      "responded": "回答済み",
+      "inReview": "確認中",
+      "closed": "完了"
+    },
+    "filters": {
+      "all": "すべて",
+      "responded": "回答済み",
+      "inReview": "確認中",
+      "closed": "完了"
+    },
+    "filter": {
+      "searchPlaceholder": "件名またはメッセージでフィードバックを検索...",
+      "allTime": "全期間",
+      "last30Days": "過去30日",
+      "last90Days": "過去90日",
+      "lastYear": "過去1年",
+      "clear": "フィルターをクリア",
+      "statusLabel": "状態でフィードバックを絞り込み",
+      "searchLabel": "フィードバックを検索",
+      "dateLabel": "日付でフィードバックを絞り込み"
+    },
+    "actions": {
+      "submitFeedback": "フィードバックを送信",
+      "viewDetails": "詳細を表示",
+      "hideDetails": "詳細を非表示"
     }
   },
   "feedbackDashboard": {
@@ -6795,7 +7073,9 @@
       "submitting": "送信中..."
     },
     "error": {
-      "submitFailed": "フィードバックの送信に失敗しました。もう一度お試しください。"
+      "submitFailed": "フィードバックの送信に失敗しました。もう一度お試しください。",
+      "titleRequired": "件名は必須です。",
+      "messageRequired": "メッセージは必須です。"
     },
     "category": {
       "workplace": "職場環境",
@@ -6974,16 +7254,30 @@
     "actions": {
       "addCategory": "カテゴリを追加",
       "edit": "編集",
-      "delete": "削除"
+      "delete": "削除",
+      "deactivate": "カテゴリーを無効化"
     },
     "list": {
       "loading": "カテゴリを読み込み中...",
-      "empty": "カテゴリがまだありません。最初のカテゴリを作成しましょう。"
+      "empty": "カテゴリがまだありません。最初のカテゴリを作成しましょう。",
+      "title": "資産カテゴリ",
+      "assetsCount": "{{count}} 件の資産",
+      "resultCount": "表示中のカテゴリー：{{count}}",
+      "loadError": "カテゴリーを読み込めませんでした",
+      "loadErrorHelp": "接続を確認して再試行してください。",
+      "noFilterMatches": "条件に一致するカテゴリーはありません",
+      "noMatches": "条件を変更またはリセットしてください。",
+      "emptyHelp": "カテゴリーを作成して会社の資産を整理しましょう。",
+      "noDescription": "説明はありません。",
+      "assetCountUnavailable": "資産数は利用できません"
     },
     "table": {
       "name": "名前",
       "description": "説明",
-      "actions": "操作"
+      "actions": "操作",
+      "status": "ステータス",
+      "caption": "説明、資産数、状態、操作を含む資産カテゴリー",
+      "assetCount": "資産数"
     },
     "form": {
       "editTitle": "カテゴリを編集",
@@ -7011,6 +7305,55 @@
       "deactivated": "カテゴリを無効化しました",
       "createFailed": "カテゴリの追加に失敗しました",
       "updateFailed": "カテゴリの更新に失敗しました"
+    },
+    "stats": {
+      "totalAssets": "資産総数",
+      "totalCategories": "カテゴリー総数",
+      "visibleCategories": "表示中の有効なカテゴリー",
+      "acrossCategories": "すべてのカテゴリー",
+      "activeCategories": "有効なカテゴリー",
+      "activeHelp": "割り当て可能",
+      "inactiveCategories": "無効なカテゴリー",
+      "inactiveHelp": "一時停止または利用不可",
+      "noInactive": "無効なカテゴリーはありません",
+      "statusUnavailable": "状態データは利用できません"
+    },
+    "filters": {
+      "allStatuses": "すべてのステータス",
+      "active": "有効",
+      "inactive": "無効",
+      "reset": "リセット",
+      "label": "カテゴリーの絞り込み",
+      "searchLabel": "カテゴリーを検索",
+      "searchPlaceholder": "名前や説明でカテゴリーを検索…",
+      "statusLabel": "状態で絞り込み",
+      "sortLabel": "カテゴリーの並べ替え",
+      "sortAscending": "並べ替え：AからZ",
+      "sortDescending": "並べ替え：ZからA"
+    },
+    "view": {
+      "table": "テーブル表示",
+      "grid": "グリッド表示",
+      "label": "表示オプション"
+    },
+    "selection": {
+      "selectCategory": "{{name}}を選択",
+      "selectPage": "このページのすべてのカテゴリーを選択"
+    },
+    "status": {
+      "active": "有効",
+      "inactive": "無効",
+      "unavailable": "状態は利用できません"
+    },
+    "pagination": {
+      "perPage": "件/ページ",
+      "previous": "前のページ",
+      "next": "次のページ",
+      "summary": "カテゴリー {{start}}–{{end}} / {{total}}"
+    },
+    "summaryError": {
+      "title": "資産の合計は一時的に利用できません",
+      "description": "カテゴリー管理は利用できますが、資産数は現在表示できません。"
     }
   },
   "myAssets": {
@@ -7223,5 +7566,380 @@
     "light": "ライト",
     "dark": "ダーク",
     "system": "システム"
+  },
+  "interfaceText": {
+    "empAiYourHrAssistant": "EMP AI — 人事アシスタント",
+    "hiThere": "こんにちは！",
+    "howCanIHelpYouToday": "今日はどのようなご用件ですか？",
+    "enableDesktopAlertsForNewMessages": "新着メッセージのデスクトップ通知を有効にする",
+    "desktopAlertsAreBlockedEnableThemInYour": "デスクトップ通知がブロックされています。ブラウザーのサイト設定で有効にしてください。",
+    "size": "サイズ",
+    "recordsAPaymentForTheFullOutstandingAmount": "未払い額全額の支払いを記録します",
+    "against": "対象",
+    "empBillingWillFlipTheStatusToPaid": "。emp-billingが支払い済みに変更し、メール設定済みの場合は顧客に通知します。",
+    "someOrganizationAnalyticsCouldNotBeLoadedExisting": "一部の組織分析を読み込めませんでした。データが不完全な可能性があります。",
+    "licenseUtilization": "ライセンス使用率",
+    "acrossCurrentSubscriptions": "現在のサブスクリプション全体",
+    "assignedOf": "割当数 /",
+    "purchased": "購入済み",
+    "monthlySubscriptionValue": "月額契約価値",
+    "currentPlansSeparatedByBillingCurrency": "請求通貨別の現在のプラン",
+    "unpaid": "未払い",
+    "paymentAnalyticsUnavailable": "支払い分析は利用できません",
+    "withFreePlans": "無料プランあり",
+    "renewWithin30Days": "30日以内に更新",
+    "portfolioMix": "契約構成",
+    "plansAndSubscriptionHealth": "プランと契約状態",
+    "plans": "プラン",
+    "allPlans": "すべてのプラン",
+    "allLifecycleStates": "すべてのライフサイクル状態",
+    "needsSubscriptionAttention": "確認が必要な契約",
+    "allPaymentStates": "すべての支払い状態",
+    "unpaid50cc1": "未払い",
+    "unpaidOrOverdue": "未払いまたは期限超過",
+    "noInvoice": "請求書なし",
+    "billingNotConfigured": "請求未設定",
+    "billingUnavailable": "請求は利用できません",
+    "licenses": "ライセンス",
+    "plansModules": "プランとモジュール",
+    "monthlyCharge": "月額料金",
+    "payment": "支払い",
+    "renewal": "更新",
+    "accessActions": "アクセスと操作",
+    "used": "%使用",
+    "currentModule": "現在のモジュール",
+    "outstanding": "未払い",
+    "nextRenewal": "次回更新",
+    "noRenewal": "更新なし",
+    "contact": "連絡先",
+    "billingCurrency": "請求通貨",
+    "unpaidInvoices": "未払い請求書",
+    "latestInvoice": "最新の請求書",
+    "monthlyCharged2346": "月額料金",
+    "periodRenewal": "期間 / 更新",
+    "thisOrganizationHasNoSubscriptions": "この組織にサブスクリプションはありません。",
+    "loadingSubscriptionAnalytics": "サブスクリプション分析を読み込み中",
+    "askQuestionsAboutYourLiveHrData": "現在の人事データについて質問する",
+    "chatHistory": "チャット履歴",
+    "loadingChatHistory": "チャット履歴を読み込み中…",
+    "howCanIHelp": "どのようなご用件ですか？",
+    "getQuickAnswersFromAttendanceLeavePayrollAnd": "閲覧権限のある勤怠、休暇、給与、生産性データから回答します。",
+    "answersAreLimitedToDataYouReAuthorized": "回答はアクセス権限のあるデータに限定されます。",
+    "renameConversation": "会話の名前を変更",
+    "chooseAClearTitleForThisChat": "このチャットにわかりやすいタイトルを付けてください。",
+    "conversationTitle": "会話のタイトル",
+    "aConversationTitleIsRequired": "会話のタイトルは必須です。",
+    "soFar": "（現時点）",
+    "clearSelection": "選択を解除",
+    "selectAll": "すべて選択（",
+    "visible": "表示中）",
+    "noEmployeesMatch": "一致する従業員はいません「",
+    "scheduleMonth": "シフト計画月",
+    "shiftLegend": "シフト凡例",
+    "organizationAccessIsPaymentRestricted": "未払いのため組織へのアクセスが制限されています",
+    "reviewAndPayTheOverdueInvoiceBelowOther": "以下の期限超過の請求書を確認してお支払いください。確認まで他のページは利用できません。",
+    "invoiceNumber": "請求書番号",
+    "issueDate": "発行日",
+    "lineItems": "請求明細",
+    "qty": "数量",
+    "subtotal": "小計",
+    "tax": "税",
+    "amountDue": "請求残額",
+    "paymentRequired": "支払いが必要",
+    "accessFor": "アクセス対象",
+    "isRestrictedBecauseAnInvoiceIsOverdue": "は期限超過の請求書により制限されています。",
+    "openBilling": "請求を開く",
+    "newConversation": "新しい会話",
+    "startANewConversationAbove": "上から新しい会話を開始してください",
+    "basicMode": "基本モード",
+    "iCanAnswerQuestionsAboutLeaveAttendancePolicies": "休暇、勤怠、ポリシー、休日などの質問に回答できます。",
+    "aiHrAssistant": "AI人事アシスタント",
+    "getInstantAnswersToYourHrQuestionsAsk": "休暇、勤怠、ポリシー、休日などの人事の質問にすぐ回答します。",
+    "startAConversation": "会話を開始",
+    "alsoReInviteAlreadyActivatedEmployees": "有効化済み従業員にも招待を再送する",
+    "existingUsersWillReceiveAFreshLinkClicking": "既存ユーザーに新しいリンクを送ります。クリックすると現在のパスワードがリセットされます。",
+    "headsUp": "注意：",
+    "everyActiveEmployeeWillReceiveAFreshInvitation": "すべての有効な従業員に招待を再送します。リンクをクリックすると現在のパスワードが変更されます。",
+    "existingEmployeeDetectedNameAndRoleAreLocked": "既存の従業員です。名前と役割は変更できません。送信すると招待を再送します。",
+    "invitation": "招待",
+    "waitingToBeAccepted": "承諾待ち",
+    "noPendingInvitations": "保留中の招待はありません。",
+    "invited": "招待済み",
+    "resend": "再送",
+    "bulkUpdatePreview": "一括更新プレビュー",
+    "rowsParsedFromFile": "ファイルから読み込んだ行数",
+    "unchanged": "変更なし、",
+    "editTheExportedCsvChangeValuesAndUpload": "エクスポートしたCSVを編集してアップロードします。ID列で従業員を識別します。",
+    "applyUpdates": "更新を適用",
+    "emailIsTheUserSLoginChangingIt": "メールはログインIDです。変更すると現在のセッションを終了し、新旧両アドレスに通知します。",
+    "dateOfJoining": "入社日",
+    "address": "住所",
+    "setANewPasswordForThisEmployeeThey": "次回ログイン用の新しいパスワードを設定してください。安全な方法で伝えてください。",
+    "thisWillRevokeTheirAccessImmediatelyYouCan": "しますか？アクセスは直ちに取り消されます。ユーザー管理から再有効化できます。",
+    "currentAverage": "現在の平均",
+    "day1": "1日目",
+    "day7": "7日目",
+    "day14": "14日目",
+    "day21": "21日目",
+    "day30": "30日目",
+    "creditBalance": "残高を付与",
+    "creditDebitCompOffBalance": "代休残高の付与 / 控除",
+    "manuallyGrantDaysToAnEmployeeSComp": "従業員の代休に日数を付与します。控除するには負の数を入力します。",
+    "positiveToCreditNegativeToDebit": "付与は正数、控除は負数。",
+    "leaveCalendar": "休暇カレンダー",
+    "viewApprovedLeavesAcrossYourOrganization": "組織の承認済み休暇を表示します。",
+    "loadingCalendar": "カレンダーを読み込み中…",
+    "more": "件追加",
+    "extra": "追加",
+    "leaveConfiguration": "休暇設定",
+    "fiscalYearStartMonth": "会計年度の開始月",
+    "sessionsRun": "対象期間",
+    "yyyy1DefaultAprilIndianFiscalYear": "翌年。既定：4月（インド会計年度）。",
+    "currentFiscalYear": "現在の会計年度：",
+    "leaveTypes": "休暇の種類",
+    "addType": "種類を追加",
+    "color": "色",
+    "annualQuotaDays": "年間付与日数",
+    "aDefaultPolicyWillBeCreatedWithThis": "この日数で既定のポリシーを作成します。",
+    "encashable": "現金化可能",
+    "requiresApproval": "承認が必要",
+    "allowedDuringProbation": "試用期間中も利用可能",
+    "withinFiscalYearCarryForwardAcrossQuartersMonths": "同じ会計年度内の月・四半期間の繰越は、休暇ポリシータブで設定します。",
+    "properties": "属性",
+    "approval": "承認",
+    "leavePolicies": "休暇ポリシー",
+    "addPolicy": "ポリシーを追加",
+    "policyName": "ポリシー名",
+    "annualQuota": "年間付与日数",
+    "accrualType": "付与方法",
+    "annualFullQuotaUpFront": "年次（全日数を事前付与）",
+    "monthly112EachMonth": "月次（毎月1/12）",
+    "quarterly14EachQuarter": "四半期（各四半期1/4）",
+    "applicableAfterMonths": "適用開始までの月数",
+    "minDaysBeforeApplication": "申請までの最低日数",
+    "applicableTo": "適用対象",
+    "everyone": "全員",
+    "femaleOnly": "女性のみ",
+    "maleOnly": "男性のみ",
+    "otherOnly": "その他のみ",
+    "restrictsWhoSeesAndCanApplyForThis": "表示・申請できる対象を制限します。例：出産休暇は女性のみ。",
+    "carryForwardUnusedDaysWithinTheYear": "年度内に未使用日数を繰り越す",
+    "whenOnUnusedDaysFromOnePeriodQuarter": "有効の場合、未使用日数は次の期間に繰り越します。無効の場合、期間終了時に失効します。年次付与には影響しません。",
+    "quota": "付与日数",
+    "accrual": "付与",
+    "carry": "繰越",
+    "applicable": "適用対象",
+    "noPoliciesConfigured": "ポリシーは設定されていません",
+    "cumulative": "累積",
+    "resets": "リセット",
+    "employeeLeaves": "従業員の休暇",
+    "bulkGrant": "一括付与",
+    "adjust": "調整",
+    "changesAreAuditLogged": "· 変更は監査ログに記録",
+    "allocated": "付与済み",
+    "used02c0e": "使用済み",
+    "storedRowSays": "保存された値",
+    "effectiveAllocationDerivedFrom": "；実際の付与日数の計算元",
+    "usedce078": "使用済み。",
+    "extraDaysGrantedAddedToAllocation": "追加付与日数（割当へ追加）",
+    "useAPositiveValueToGrantBonusDays": "正の値で追加付与し、負の値で以前の追加付与を取り消します。",
+    "usedSoFarAdvancedUseSparingly": "現在までの使用日数（上級者向け・慎重に使用）",
+    "resetUsedTo0": "使用日数を0にリセット",
+    "bulkGrantLeaves": "休暇を一括付与",
+    "applyAPositiveOrNegativeDeltaToSelected": "選択した従業員の休暇種類に日数を加算または減算します。",
+    "daysDelta": "日数の増減",
+    "selectEmployees": "従業員を選択（",
+    "noEmployeesOnThisPage": "このページに従業員はいません。",
+    "empCloudSetup": "EMP Cloudの設定",
+    "step": "ステップ",
+    "complete": "%完了",
+    "finishSetup": "設定を完了",
+    "companyLogo": "会社ロゴ",
+    "dragDropYourLogoHereOrClickTo": "ロゴをここにドロップするかクリックして選択",
+    "selectTheDepartmentsYouWantToCreateYou": "作成する部署を選択します。後から追加できます。",
+    "inviteYourTeamMembersByEmailTheyWill": "メールでチームメンバーを組織に招待します。",
+    "addAnotherPerson": "他のメンバーを追加",
+    "noModulesAvailableAtTheMoment": "現在利用できるモジュールはありません。",
+    "youCanSubscribeToModulesLaterFromThe": "後からモジュールページで契約できます。",
+    "chooseTheModulesYourOrganizationNeedsThenSet": "必要なモジュール、プラン、ライセンス数を選択します。",
+    "selectAtLeastOneModuleToContinueThis": "続行するにはモジュールを1つ以上選択してください。この手順は省略できません。",
+    "skipTrialStartPaidSubscriptionImmediately": "試用をスキップして有料契約をすぐに開始",
+    "whenCheckedSubscriptionsAreActivatedRightAwayAnd": "選択するとすぐに有効化され、各モジュールの請求書を発行します。未選択の場合は14日間無料で試用できます。",
+    "licensesSeats": "ライセンス（座席）",
+    "defaultLeaveTypes": "既定の休暇種類",
+    "setUpTheStandardLeaveTypesForYour": "標準の休暇種類を設定します。後から変更できます。",
+    "daysYr": "日/年",
+    "defaultWorkShift": "既定の勤務シフト",
+    "setUpTheDefaultWorkingHoursForYour": "チームの既定の勤務時間を設定します。",
+    "workDays": "勤務曜日",
+    "importUsersFromExcelCsv": "Excel / CSVからユーザーをインポート",
+    "invalid": "無効",
+    "importingUsersPleaseWait": "ユーザーをインポート中… お待ちください。",
+    "importedSuccessfully": "インポートしました。",
+    "newDepartmentsCreated": "新規作成した部署（",
+    "newLocationsCreated": "新規作成した拠点（",
+    "skipped": "スキップ",
+    "withErrors": "エラーあり：",
+    "validUser": "有効なユーザー",
+    "manageYourOrganizationSTeamMembers": "組織のチームメンバーを管理します。",
+    "importUsers": "ユーザーをインポート",
+    "sendInvite": "招待を送信",
+    "selectDepartment": "部署を選択",
+    "noManagerTopLevel": "上司なし（最上位）",
+    "noUsersFound": "ユーザーが見つかりません"
+  },
+  "interfaceAttributes": {
+    "empAiYourHrAssistantDragToMove": "EMP AI — 人事アシスタント（ドラッグで移動）",
+    "openFullPage": "全画面を開く",
+    "askMeAnything": "何でも質問してください…",
+    "fontSize": "文字サイズ",
+    "fontSizeSelectTextFirst": "文字サイズ — 先にテキストを選択",
+    "openChatHistory": "チャット履歴を開く",
+    "closeChatHistoryOverlay": "履歴のオーバーレイを閉じる",
+    "closeChatHistory": "チャット履歴を閉じる",
+    "downloadResponseAsPdf": "回答をPDFでダウンロード",
+    "askAboutAttendanceLeavePayrollOrProductivity": "勤怠、休暇、給与、生産性について質問…",
+    "messageHrAssistant": "人事アシスタントにメッセージ",
+    "stopResponse": "回答を停止",
+    "closeRenameConversation": "名前変更を閉じる",
+    "deleteConversation": "会話を削除しますか？",
+    "nameEmailCode": "名前、メール、コード",
+    "searchByNameEmployeeCodeOrEmail": "名前、従業員コード、メールで検索",
+    "nameEmployeeCodeOrEmail": "名前、従業員コード、メール",
+    "minimizeAssistant": "アシスタントを最小化",
+    "typeYourMessage": "メッセージを入力…",
+    "rotateTokenAndReSendInvitationEmail": "トークンを更新して招待メールを再送",
+    "directoryActions": "名簿の操作",
+    "reEnterPassword": "パスワードを再入力",
+    "eGYearEndCarryForward": "例：年度末の繰越",
+    "deactivateThisLeaveType": "この休暇種類を無効化しますか？",
+    "deleteThisLeavePolicy": "この休暇ポリシーを削除しますか？",
+    "changeFiscalYear": "会計年度を変更しますか？",
+    "ifCheckedEmployeesStillOnProbationCanApply": "選択すると試用期間中の従業員も申請できます。",
+    "deactivateDataPreserved": "無効化（データを保持）",
+    "reactivate": "再有効化",
+    "searchByNameEmailCode": "名前、メール、コードで検索…",
+    "employeesPerPage": "ページあたりの従業員数",
+    "eGJoinedMidYearCorrectionPerformanceBonus": "例：年度途中の入社調整、業績ボーナス…",
+    "resetUsedTo0ForThisFiscalYear": "この会計年度の使用日数を0にしますか？",
+    "eGQ3MoraleBumpForEngineering": "例：開発チームの第3四半期ボーナス",
+    "companyLogoPreview": "会社ロゴのプレビュー",
+    "addCustomDepartment": "カスタム部署を追加…",
+    "searchByNameEmailOrEmployeeCode": "名前、メール、従業員コードで検索…"
+  },
+  "interfaceMessages": {
+    "enterTheLinkUrlHttps": "リンクURLを入力（https://…）",
+    "organizationAccessControlsUpdated": "組織のアクセス設定を更新しました",
+    "trialEnds": "試用終了",
+    "autoRenewOn": "自動更新オン",
+    "autoRenewOff": "自動更新オフ",
+    "creatingPdf": "PDFを作成中…",
+    "startsAHandsFreeConversationYourSpeechIs": "ハンズフリー会話を開始します。音声を送信し、回答を読み上げます。",
+    "voiceModeRequiresTheLatestChromeOrEdge": "音声モードには最新のChromeまたはEdgeが必要です。",
+    "couldNotConfirmThePaypalPaymentPleaseContact": "PayPalの支払いを確認できませんでした。サポートに連絡してください。",
+    "checkPaymentStatus": "支払い状態を確認",
+    "couldNotLoadRazorpayCheckYourNetworkAnd": "Razorpayを読み込めませんでした。接続を確認して再試行してください。",
+    "paymentSuccessfulTheInvoiceHasBeenMarkedPaid": "支払いが完了し、請求書を支払い済みにしました。",
+    "couldNotVerifyPaymentPleaseContactSupport": "支払いを検証できませんでした。サポートに連絡してください。",
+    "thisPaymentMethodIsnTConfiguredYetTry": "この支払い方法は未設定です。他の方法をお試しください。",
+    "paymentServiceUnavailable": "支払いサービスは利用できません",
+    "theOverduePaymentIsStillPending": "期限超過の支払いはまだ保留中です。",
+    "paymentConfirmedOrganizationAccessHasBeenRestored": "支払いを確認し、組織へのアクセスを復旧しました。",
+    "openBillingToReviewTheOverdueInvoiceAnd": "請求画面で期限超過の請求をお支払いください。確認後にアクセスを復旧します。",
+    "pleaseContactYourOrganizationAdministratorOnlyAnAuthorized": "組織管理者に連絡してください。権限のある請求管理者のみ支払いが可能です。",
+    "aiPoweredHrAssistantWithRealTimeData": "リアルタイムデータに対応するAI人事アシスタントです。複雑な内容は人事に連絡してください。",
+    "basicHrAssistantForComplexIssuesContactYour": "基本的な人事アシスタントです。複雑な内容は人事に連絡してください。",
+    "invitationResent": "招待を再送しました。",
+    "invitationSent": "招待を送信しました。",
+    "inviteAllEmployees": "すべての従業員を招待",
+    "inviteAllUnactivatedEmployees": "未有効化の従業員全員を招待",
+    "thisSendsAFreshInvitationEmailToEvery": "パスワード設定済みを含む全有効従業員に招待を再送します。リンクを開くと新しく選んだパスワードに変更されます。",
+    "thisSendsAnInvitationEmailToEveryActive": "未設定の有効な従業員に招待を送ります。保留中の招待はスキップします。",
+    "inviting": "招待を送信中…",
+    "sendInvitations": "招待を送信",
+    "resendInvite": "招待を再送",
+    "passwordResetAndCopiedToClipboard": "パスワードをリセットしてコピーしました",
+    "passwordResetShareSecurely": "パスワードをリセットしました。安全に共有してください",
+    "applyAdjustment": "調整を適用",
+    "manageSettingsTypesPoliciesAndEmployeeBalances": "設定、種類、ポリシー、従業員の残高を管理します。",
+    "initializing": "初期化中…",
+    "initializeBalances": "残高を初期化",
+    "allUsersAlreadyHaveBalanceRowsForEvery": "すべてのユーザーに有効なポリシーの残高があります。新しいレコードは作成していません。",
+    "saveSettings": "設定を保存",
+    "applying": "適用中…",
+    "pleaseSelectAtLeastOneModuleToContinue": "続行するにはモジュールを1つ以上選択してください。",
+    "pleaseUploadAnImageFilePngJpgWebp": "画像ファイルをアップロードしてください（PNG、JPG、WebP、SVG）。",
+    "logoMustBe2MbOrSmaller": "ロゴは2MB以下にしてください。",
+    "lessOptions": "オプションを減らす",
+    "moreOptions": "他のオプション"
+  },
+  "richTextEditor": {
+    "small": "小",
+    "normal": "標準",
+    "medium": "中",
+    "large": "大",
+    "huge": "特大",
+    "bold": "太字",
+    "italic": "斜体",
+    "underline": "下線",
+    "headingOne": "見出し1",
+    "headingTwo": "見出し2",
+    "bulletList": "箇条書き",
+    "numberedList": "番号付きリスト",
+    "insertLink": "リンクを挿入",
+    "clearFormatting": "書式をクリア",
+    "editorLabel": "リッチテキストエディター"
+  },
+  "accessibleActions": {
+    "collapse": "折りたたむ",
+    "expand": "展開",
+    "stopVoice": "音声モードを停止",
+    "startVoice": "音声モードを開始",
+    "startHandsfree": "ハンズフリー会話を開始",
+    "voiceRequires": "音声モードには最新のChromeまたはEdgeが必要です",
+    "collapseTimeline": "タイムラインを折りたたむ",
+    "expandTimeline": "タイムラインを展開",
+    "hideTimeline": "タイムラインを非表示",
+    "showTimeline": "タイムラインを表示",
+    "cancelInvitation": "招待を取り消しますか？"
+  },
+  "dynamicText": {
+    "openName": "{{name}}を開く",
+    "renameName": "{{name}}の名前を変更",
+    "deleteName": "{{name}}を削除",
+    "removeConversation": "「{{name}}」とメッセージ履歴をチャット一覧から削除します。",
+    "moreActions": "{{name}}のその他の操作",
+    "openChat": "{{name}}とのチャットを開く",
+    "conversation": "会話",
+    "untitledChat": "無題のチャット",
+    "providerClaude": "Claudeモデルによる高度な推論と分析",
+    "providerOpenai": "OpenAIのGPT-4oとGPT-4 Turboモデル",
+    "providerGemini": "GoogleのGemini ProとFlashモデル",
+    "providerDeepseek": "DeepSeekの低コスト推論モデル",
+    "providerGroq": "Groq LPUハードウェアによる高速推論",
+    "providerOllama": "Ollamaでローカル実行。APIキーは不要",
+    "providerCompatible": "OpenAI互換APIを備えたプロバイダー"
+  },
+  "fallbackLabels": {
+    "noAdminEmail": "管理者メールなし",
+    "preparingAnswer": "回答を準備中…",
+    "deleteEmployeeFailed": "従業員を削除できませんでした",
+    "noDepartment": "部署なし"
+  },
+  "contextText": {
+    "cancelInvitation": "{{email}}への招待を取り消しますか？",
+    "fiscalYearDescription": "会計年度{{year}} — 設定、種類、ポリシー、従業員の残高を管理します。",
+    "balancesInitialized": "作成した残高レコード数：{{count}}",
+    "applyEmployees": "適用する従業員数：{{count}}",
+    "step": "ステップ{{step}}"
+  },
+  "demoSso": {
+    "title": "EmpCloudデモ",
+    "invalid": "このデモリンクは無効です。デモを再起動してください。",
+    "expired": "このリンクは期限切れか使用済みです。デモを再起動してください。",
+    "signIn": "ログインへ",
+    "switchAccount": "{{email}}としてログイン中です。共有デモアカウントに切り替えますか？",
+    "continue": "デモへ進む",
+    "signingIn": "デモにログイン中…"
   }
 }

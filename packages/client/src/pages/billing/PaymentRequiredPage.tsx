@@ -1,3 +1,5 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CreditCard, LogOut, RefreshCw, ShieldAlert } from "lucide-react";
@@ -8,6 +10,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import { getPaymentRestrictionDestination } from "@/lib/organization-access";
 
 export default function PaymentRequiredPage() {
+  const translateLabel = useLocalizedLabels();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -23,9 +26,9 @@ export default function PaymentRequiredPage() {
       const restricted = Boolean(response.data?.data?.payment_restricted);
       setPaymentRestriction(restricted);
       if (restricted) {
-        showToast("info", "The overdue payment is still pending.");
+        showToast("info", translateLabel("interfaceMessages.theOverduePaymentIsStillPending"));
       } else {
-        showToast("success", "Payment confirmed. Organization access has been restored.");
+        showToast("success", translateLabel("interfaceMessages.paymentConfirmedOrganizationAccessHasBeenRestored"));
         navigate("/", { replace: true });
       }
     } catch (error: any) {
@@ -49,18 +52,15 @@ export default function PaymentRequiredPage() {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-300">
             <ShieldAlert aria-hidden="true" className="h-6 w-6" />
           </div>
-          <h1 id="payment-required-title" className="text-balance text-xl font-semibold tracking-tight text-foreground">Payment required</h1>
-          <p className="mt-1.5 text-pretty text-[13px] leading-5 text-muted-foreground">
-            Access for <span className="font-medium text-foreground">{user?.org_name || "your organization"}</span> is
-            restricted because an invoice is overdue.
-          </p>
+          <h1 id="payment-required-title" className="text-balance text-xl font-semibold tracking-tight text-foreground"><LocalizedText translationKey="interfaceText.paymentRequired" /></h1>
+          <p className="mt-1.5 text-pretty text-[13px] leading-5 text-muted-foreground"><LocalizedText translationKey="interfaceText.accessFor" />{" "}<span className="font-medium text-foreground">{user?.org_name || "your organization"}</span>{" "}<LocalizedText translationKey="interfaceText.isRestrictedBecauseAnInvoiceIsOverdue" /></p>
         </div>
 
         <div className="space-y-4 p-5 sm:p-6">
           <div className="rounded-md border border-border bg-muted/40 p-3 text-[13px] leading-5 text-muted-foreground">
             {canManageBilling
-              ? "Open Billing to review the overdue invoice and complete payment. Access will be restored after payment is confirmed."
-              : "Please contact your organization administrator. Only an authorized billing administrator can settle the overdue invoice."}
+              ? translateLabel("interfaceMessages.openBillingToReviewTheOverdueInvoiceAnd")
+              : translateLabel("interfaceMessages.pleaseContactYourOrganizationAdministratorOnlyAnAuthorized")}
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -70,9 +70,7 @@ export default function PaymentRequiredPage() {
                 onClick={() => navigate(getPaymentRestrictionDestination(user!))}
                 className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
-                <CreditCard aria-hidden="true" className="h-4 w-4" />
-                Open Billing
-              </button>
+                <CreditCard aria-hidden="true" className="h-4 w-4" /><LocalizedText translationKey="interfaceText.openBilling" /></button>
             )}
             <button
               type="button"
@@ -81,7 +79,7 @@ export default function PaymentRequiredPage() {
               className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-[13px] font-medium text-foreground transition-colors duration-150 hover:border-brand-300 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw aria-hidden="true" className={`h-4 w-4 ${checking ? "animate-spin" : ""}`} />
-              {checking ? "Checking…" : "Check payment status"}
+              {checking ? translateLabel("healthDashboard.actions.checking") : translateLabel("interfaceMessages.checkPaymentStatus")}
             </button>
           </div>
 
@@ -93,9 +91,7 @@ export default function PaymentRequiredPage() {
             }}
             className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <LogOut aria-hidden="true" className="h-4 w-4" />
-            Sign out
-          </button>
+            <LogOut aria-hidden="true" className="h-4 w-4" /><LocalizedText translationKey="nav.signOut" /></button>
         </div>
       </section>
     </main>
