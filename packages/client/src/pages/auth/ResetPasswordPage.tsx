@@ -1,3 +1,4 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
@@ -14,6 +15,7 @@ interface FormValues {
 }
 
 export default function ResetPasswordPage() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -103,7 +105,7 @@ export default function ResetPasswordPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? translateLabel("accountSecurity.hidePassword") : translateLabel("accountSecurity.showPassword")}
                     aria-pressed={showPassword}
                     className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   >

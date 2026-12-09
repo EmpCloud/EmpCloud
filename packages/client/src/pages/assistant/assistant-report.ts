@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 export interface AssistantReportInput {
   question: string;
   answer: string;
@@ -146,7 +147,7 @@ export async function buildAssistantReportPdf(input: AssistantReportInput): Prom
   pdf.setTextColor(...MUTED_COLOR);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8.5);
-  const generatedLabel = generatedAt.toLocaleString("en-GB", {
+  const generatedLabel = generatedAt.toLocaleString(getFormattingLocale(), {
     timeZone: "UTC",
     day: "2-digit",
     month: "short",

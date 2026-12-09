@@ -1,3 +1,5 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 // =============================================================================
 // EMP CLOUD — Rich Text Editor (CKEditor-style, dependency-free)
 // =============================================================================
@@ -65,11 +67,11 @@ export function richTextToPlainText(html: string | null | undefined): string {
 // Font-size presets for the toolbar dropdown. "Normal" (14px) matches the
 // `.rich-text` base size, so picking it visually clears a custom size.
 const FONT_SIZES: { label: string; value: string }[] = [
-  { label: "Small", value: "12px" },
-  { label: "Normal", value: "14px" },
-  { label: "Medium", value: "16px" },
-  { label: "Large", value: "20px" },
-  { label: "Huge", value: "28px" },
+  { label: "richTextEditor.small", value: "12px" },
+  { label: "richTextEditor.normal", value: "14px" },
+  { label: "richTextEditor.medium", value: "16px" },
+  { label: "richTextEditor.large", value: "20px" },
+  { label: "richTextEditor.huge", value: "28px" },
 ];
 
 interface RichTextEditorProps {
@@ -98,8 +100,8 @@ function ToolButton({ icon: Icon, label, active, onClick }: ToolButtonProps) {
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        "flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-        active && "bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
+        "flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-200 hover:text-gray-900",
+        active && "bg-brand-100 text-brand-700"
       )}
     >
       <Icon className="h-4 w-4" />
@@ -108,10 +110,11 @@ function ToolButton({ icon: Icon, label, active, onClick }: ToolButtonProps) {
 }
 
 function Divider() {
-  return <span className="mx-1 h-5 w-px bg-border" aria-hidden />;
+  return <span className="mx-1 h-5 w-px bg-gray-300" aria-hidden />;
 }
 
 export default function RichTextEditor({ value, onChange, placeholder, className }: RichTextEditorProps) {
+  const translateLabel = useLocalizedLabels();
   const editorRef = useRef<HTMLDivElement>(null);
   // Last selection made inside the editor. Clicking a toolbar control (e.g. the
   // font-size <select>) blurs the editor and collapses the live selection, so
@@ -231,7 +234,7 @@ export default function RichTextEditor({ value, onChange, placeholder, className
   );
 
   const insertLink = useCallback(() => {
-    const url = window.prompt("Enter the link URL (https://…)");
+    const url = window.prompt(translateLabel("interfaceMessages.enterTheLinkUrlHttps"));
     if (!url) return;
     const href = /^(https?:|mailto:)/i.test(url) ? url : `https://${url}`;
     exec("createLink", href);
@@ -279,45 +282,43 @@ export default function RichTextEditor({ value, onChange, placeholder, className
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-border bg-card focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500",
+        "overflow-hidden rounded-lg border border-gray-300 bg-white focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500",
         className
       )}
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-border bg-muted/50 px-2 py-1.5">
-        <ToolButton icon={Bold} label="Bold" active={active.bold} onClick={() => exec("bold")} />
-        <ToolButton icon={Italic} label="Italic" active={active.italic} onClick={() => exec("italic")} />
-        <ToolButton icon={Underline} label="Underline" active={active.underline} onClick={() => exec("underline")} />
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-gray-50 px-2 py-1.5">
+        <ToolButton icon={Bold} label={translateLabel("richTextEditor.bold")} active={active.bold} onClick={() => exec("bold")} />
+        <ToolButton icon={Italic} label={translateLabel("richTextEditor.italic")} active={active.italic} onClick={() => exec("italic")} />
+        <ToolButton icon={Underline} label={translateLabel("richTextEditor.underline")} active={active.underline} onClick={() => exec("underline")} />
         <Divider />
-        <ToolButton icon={Heading1} label="Heading 1" onClick={() => exec("formatBlock", "<h1>")} />
-        <ToolButton icon={Heading2} label="Heading 2" onClick={() => exec("formatBlock", "<h2>")} />
+        <ToolButton icon={Heading1} label={translateLabel("richTextEditor.headingOne")} onClick={() => exec("formatBlock", "<h1>")} />
+        <ToolButton icon={Heading2} label={translateLabel("richTextEditor.headingTwo")} onClick={() => exec("formatBlock", "<h2>")} />
         <Divider />
         <select
-          aria-label="Font size"
-          title="Font size — select text first"
+          aria-label={translateLabel("interfaceAttributes.fontSize")}
+          title={translateLabel("interfaceAttributes.fontSizeSelectTextFirst")}
           value=""
           // Capture the selection before the dropdown opens and blurs the editor.
           onMouseDown={saveSelection}
           onChange={(e) => {
             if (e.target.value) applyFontSize(e.target.value);
           }}
-          className="h-8 cursor-pointer rounded-md border border-border bg-card px-1.5 text-xs text-foreground hover:bg-muted focus:outline-none focus:ring-1 focus:ring-brand-500"
+          className="h-8 cursor-pointer rounded-md border border-gray-200 bg-white px-1.5 text-xs text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-brand-500"
         >
-          <option value="" disabled>
-            Size
-          </option>
+          <option value="" disabled><LocalizedText translationKey="interfaceText.size" /></option>
           {FONT_SIZES.map((s) => (
             <option key={s.value} value={s.value}>
-              {s.label}
+              {translateLabel(s.label)}
             </option>
           ))}
         </select>
         <Divider />
-        <ToolButton icon={List} label="Bullet list" active={active.ul} onClick={() => exec("insertUnorderedList")} />
-        <ToolButton icon={ListOrdered} label="Numbered list" active={active.ol} onClick={() => exec("insertOrderedList")} />
+        <ToolButton icon={List} label={translateLabel("richTextEditor.bulletList")} active={active.ul} onClick={() => exec("insertUnorderedList")} />
+        <ToolButton icon={ListOrdered} label={translateLabel("richTextEditor.numberedList")} active={active.ol} onClick={() => exec("insertOrderedList")} />
         <Divider />
-        <ToolButton icon={Link2} label="Insert link" onClick={insertLink} />
-        <ToolButton icon={RemoveFormatting} label="Clear formatting" onClick={clearFormatting} />
+        <ToolButton icon={Link2} label={translateLabel("richTextEditor.insertLink")} onClick={insertLink} />
+        <ToolButton icon={RemoveFormatting} label={translateLabel("richTextEditor.clearFormatting")} onClick={clearFormatting} />
       </div>
 
       {/* Editable surface */}
@@ -327,17 +328,17 @@ export default function RichTextEditor({ value, onChange, placeholder, className
           contentEditable
           role="textbox"
           aria-multiline="true"
-          aria-label={placeholder || "Rich text editor"}
+          aria-label={placeholder || translateLabel("richTextEditor.editorLabel")}
           suppressContentEditableWarning
           onInput={handleInput}
           onPaste={handlePaste}
           onKeyUp={onSelect}
           onMouseUp={onSelect}
           onFocus={onSelect}
-          className="rich-text min-h-[160px] max-h-[420px] w-full overflow-y-auto px-3 py-2 text-foreground focus:outline-none"
+          className="rich-text min-h-[160px] max-h-[420px] w-full overflow-y-auto px-3 py-2 text-gray-900 focus:outline-none"
         />
         {isEmpty && placeholder && (
-          <p className="pointer-events-none absolute left-3 top-2 select-none text-sm text-muted-foreground">
+          <p className="pointer-events-none absolute left-3 top-2 select-none text-sm text-gray-400">
             {placeholder}
           </p>
         )}

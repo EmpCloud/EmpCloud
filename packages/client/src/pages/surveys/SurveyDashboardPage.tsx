@@ -1,3 +1,4 @@
+import "./survey-dashboard.css";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,6 +15,7 @@ import {
   CalendarDays,
   CheckCircle2,
   CirclePlay,
+  Clock3,
   ClipboardList,
   ExternalLink,
   FileEdit,
@@ -24,7 +26,7 @@ import {
 import { Link } from "react-router-dom";
 import api from "@/api/client";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageShell, StatCard, StatGrid, SurfacePanel } from "@/components/ui/PagePattern";
+import { PageShell, SurfacePanel } from "@/components/ui/PagePattern";
 import { cn } from "@/lib/utils";
 
 type SurveySummary = {
@@ -93,7 +95,7 @@ function StatusBadge({ status, label }: { status: string; label: string }) {
 
 function DashboardSkeleton({ label }: { label: string }) {
   return (
-    <PageShell aria-label={label} aria-busy="true">
+    <PageShell className="survey-dash" aria-label={label} aria-busy="true">
       <div className="h-16 animate-pulse rounded-xl bg-muted" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
@@ -111,7 +113,8 @@ function DashboardSkeleton({ label }: { label: string }) {
 }
 
 function ENPSPanel({ score }: { score: number | null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tone = score === null ? "empty" : score < 0 ? "negative" : score < 20 ? "neutral" : "positive";
   const label =
     score === null
       ? t("surveyDashboard.noEnps")
@@ -124,7 +127,7 @@ function ENPSPanel({ score }: { score: number | null }) {
             : t("surveyDashboard.enpsNeedsImprovement");
 
   return (
-    <SurfacePanel className="flex min-h-[224px] flex-col p-5">
+    <SurfacePanel className="sd-panel sd-enps" data-tone={tone}>
       <div className="flex items-center gap-2">
         <h2 className="text-sm font-semibold text-foreground">{t("surveyDashboard.enpsScore")}</h2>
         <Info
@@ -133,13 +136,13 @@ function ENPSPanel({ score }: { score: number | null }) {
           className="h-4 w-4 text-muted-foreground"
         />
       </div>
-      <div className="mt-5 flex flex-1 items-center gap-5 rounded-xl bg-emerald-50/80 px-5 py-4 dark:bg-emerald-950/25">
-        <span className="text-5xl font-bold tabular-nums tracking-tight text-emerald-700 dark:text-emerald-300">
-          {score ?? "--"}
+      <div className="sd-enps-result">
+        <span className="sd-enps-number">
+          {score === null ? "—" : new Intl.NumberFormat(i18n.language).format(score)}
         </span>
-        <span className="h-14 w-px bg-emerald-200 dark:bg-emerald-900" aria-hidden="true" />
+        <span className="sd-enps-divider" aria-hidden="true" />
         <div className="min-w-0">
-          <span className="inline-flex rounded-lg bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+          <span className="sd-enps-rating">
             {label}
           </span>
           <p className="mt-2 text-xs font-medium text-muted-foreground">{t("surveyDashboard.enpsRange")}</p>
@@ -165,7 +168,7 @@ function ResponseTrend({ points }: { points: ResponseTrendPoint[] }) {
   }));
 
   return (
-    <SurfacePanel className="min-h-[224px] p-5">
+    <SurfacePanel className="sd-panel sd-trend">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-foreground">{t("surveyDashboard.responseTrend")}</h2>
         <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground">
@@ -200,6 +203,7 @@ function ResponseTrend({ points }: { points: ResponseTrendPoint[] }) {
               />
               <YAxis
                 allowDecimals={false}
+                tickFormatter={(value: number) => new Intl.NumberFormat(i18n.language).format(value)}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
@@ -212,9 +216,10 @@ function ResponseTrend({ points }: { points: ResponseTrendPoint[] }) {
                   backgroundColor: "hsl(var(--card))",
                   fontSize: 12,
                 }}
-                formatter={(value) => [value, t("surveyDashboard.responsesTooltip")]}
+                formatter={(value) => [new Intl.NumberFormat(i18n.language).format(Number(value)), t("surveyDashboard.responsesTooltip")]}
               />
               <Area
+                isAnimationActive={false}
                 type="monotone"
                 dataKey="responses"
                 stroke="#7c3aed"
@@ -227,17 +232,18 @@ function ResponseTrend({ points }: { points: ResponseTrendPoint[] }) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="flex h-[166px] items-center justify-center text-sm text-muted-foreground" aria-live="polite">
+        <div className="sd-trend-empty" aria-live="polite">
           {t("common.noData")}
         </div>
       )}
+      {chartData.length > 0 && <table className="sr-only"><caption>{t("surveyDashboard.responseTrend")}</caption><thead><tr><th scope="col">{t("surveyDashboard.colCreated")}</th><th scope="col">{t("surveyDashboard.colResponses")}</th></tr></thead><tbody>{chartData.map(point => <tr key={point.date}><th scope="row">{point.label}</th><td>{new Intl.NumberFormat(i18n.language).format(point.responses)}</td></tr>)}</tbody></table>}
     </SurfacePanel>
   );
 }
 
 export default function SurveyDashboardPage() {
   const { t, i18n } = useTranslation();
-  const { data, isLoading, isError, refetch } = useQuery<SurveyDashboardData>({
+  const { data, isLoading, isError, refetch, isFetching } = useQuery<SurveyDashboardData>({
     queryKey: ["survey-dashboard"],
     queryFn: () => api.get("/surveys/dashboard").then((response) => response.data.data),
   });
@@ -246,13 +252,14 @@ export default function SurveyDashboardPage() {
 
   if (isError) {
     return (
-      <PageShell>
-        <SurfacePanel className="flex min-h-64 flex-col items-center justify-center p-8 text-center" aria-live="polite">
+      <PageShell className="survey-dash">
+        <SurfacePanel role="alert" className="flex min-h-64 flex-col items-center justify-center p-8 text-center" aria-live="polite">
           <ClipboardList aria-hidden="true" className="h-10 w-10 text-muted-foreground" />
           <h1 className="mt-4 text-lg font-semibold text-foreground">{t("surveyDashboard.loadError")}</h1>
           <button
             type="button"
             onClick={() => refetch()}
+            disabled={isFetching}
             className="mt-4 min-h-10 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           >
             {t("common.retry")}
@@ -276,8 +283,9 @@ export default function SurveyDashboardPage() {
   };
 
   return (
-    <PageShell>
+    <PageShell className="survey-dash">
       <PageHeader
+        className="sd-heading"
         size="prominent"
         icon={ClipboardList}
         title={t("surveyDashboard.title")}
@@ -293,25 +301,19 @@ export default function SurveyDashboardPage() {
         }
       />
 
-      <StatGrid>
-        <Link to="/surveys/list?status=active" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-          <StatCard className="h-full transition-transform hover:-translate-y-0.5" label={t("surveyDashboard.activeSurveys")} value={dashboard.active_count} detail={t("surveyDashboard.activeSurveysDescription")} icon={CirclePlay} tone="success" />
-        </Link>
-        <Link to="/surveys/list" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-          <StatCard className="h-full transition-transform hover:-translate-y-0.5" label={t("surveyDashboard.totalResponses")} value={dashboard.total_responses} detail={t("surveyDashboard.totalResponsesDescription")} icon={Users} tone="brand" />
-        </Link>
-        <Link to="/surveys/list" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-          <StatCard className="h-full transition-transform hover:-translate-y-0.5" label={t("surveyDashboard.avgResponseRate")} value={`${dashboard.avg_response_rate}%`} detail={t("surveyDashboard.avgResponseRateDescription")} icon={TrendingUp} tone="violet" />
-        </Link>
-        <Link to="/surveys/list" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-          <StatCard className="h-full transition-transform hover:-translate-y-0.5" label={t("surveyDashboard.totalSurveys")} value={dashboard.total_count} detail={t("surveyDashboard.totalSurveysDescription")} icon={BarChart3} tone="warning" />
-        </Link>
-      </StatGrid>
+      <div className="sd-stats">
+        {[
+          { key: "activeSurveys", description: "activeSurveysDescription", value: new Intl.NumberFormat(i18n.language).format(dashboard.active_count), icon: Clock3, tone: "green", to: "/surveys/list?status=active" },
+          { key: "totalResponses", description: "totalResponsesDescription", value: new Intl.NumberFormat(i18n.language).format(dashboard.total_responses), icon: Users, tone: "blue", to: "/surveys/list" },
+          { key: "avgResponseRate", description: "avgResponseRateDescription", value: new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 }).format(dashboard.avg_response_rate / 100), icon: TrendingUp, tone: "purple", to: "/surveys/list" },
+          { key: "totalSurveys", description: "totalSurveysDescription", value: new Intl.NumberFormat(i18n.language).format(dashboard.total_count), icon: BarChart3, tone: "amber", to: "/surveys/list" },
+        ].map(({ key, description, value, icon: Icon, tone, to }) => <Link className={`sd-stat sd-${tone}`} to={to} key={key}><span className="sd-stat-icon"><Icon aria-hidden="true" /></span><div><p>{t(`surveyDashboard.${key}`)}</p><strong>{value}</strong><span>{t(`surveyDashboard.${description}`)}</span></div><svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q70 15 160 55 T310 40 T400 30 V80 H0Z" /></svg></Link>)}
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[0.95fr_0.9fr_0.82fr_1.35fr]">
+      <div className="sd-overview">
         <ENPSPanel score={dashboard.enps_score} />
 
-        <SurfacePanel className="min-h-[224px] p-5">
+        <SurfacePanel className="sd-panel sd-status">
           <h2 className="text-sm font-semibold text-foreground">{t("surveyDashboard.statusBreakdown")}</h2>
           <div className="mt-4 space-y-3">
             {[
@@ -324,13 +326,13 @@ export default function SurveyDashboardPage() {
                   <Icon aria-hidden="true" className={cn("h-4 w-4", tone)} />
                   {label}
                 </span>
-                <strong className="text-base tabular-nums text-foreground">{value}</strong>
+                <strong className="text-base tabular-nums text-foreground">{new Intl.NumberFormat(i18n.language).format(value)}</strong>
               </div>
             ))}
           </div>
         </SurfacePanel>
 
-        <SurfacePanel className="min-h-[224px] p-5">
+        <SurfacePanel className="sd-panel sd-organization">
           <h2 className="text-sm font-semibold text-foreground">{t("surveyDashboard.organization")}</h2>
           <div className="mt-4 space-y-4">
             <div className="rounded-xl bg-blue-50 px-4 py-4 dark:bg-blue-950/25">
@@ -339,7 +341,7 @@ export default function SurveyDashboardPage() {
                   <Users aria-hidden="true" className="h-5 w-5 text-brand-600" />
                   {t("surveyDashboard.totalEmployees")}
                 </span>
-                <strong className="text-xl tabular-nums text-foreground">{dashboard.user_count}</strong>
+                <strong className="text-xl tabular-nums text-foreground">{new Intl.NumberFormat(i18n.language).format(dashboard.user_count)}</strong>
               </div>
             </div>
             <div className="rounded-xl bg-purple-50 px-4 py-4 dark:bg-purple-950/25">
@@ -348,7 +350,7 @@ export default function SurveyDashboardPage() {
                   <CalendarDays aria-hidden="true" className="h-5 w-5 text-purple-600" />
                   {t("surveyDashboard.surveysConducted")}
                 </span>
-                <strong className="text-xl tabular-nums text-foreground">{dashboard.total_count}</strong>
+                <strong className="text-xl tabular-nums text-foreground">{new Intl.NumberFormat(i18n.language).format(dashboard.total_count)}</strong>
               </div>
             </div>
           </div>
@@ -357,7 +359,7 @@ export default function SurveyDashboardPage() {
         <ResponseTrend points={dashboard.response_trend ?? []} />
       </div>
 
-      <SurfacePanel>
+      <SurfacePanel className="sd-panel sd-recent">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
             <ClipboardList aria-hidden="true" className="h-5 w-5 text-brand-600" />
@@ -368,8 +370,8 @@ export default function SurveyDashboardPage() {
             <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+        <div className="sd-table-scroll" tabIndex={0} role="region" aria-label={t("surveyDashboard.recentSurveys")}>
+          <table className="sd-table">
             <caption className="sr-only">{t("surveyDashboard.recentSurveys")}</caption>
             <thead className="bg-slate-50/80 dark:bg-slate-900/40">
               <tr className="border-b border-border">
@@ -396,7 +398,7 @@ export default function SurveyDashboardPage() {
                   <td className="px-5 py-3">
                     <StatusBadge status={survey.status} label={t(`surveyDashboard.status.${survey.status}`, { defaultValue: survey.status })} />
                   </td>
-                  <td className="px-5 py-3 font-medium tabular-nums text-foreground">{survey.response_count}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums text-foreground">{new Intl.NumberFormat(i18n.language).format(survey.response_count)}</td>
                   <td className="px-5 py-3 text-muted-foreground">
                     {new Intl.DateTimeFormat(i18n.language, { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(survey.created_at))}
                   </td>

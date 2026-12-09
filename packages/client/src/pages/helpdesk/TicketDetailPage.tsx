@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, Link } from "react-router-dom";
@@ -245,7 +246,7 @@ export default function TicketDetailPage() {
               <span>{t("ticketDetail.raisedBy", { name: ticket.raised_by_name })}</span>
               <span>
                 {t("ticketDetail.created", {
-                  date: new Date(ticket.created_at).toLocaleString(),
+                  date: new Date(ticket.created_at).toLocaleString(getFormattingLocale()),
                 })}
               </span>
               {ticket.assigned_to_name && (
@@ -265,10 +266,10 @@ export default function TicketDetailPage() {
                 <p className={`font-medium ${ticket.first_response_at ? "text-green-600 dark:text-green-400" : now > respDue ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
                   {ticket.first_response_at
                     ? t("ticketDetail.responded", {
-                        date: new Date(ticket.first_response_at).toLocaleString(),
+                        date: new Date(ticket.first_response_at).toLocaleString(getFormattingLocale()),
                       })
                     : t("ticketDetail.due", {
-                        date: new Date(ticket.sla_response_due).toLocaleString(),
+                        date: new Date(ticket.sla_response_due).toLocaleString(getFormattingLocale()),
                       })}
                 </p>
               </div>
@@ -277,10 +278,10 @@ export default function TicketDetailPage() {
                 <p className={`font-medium ${ticket.resolved_at ? "text-green-600 dark:text-green-400" : isOverdue ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
                   {ticket.resolved_at
                     ? t("ticketDetail.resolved", {
-                        date: new Date(ticket.resolved_at).toLocaleString(),
+                        date: new Date(ticket.resolved_at).toLocaleString(getFormattingLocale()),
                       })
                     : t("ticketDetail.due", {
-                        date: new Date(ticket.sla_resolution_due).toLocaleString(),
+                        date: new Date(ticket.sla_resolution_due).toLocaleString(getFormattingLocale()),
                       })}
                 </p>
               </div>
@@ -462,7 +463,7 @@ export default function TicketDetailPage() {
                       </span>
                     )}
                     <span className="text-xs text-muted-foreground ml-auto">
-                      {new Date(c.created_at).toLocaleString()}
+                      {new Date(c.created_at).toLocaleString(getFormattingLocale())}
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground whitespace-pre-wrap">

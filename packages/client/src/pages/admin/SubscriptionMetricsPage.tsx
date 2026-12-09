@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -146,7 +147,7 @@ function PanelHeading({ title, description, trailing }: PanelHeadingProps) {
 function DashboardSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading subscription analytics</span>
+      <span className="sr-only"><LocalizedText translationKey="interfaceText.loadingSubscriptionAnalytics" /></span>
       <div className="h-16 max-w-xl animate-pulse rounded-lg bg-muted" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((item) => (

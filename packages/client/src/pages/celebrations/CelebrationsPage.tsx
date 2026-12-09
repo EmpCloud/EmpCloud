@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PartyPopper, Gift, Award, Sparkles, CalendarDays } from "lucide-react";
@@ -86,7 +87,7 @@ function toCelebration(p: RawPerson, kind: Kind): Celebration | null {
 }
 
 function fmtMonthDay(d: Date): string {
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return d.toLocaleDateString(getFormattingLocale(), { month: "short", day: "numeric" });
 }
 
 function ordinal(n: number): string {

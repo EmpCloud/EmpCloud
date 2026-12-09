@@ -1,3 +1,6 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -49,7 +52,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 
 function formatMoney(amount: number, currency: string): string {
   const code = String(currency || "INR").toUpperCase();
-  return `${CURRENCY_SYMBOLS[code] || `${code} `}${(Number(amount || 0) / 100).toLocaleString(undefined, {
+  return `${CURRENCY_SYMBOLS[code] || `${code} `}${(Number(amount || 0) / 100).toLocaleString(getFormattingLocale(), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   })}`;
@@ -259,6 +262,7 @@ function StatCard({
 }
 
 export default function OrgListPage() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
@@ -364,7 +368,7 @@ export default function OrgListPage() {
       update: { login_blocked?: boolean; payment_block_enabled?: boolean };
     }) => api.patch(`/admin/organizations/${orgId}/access-controls`, update),
     onSuccess: (_response, variables) => {
-      showToast("success", "Organization access controls updated");
+      showToast("success", translateLabel("interfaceMessages.organizationAccessControlsUpdated"));
       qc.invalidateQueries({ queryKey: ["admin-orgs"] });
       qc.invalidateQueries({ queryKey: ["admin-org-detail", String(variables.orgId)] });
     },
@@ -695,7 +699,7 @@ export default function OrgListPage() {
 
       {(isError || statsError) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-          <span>Some organization analytics could not be loaded. Existing data may be incomplete.</span>
+          <span><LocalizedText translationKey="interfaceText.someOrganizationAnalyticsCouldNotBeLoadedExisting" /></span>
           <button
             type="button"
             onClick={() => {
@@ -703,9 +707,7 @@ export default function OrgListPage() {
               void refetchStats();
             }}
             className="rounded-lg border border-red-300 px-3 py-1.5 font-medium hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-950/60"
-          >
-            Retry
-          </button>
+          ><LocalizedText translationKey="common.retry" /></button>
         </div>
       )}
 
@@ -753,7 +755,7 @@ export default function OrgListPage() {
           icon={KeyRound}
           tone="brand"
           label={t("orgList.stats.licenses", { defaultValue: "Licenses Used / Purchased" })}
-          value={stats ? `${stats.used_licenses.toLocaleString()} / ${stats.total_licenses.toLocaleString()}` : undefined}
+          value={stats ? `${stats.used_licenses.toLocaleString(getFormattingLocale())} / ${stats.total_licenses.toLocaleString(getFormattingLocale())}` : undefined}
         />
         <StatCard
           icon={ShieldCheck}
@@ -780,16 +782,15 @@ export default function OrgListPage() {
         <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-foreground">License utilization</p>
-              <p className="text-xs text-muted-foreground">Across current subscriptions</p>
+              <p className="text-sm font-semibold text-foreground"><LocalizedText translationKey="interfaceText.licenseUtilization" /></p>
+              <p className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.acrossCurrentSubscriptions" /></p>
             </div>
             <Gauge className="h-5 w-5 text-brand-500" />
           </div>
           <div className="mb-2 flex items-end justify-between">
             <span className="text-3xl font-bold text-foreground">{stats?.license_utilization ?? 0}%</span>
             <span className="text-xs text-muted-foreground">
-              {(stats?.available_licenses ?? 0).toLocaleString()} available
-            </span>
+              {(stats?.available_licenses ?? 0).toLocaleString(getFormattingLocale())}{" "}<LocalizedText translationKey="assetDashboard.available" /></span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted">
             <div
@@ -798,47 +799,44 @@ export default function OrgListPage() {
             />
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            {(stats?.used_licenses ?? 0).toLocaleString()} assigned of {(stats?.total_licenses ?? 0).toLocaleString()} purchased
-          </p>
+            {(stats?.used_licenses ?? 0).toLocaleString(getFormattingLocale())}{" "}<LocalizedText translationKey="interfaceText.assignedOf" />{" "}{(stats?.total_licenses ?? 0).toLocaleString(getFormattingLocale())}{" "}<LocalizedText translationKey="interfaceText.purchased" /></p>
         </div>
 
         <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-foreground">Monthly subscription value</p>
-              <p className="text-xs text-muted-foreground">Current plans, separated by billing currency</p>
+              <p className="text-sm font-semibold text-foreground"><LocalizedText translationKey="interfaceText.monthlySubscriptionValue" /></p>
+              <p className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.currentPlansSeparatedByBillingCurrency" /></p>
             </div>
             <CircleDollarSign className="h-5 w-5 text-emerald-500" />
           </div>
           <MoneyAmounts amounts={stats?.mrr_by_currency ?? []} empty="No recurring revenue" />
           {stats?.payment_analytics_available ? (
             <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs">
-              <span className="text-emerald-600 dark:text-emerald-400">{paymentCount("paid")} paid</span>
-              <span className="text-amber-600 dark:text-amber-400">{paymentCount("unpaid")} unpaid</span>
-              <span className="text-red-600 dark:text-red-400">{paymentCount("overdue")} overdue</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{paymentCount("paid")}{" "}<LocalizedText translationKey="invoicesAdmin.status.paid" /></span>
+              <span className="text-amber-600 dark:text-amber-400">{paymentCount("unpaid")}{" "}<LocalizedText translationKey="interfaceText.unpaid" /></span>
+              <span className="text-red-600 dark:text-red-400">{paymentCount("overdue")}{" "}<LocalizedText translationKey="dashboard.overdue" /></span>
             </div>
           ) : (
-            <p className="mt-4 border-t border-border pt-3 text-xs text-purple-600 dark:text-purple-300">
-              Payment analytics unavailable
-            </p>
+            <p className="mt-4 border-t border-border pt-3 text-xs text-purple-600 dark:text-purple-300"><LocalizedText translationKey="interfaceText.paymentAnalyticsUnavailable" /></p>
           )}
           <div className="mt-3 flex gap-4 text-xs text-muted-foreground">
-            <span>{stats?.free_organizations ?? 0} with free plans</span>
-            <span>{stats?.expiring_next_30_days ?? 0} renew within 30 days</span>
+            <span>{stats?.free_organizations ?? 0}{" "}<LocalizedText translationKey="interfaceText.withFreePlans" /></span>
+            <span>{stats?.expiring_next_30_days ?? 0}{" "}<LocalizedText translationKey="interfaceText.renewWithin30Days" /></span>
           </div>
         </div>
 
         <div className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-brand-400">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-foreground">Portfolio mix</p>
-              <p className="text-xs text-muted-foreground">Plans and subscription health</p>
+              <p className="text-sm font-semibold text-foreground"><LocalizedText translationKey="interfaceText.portfolioMix" /></p>
+              <p className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.plansAndSubscriptionHealth" /></p>
             </div>
             <BadgeDollarSign className="h-5 w-5 text-violet-500" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Plans</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><LocalizedText translationKey="interfaceText.plans" /></p>
               {(stats?.plan_distribution ?? []).slice(0, 5).map((item) => (
                 <div key={item.plan_tier} className="flex items-center justify-between gap-2 text-xs">
                   <span className="truncate capitalize text-foreground">{humanize(item.plan_tier)}</span>
@@ -847,7 +845,7 @@ export default function OrgListPage() {
               ))}
             </div>
             <div className="space-y-2">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Status</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><LocalizedText translationKey="common.status" /></p>
               {(stats?.subscription_status_distribution ?? []).slice(0, 5).map((item) => (
                 <div key={item.status} className="flex items-center justify-between gap-2 text-xs">
                   <span className="truncate text-foreground">{humanize(item.status)}</span>
@@ -956,13 +954,13 @@ export default function OrgListPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Plan</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground"><LocalizedText translationKey="billing.labels.plan" /></label>
             <select
               value={planTier}
               onChange={(e) => changeFilter(() => setPlanTier(e.target.value))}
               className={FIELD_CLS}
             >
-              <option value="">All plans</option>
+              <option value=""><LocalizedText translationKey="interfaceText.allPlans" /></option>
               {(stats?.plan_distribution ?? []).map((item) => (
                 <option key={item.plan_tier} value={item.plan_tier}>{humanize(item.plan_tier)}</option>
               ))}
@@ -970,39 +968,39 @@ export default function OrgListPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Subscription status</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground"><LocalizedText translationKey="subscriptionMetrics.charts.subscriptionStatus" /></label>
             <select
               value={subscriptionStatus}
               onChange={(e) => changeFilter(() => setSubscriptionStatus(e.target.value))}
               className={FIELD_CLS}
             >
-              <option value="">All lifecycle states</option>
-              <option value="active">Active</option>
-              <option value="trial">Trial</option>
-              <option value="attention">Needs subscription attention</option>
-              <option value="past_due">Past due</option>
-              <option value="suspended">Suspended</option>
-              <option value="deactivated">Deactivated</option>
-              <option value="cancelled">Cancelled</option>
-              <option value="expired">Expired</option>
+              <option value=""><LocalizedText translationKey="interfaceText.allLifecycleStates" /></option>
+              <option value="active"><LocalizedText translationKey="common.active" /></option>
+              <option value="trial"><LocalizedText translationKey="plans.trial" /></option>
+              <option value="attention"><LocalizedText translationKey="interfaceText.needsSubscriptionAttention" /></option>
+              <option value="past_due"><LocalizedText translationKey="billing.overview.pastDue" /></option>
+              <option value="suspended"><LocalizedText translationKey="common.suspended" /></option>
+              <option value="deactivated"><LocalizedText translationKey="systemNotifications.item.deactivated" /></option>
+              <option value="cancelled"><LocalizedText translationKey="common.cancelled" /></option>
+              <option value="expired"><LocalizedText translationKey="common.expired" /></option>
             </select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">Payment status</label>
+            <label className="mb-1 block text-xs font-medium text-muted-foreground"><LocalizedText translationKey="billing.overview.paymentStatus" /></label>
             <select
               value={paymentStatus}
               onChange={(e) => changeFilter(() => setPaymentStatus(e.target.value))}
               className={FIELD_CLS}
             >
-              <option value="">All payment states</option>
-              <option value="paid">Paid</option>
-              <option value="unpaid">Unpaid</option>
-              <option value="overdue">Overdue</option>
-              <option value="attention">Unpaid or overdue</option>
-              <option value="no_invoice">No invoice</option>
-              <option value="not_configured">Billing not configured</option>
-              <option value="unavailable">Billing unavailable</option>
+              <option value=""><LocalizedText translationKey="interfaceText.allPaymentStates" /></option>
+              <option value="paid"><LocalizedText translationKey="invoicesAdmin.status.paid" /></option>
+              <option value="unpaid"><LocalizedText translationKey="interfaceText.unpaid50cc1" /></option>
+              <option value="overdue"><LocalizedText translationKey="dashboard.overdue" /></option>
+              <option value="attention"><LocalizedText translationKey="interfaceText.unpaidOrOverdue" /></option>
+              <option value="no_invoice"><LocalizedText translationKey="interfaceText.noInvoice" /></option>
+              <option value="not_configured"><LocalizedText translationKey="interfaceText.billingNotConfigured" /></option>
+              <option value="unavailable"><LocalizedText translationKey="interfaceText.billingUnavailable" /></option>
             </select>
           </div>
 
@@ -1073,24 +1071,20 @@ export default function OrgListPage() {
                       className="text-left py-3 px-4 font-medium text-muted-foreground cursor-pointer hover:text-foreground"
                       onClick={() => handleSort("total_licenses")}
                     >
-                      <div className="flex items-center gap-1.5">
-                        Licenses
-                        <SortIcon field="total_licenses" />
+                      <div className="flex items-center gap-1.5"><LocalizedText translationKey="interfaceText.licenses" /><SortIcon field="total_licenses" />
                       </div>
                     </th>
                     <th
                       className="text-left py-3 px-4 font-medium text-muted-foreground cursor-pointer hover:text-foreground"
                       onClick={() => handleSort("subscription_count")}
                     >
-                      <div className="flex items-center gap-1.5">
-                        Plans &amp; Modules
-                        <SortIcon field="subscription_count" />
+                      <div className="flex items-center gap-1.5"><LocalizedText translationKey="interfaceText.plansModules" /><SortIcon field="subscription_count" />
                       </div>
                     </th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Monthly Charge</th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Payment</th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Renewal</th>
-                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Access &amp; Actions</th>
+                    <th className="text-left py-3 px-4 font-medium text-muted-foreground"><LocalizedText translationKey="interfaceText.monthlyCharge" /></th>
+                    <th className="text-left py-3 px-4 font-medium text-muted-foreground"><LocalizedText translationKey="interfaceText.payment" /></th>
+                    <th className="text-left py-3 px-4 font-medium text-muted-foreground"><LocalizedText translationKey="interfaceText.renewal" /></th>
+                    <th className="text-left py-3 px-4 font-medium text-muted-foreground"><LocalizedText translationKey="interfaceText.accessActions" /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1113,12 +1107,12 @@ export default function OrgListPage() {
                               {org.name}
                             </Link>
                             <p className="mt-0.5 max-w-[240px] truncate text-xs text-muted-foreground">
-                              {org.email || "No admin email"}
+                              {org.email || translateLabel("fallbackLabels.noAdminEmail")}
                             </p>
                             <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
                               <span>{org.country || "—"}</span>
                               <span>•</span>
-                              <span>Joined {new Date(org.created_at).toLocaleDateString()}</span>
+                              <span><LocalizedText translationKey="orgList.table.headers.joined" />{" "}{new Date(org.created_at).toLocaleDateString(getFormattingLocale())}</span>
                             </div>
                           </td>
                           <td className="min-w-[280px] max-w-[360px] px-4 py-3">
@@ -1197,9 +1191,9 @@ export default function OrgListPage() {
                           </td>
                           <td className="px-4 py-3">
                             <span className="text-base font-semibold tabular-nums text-foreground">
-                              {org.user_count.toLocaleString()}
+                              {org.user_count.toLocaleString(getFormattingLocale())}
                             </span>
-                            <p className="text-[11px] text-muted-foreground">employees</p>
+                            <p className="text-[11px] text-muted-foreground"><LocalizedText translationKey="nav.employees" /></p>
                           </td>
                           <td className="min-w-[145px] px-4 py-3">
                             <div className="flex items-baseline gap-1">
@@ -1213,8 +1207,7 @@ export default function OrgListPage() {
                               />
                             </div>
                             <p className="mt-1 text-[11px] text-muted-foreground">
-                              {org.available_licenses} available • {org.license_utilization}% used
-                            </p>
+                              {org.available_licenses}{" "}<LocalizedText translationKey="assetDetail.status.available" />{" "}{org.license_utilization}<LocalizedText translationKey="interfaceText.used" /></p>
                           </td>
                           <td className="min-w-[180px] px-4 py-3">
                             <div className="flex flex-wrap gap-1">
@@ -1222,10 +1215,10 @@ export default function OrgListPage() {
                                 <span key={plan} className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] font-medium capitalize text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
                                   {humanize(plan)}
                                 </span>
-                              )) : <span className="text-xs text-muted-foreground">No plan</span>}
+                              )) : <span className="text-xs text-muted-foreground"><LocalizedText translationKey="invoicesAdmin.table.noPlan" /></span>}
                             </div>
                             <p className="mt-1.5 text-xs text-muted-foreground">
-                              {org.active_module_count} current module{org.active_module_count === 1 ? "" : "s"}
+                              {org.active_module_count}{" "}<LocalizedText translationKey="interfaceText.currentModule" />{org.active_module_count === 1 ? "" : "s"}
                             </p>
                             <div className="mt-1 flex flex-wrap gap-1">
                               {org.subscription_statuses.map((item) => <SubscriptionBadge key={item} status={item} />)}
@@ -1239,18 +1232,18 @@ export default function OrgListPage() {
                             {org.payment_summary.outstanding_by_currency.length > 0 && (
                               <div className="mt-1.5 text-xs">
                                 <MoneyAmounts amounts={org.payment_summary.outstanding_by_currency} />
-                                <p className="text-[10px] text-muted-foreground">outstanding</p>
+                                <p className="text-[10px] text-muted-foreground"><LocalizedText translationKey="interfaceText.outstanding" /></p>
                               </div>
                             )}
                           </td>
                           <td className="min-w-[120px] px-4 py-3 text-xs">
                             {renewal ? (
                               <>
-                                <p className="font-medium text-foreground">{new Date(renewal).toLocaleDateString()}</p>
-                                <p className="mt-0.5 text-muted-foreground">Next renewal</p>
+                                <p className="font-medium text-foreground">{new Date(renewal).toLocaleDateString(getFormattingLocale())}</p>
+                                <p className="mt-0.5 text-muted-foreground"><LocalizedText translationKey="interfaceText.nextRenewal" /></p>
                               </>
                             ) : (
-                              <span className="text-muted-foreground">No renewal</span>
+                              <span className="text-muted-foreground"><LocalizedText translationKey="interfaceText.noRenewal" /></span>
                             )}
                           </td>
                           <td className="px-4 py-3">
@@ -1268,7 +1261,7 @@ export default function OrgListPage() {
                                     type="button"
                                     onClick={() => setExpandedOrgId(isExpanded ? null : org.id)}
                                     className="rounded-lg border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                    aria-label={`${isExpanded ? "Collapse" : "Expand"} ${org.name}`}
+                                    aria-label={`${isExpanded ? translateLabel("accessibleActions.collapse") : translateLabel("accessibleActions.expand")} ${org.name}`}
                                     aria-expanded={isExpanded}
                                   >
                                     {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -1276,7 +1269,7 @@ export default function OrgListPage() {
                                   <Link
                                     to={`/admin/organizations/${org.id}`}
                                     className="rounded-lg border border-border p-1.5 text-muted-foreground transition-colors hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-950/40"
-                                    aria-label={`Open ${org.name}`}
+                                    aria-label={translateLabel("dynamicText.openName", { name: org.name })}
                                   >
                                     <ExternalLink className="h-4 w-4" />
                                   </Link>
@@ -1306,12 +1299,12 @@ export default function OrgListPage() {
                           <tr className="border-b border-border bg-muted/20">
                             <td colSpan={9} className="px-4 py-5">
                               <div className="mb-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
-                                <div><p className="text-muted-foreground">Contact</p><p className="mt-1 font-medium text-foreground">{org.contact_number || "—"}</p></div>
-                                <div><p className="text-muted-foreground">Country</p><p className="mt-1 font-medium text-foreground">{org.country || "—"}</p></div>
-                                <div><p className="text-muted-foreground">Timezone</p><p className="mt-1 font-medium text-foreground">{org.timezone || "—"}</p></div>
-                                <div><p className="text-muted-foreground">Billing currency</p><p className="mt-1 font-medium text-foreground">{org.currency || "—"}</p></div>
-                                <div><p className="text-muted-foreground">Unpaid invoices</p><p className="mt-1 font-medium text-foreground">{org.payment_summary.unpaid_invoice_count}</p></div>
-                                <div><p className="text-muted-foreground">Latest invoice</p><p className="mt-1 font-medium text-foreground">{org.payment_summary.latest_invoice?.invoice_number || "—"}</p></div>
+                                <div><p className="text-muted-foreground"><LocalizedText translationKey="interfaceText.contact" /></p><p className="mt-1 font-medium text-foreground">{org.contact_number || "—"}</p></div>
+                                <div><p className="text-muted-foreground"><LocalizedText translationKey="orgList.filters.country" /></p><p className="mt-1 font-medium text-foreground">{org.country || "—"}</p></div>
+                                <div><p className="text-muted-foreground"><LocalizedText translationKey="settingsPage.fields.timezone" /></p><p className="mt-1 font-medium text-foreground">{org.timezone || "—"}</p></div>
+                                <div><p className="text-muted-foreground"><LocalizedText translationKey="interfaceText.billingCurrency" /></p><p className="mt-1 font-medium text-foreground">{org.currency || "—"}</p></div>
+                                <div><p className="text-muted-foreground"><LocalizedText translationKey="interfaceText.unpaidInvoices" /></p><p className="mt-1 font-medium text-foreground">{org.payment_summary.unpaid_invoice_count}</p></div>
+                                <div><p className="text-muted-foreground"><LocalizedText translationKey="interfaceText.latestInvoice" /></p><p className="mt-1 font-medium text-foreground">{org.payment_summary.latest_invoice?.invoice_number || "—"}</p></div>
                               </div>
 
                               {org.subscriptions.length > 0 ? (
@@ -1319,14 +1312,14 @@ export default function OrgListPage() {
                                   <table className="w-full text-xs">
                                     <thead className="bg-muted/60 text-muted-foreground">
                                       <tr>
-                                        <th className="px-3 py-2 text-left font-medium">Module</th>
-                                        <th className="px-3 py-2 text-left font-medium">Plan</th>
-                                        <th className="px-3 py-2 text-left font-medium">Licenses</th>
-                                        <th className="px-3 py-2 text-left font-medium">Billing</th>
-                                        <th className="px-3 py-2 text-left font-medium">Price / seat</th>
-                                        <th className="px-3 py-2 text-left font-medium">Monthly charge</th>
-                                        <th className="px-3 py-2 text-left font-medium">Subscription</th>
-                                        <th className="px-3 py-2 text-left font-medium">Period / renewal</th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="moduleAnalytics.table.module" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="billing.labels.plan" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="interfaceText.licenses" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="nav.billing" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="pricingManagement.pricingRows.col.pricePerSeat" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="interfaceText.monthlyCharged2346" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="orgList.filters.subscription" /></th>
+                                        <th className="px-3 py-2 text-left font-medium"><LocalizedText translationKey="interfaceText.periodRenewal" /></th>
                                       </tr>
                                     </thead>
                                     <tbody>
@@ -1336,7 +1329,7 @@ export default function OrgListPage() {
                                           <td className="px-3 py-3 capitalize text-muted-foreground">{humanize(subscription.plan_tier)}</td>
                                           <td className="px-3 py-3 text-muted-foreground">
                                             <span className="font-medium text-foreground">{subscription.used_seats}</span> / {subscription.total_seats}
-                                            <span className="ml-1 text-[10px]">({subscription.available_seats} available)</span>
+                                            <span className="ml-1 text-[10px]">({subscription.available_seats}{" "}<LocalizedText translationKey="assetDetail.status.available" /></span>
                                           </td>
                                           <td className="px-3 py-3 capitalize text-muted-foreground">{humanize(subscription.billing_cycle)}</td>
                                           <td className="px-3 py-3 text-muted-foreground">{formatMoney(subscription.price_per_seat, subscription.currency)}</td>
@@ -1344,12 +1337,12 @@ export default function OrgListPage() {
                                           <td className="px-3 py-3"><SubscriptionBadge status={subscription.status} /></td>
                                           <td className="px-3 py-3 text-muted-foreground">
                                             <p>{(subscription.status === "trial" ? subscription.trial_ends_at : subscription.current_period_end)
-                                              ? new Date((subscription.status === "trial" ? subscription.trial_ends_at : subscription.current_period_end)!).toLocaleDateString()
+                                              ? new Date((subscription.status === "trial" ? subscription.trial_ends_at : subscription.current_period_end)!).toLocaleDateString(getFormattingLocale())
                                               : "—"}</p>
                                             <p className="mt-0.5 text-[10px]">
                                               {subscription.status === "trial"
-                                                ? "Trial ends"
-                                                : subscription.auto_renew ? "Auto-renew on" : "Auto-renew off"}
+                                                ? translateLabel("interfaceMessages.trialEnds")
+                                                : subscription.auto_renew ? translateLabel("interfaceMessages.autoRenewOn") : translateLabel("interfaceMessages.autoRenewOff")}
                                             </p>
                                           </td>
                                         </tr>
@@ -1358,9 +1351,7 @@ export default function OrgListPage() {
                                   </table>
                                 </div>
                               ) : (
-                                <div className="rounded-lg border border-dashed border-border bg-card py-8 text-center text-sm text-muted-foreground">
-                                  This organization has no subscriptions.
-                                </div>
+                                <div className="rounded-lg border border-dashed border-border bg-card py-8 text-center text-sm text-muted-foreground"><LocalizedText translationKey="interfaceText.thisOrganizationHasNoSubscriptions" /></div>
                               )}
                             </td>
                           </tr>

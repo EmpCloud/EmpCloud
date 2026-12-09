@@ -1,3 +1,5 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -149,6 +151,7 @@ function clampToViewport(p: Point, el: HTMLElement | null): Point {
 // ---------------------------------------------------------------------------
 
 export default function ChatWidget() {
+  const translateLabel = useLocalizedLabels();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -164,10 +167,13 @@ export default function ChatWidget() {
   // launcher. The assistant remains available from the persistent sidebar.
   const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
   const onDenseDashboard = [
+    "/org-chart",
     "/leave",
     "/helpdesk/dashboard",
     "/feedback/dashboard",
+    "/surveys/dashboard",
     "/feedback",
+    "/feedback/submit",
     "/helpdesk/tickets",
     "/helpdesk/my-tickets",
     "/helpdesk/kb",
@@ -347,7 +353,7 @@ export default function ChatWidget() {
         className={`fixed z-[9999] flex flex-col items-center gap-1 group touch-none select-none ${
           launcherPos ? "" : "bottom-20 right-6"
         } ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
-        title="EMP AI — Your HR Assistant (drag to move)"
+        title={translateLabel("interfaceAttributes.empAiYourHrAssistantDragToMove")}
       >
         <div
           className={`relative h-14 w-14 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-lg shadow-violet-300 flex items-center justify-center ${
@@ -376,18 +382,16 @@ export default function ChatWidget() {
             <Sparkles className="h-4 w-4 text-white" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white">EMP AI &mdash; Your HR Assistant</h3>
+            <h3 className="text-sm font-semibold text-white"><LocalizedText translationKey="interfaceText.empAiYourHrAssistant" /></h3>
             <p className="text-[10px] text-white/70">
-              {aiStatus?.engine === "ai" ? "AI-powered" : "Basic mode"}{" "}
+              {aiStatus?.engine === "ai" ? translateLabel("aiBadge.label") : translateLabel("interfaceText.basicMode")}{" "}
               <span className="inline-block ml-1">
                 {aiStatus?.engine === "ai" ? (
                   <span className="inline-flex items-center gap-0.5 bg-white/20 px-1.5 py-0.5 rounded-full text-[9px] font-medium">
                     <Sparkles className="h-2.5 w-2.5" /> AI
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-0.5 bg-white/10 px-1.5 py-0.5 rounded-full text-[9px]">
-                    Basic
-                  </span>
+                  <span className="inline-flex items-center gap-0.5 bg-white/10 px-1.5 py-0.5 rounded-full text-[9px]"><LocalizedText translationKey="plans.basic" /></span>
                 )}
               </span>
             </p>
@@ -397,7 +401,7 @@ export default function ChatWidget() {
           <button
             onClick={handleExpand}
             className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-            title="Open full page"
+            title={translateLabel("interfaceAttributes.openFullPage")}
           >
             <Maximize2 className="h-4 w-4" />
           </button>
@@ -417,8 +421,8 @@ export default function ChatWidget() {
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-3 shadow-lg shadow-violet-200">
               <Sparkles className="h-6 w-6 text-white" />
             </div>
-            <p className="text-sm font-medium text-gray-900 mb-1">Hi there!</p>
-            <p className="text-xs text-gray-500 mb-4">How can I help you today?</p>
+            <p className="text-sm font-medium text-gray-900 mb-1"><LocalizedText translationKey="interfaceText.hiThere" /></p>
+            <p className="text-xs text-gray-500 mb-4"><LocalizedText translationKey="interfaceText.howCanIHelpYouToday" /></p>
             <div className="space-y-1.5 w-full">
               {suggestions.slice(0, 6).map((s, i) => (
                 <button
@@ -509,7 +513,7 @@ export default function ChatWidget() {
                 handleSend();
               }
             }}
-            placeholder="Ask me anything..."
+            placeholder={translateLabel("interfaceAttributes.askMeAnything")}
             disabled={sendMsg.isPending}
             className="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent disabled:opacity-50"
           />

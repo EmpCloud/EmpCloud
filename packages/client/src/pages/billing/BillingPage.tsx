@@ -1,3 +1,6 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/lib/auth-store";
@@ -85,7 +88,7 @@ const moduleColors: Record<string, { bg: string; text: string }> = {
 
 function formatCurrency(amount: number, currency: string = "INR"): string {
   const val = amount / 100;
-  const locale = currency === "INR" ? "en-IN" : "en-US";
+  const locale = getFormattingLocale();
   return new Intl.NumberFormat(locale, { style: "currency", currency }).format(val);
 }
 
@@ -294,6 +297,7 @@ type TabId = (typeof TABS)[number]["id"];
 // ---------------------------------------------------------------------------
 
 export default function BillingPage() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const paymentRestricted = useAuthStore((state) => Boolean(state.user?.payment_restricted));
   const setPaymentRestriction = useAuthStore((state) => state.setPaymentRestriction);
@@ -316,8 +320,8 @@ export default function BillingPage() {
       showToast(
         restricted ? "info" : "success",
         restricted
-          ? "The overdue payment is still pending."
-          : "Payment confirmed. Organization access has been restored.",
+          ? translateLabel("interfaceMessages.theOverduePaymentIsStillPending")
+          : translateLabel("interfaceMessages.paymentConfirmedOrganizationAccessHasBeenRestored"),
       );
     } catch (error: any) {
       showToast("error", error?.response?.data?.error?.message || "Could not check payment status.");
@@ -367,7 +371,7 @@ export default function BillingPage() {
             stillRestricted ? "info" : "success",
             stillRestricted
               ? "Payment recorded, but other overdue invoices still require payment."
-              : "Payment confirmed. Organization access has been restored.",
+              : translateLabel("interfaceMessages.paymentConfirmedOrganizationAccessHasBeenRestored"),
           );
           // Reload to the clean URL so the invoice list reflects the new
           // status — short delay so the success toast is seen before refresh.
@@ -379,7 +383,7 @@ export default function BillingPage() {
           window.history.replaceState({}, "", cleanUrl);
         }
       } catch {
-        showToast("error", "Could not confirm the PayPal payment. Please contact support.");
+        showToast("error", translateLabel("interfaceMessages.couldNotConfirmThePaypalPaymentPleaseContact"));
         window.history.replaceState({}, "", cleanUrl);
       }
     })();
@@ -397,10 +401,8 @@ export default function BillingPage() {
       {paymentRestricted && (
         <div className="mb-6 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-red-900 dark:bg-red-950/30">
           <div>
-            <p className="text-sm font-semibold text-red-800 dark:text-red-200">Organization access is payment-restricted</p>
-            <p className="mt-0.5 text-xs leading-5 text-red-700 dark:text-red-300">
-              Review and pay the overdue invoice below. Other EmpCloud pages remain unavailable until payment is confirmed.
-            </p>
+            <p className="text-sm font-semibold text-red-800 dark:text-red-200"><LocalizedText translationKey="interfaceText.organizationAccessIsPaymentRestricted" /></p>
+            <p className="mt-0.5 text-xs leading-5 text-red-700 dark:text-red-300"><LocalizedText translationKey="interfaceText.reviewAndPayTheOverdueInvoiceBelowOther" /></p>
           </div>
           <button
             type="button"
@@ -409,7 +411,7 @@ export default function BillingPage() {
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-60 dark:border-red-800 dark:bg-red-950/50 dark:text-red-200"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${checkingAccess ? "animate-spin" : ""}`} />
-            {checkingAccess ? "Checking…" : "Check payment status"}
+            {checkingAccess ? translateLabel("healthDashboard.actions.checking") : translateLabel("interfaceMessages.checkPaymentStatus")}
           </button>
         </div>
       )}
@@ -458,6 +460,7 @@ export default function BillingPage() {
 // ---------------------------------------------------------------------------
 
 function SubscriptionsTab() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const { data: subscriptions, isLoading } = useSubscriptions();
   const { data: billing } = useBillingSummary();
@@ -612,7 +615,7 @@ function SubscriptionsTab() {
                       {(() => { const Icon = moduleIcons[mod?.slug] || Package; const color = moduleColors[mod?.slug]?.text || "text-brand-600 dark:text-brand-400"; return <Icon className={`h-5 w-5 ${color}`} />; })()}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">{mod?.name || "Module"}</h3>
+                      <h3 className="font-semibold text-foreground">{mod?.name || translateLabel("subscriptionsPage.moduleFallback")}</h3>
                       <p className="text-[11px] text-muted-foreground">{mod?.slug}</p>
                     </div>
                   </div>
@@ -630,7 +633,7 @@ function SubscriptionsTab() {
                         <button
                           type="button"
                           onClick={() => setEditingSub(sub)}
-                          aria-label={`${t('billing.editTooltip')}: ${mod?.name || "Module"}`}
+                          aria-label={`${t('billing.editTooltip')}: ${mod?.name || translateLabel("invoicesAdmin.subscribe.moduleLabel")}`}
                           className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-brand-950/40 dark:hover:text-brand-300"
                           title={t('billing.editTooltip')}
                         >
@@ -639,7 +642,7 @@ function SubscriptionsTab() {
                         <button
                           type="button"
                           onClick={() => setCancelConfirm(sub.id)}
-                          aria-label={`${t('billing.cancelTooltip')}: ${mod?.name || "Module"}`}
+                          aria-label={`${t('billing.cancelTooltip')}: ${mod?.name || translateLabel("invoicesAdmin.subscribe.moduleLabel")}`}
                           className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 dark:hover:bg-red-950/40 dark:hover:text-red-300"
                           title={t('billing.cancelTooltip')}
                         >
@@ -878,6 +881,7 @@ function InvoicesTab() {
 }
 
 function PayNowButton({ invoiceId }: { invoiceId: string }) {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [showGateways, setShowGateways] = useState(false);
@@ -958,7 +962,7 @@ function PayNowButton({ invoiceId }: { invoiceId: string }) {
       if (gateway === "razorpay" && keyId && orderId) {
         const loaded = await loadRazorpayScript();
         if (!loaded) {
-          showToast("error", "Could not load Razorpay. Check your network and try again.");
+          showToast("error", translateLabel("interfaceMessages.couldNotLoadRazorpayCheckYourNetworkAnd"));
           return;
         }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -987,7 +991,7 @@ function PayNowButton({ invoiceId }: { invoiceId: string }) {
               });
               const verifyData = await verifyRes.json();
               if (verifyData.success) {
-                showToast("success", "Payment successful — the invoice has been marked paid.");
+                showToast("success", translateLabel("interfaceMessages.paymentSuccessfulTheInvoiceHasBeenMarkedPaid"));
                 // Brief delay so the toast is seen before the page reloads
                 // with the updated invoice list.
                 setTimeout(() => {
@@ -997,7 +1001,7 @@ function PayNowButton({ invoiceId }: { invoiceId: string }) {
                 showToast("error", verifyData.error?.message || "Payment verification failed");
               }
             } catch {
-              showToast("error", "Could not verify payment. Please contact support.");
+              showToast("error", translateLabel("interfaceMessages.couldNotVerifyPaymentPleaseContactSupport"));
             }
           },
           modal: {
@@ -1012,9 +1016,9 @@ function PayNowButton({ invoiceId }: { invoiceId: string }) {
       }
 
       // Unknown / unconfigured gateway — surface a useful error.
-      showToast("error", "This payment method isn't configured yet. Try a different gateway.");
+      showToast("error", translateLabel("interfaceMessages.thisPaymentMethodIsnTConfiguredYetTry"));
     } catch {
-      showToast("error", "Payment service unavailable");
+      showToast("error", translateLabel("interfaceMessages.paymentServiceUnavailable"));
     } finally {
       setLoading(false);
       setShowGateways(false);
@@ -1095,6 +1099,7 @@ function InvoiceRow({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const handleDownloadPdf = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -1156,11 +1161,9 @@ function InvoiceRow({
           <button
             onClick={handleDownloadPdf}
             className="inline-flex items-center gap-1 text-[11px] text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 font-medium"
-            title="Download PDF"
+            title={translateLabel("billing.invoices.downloadPdf")}
           >
-            <Download className="h-3.5 w-3.5" />
-            PDF
-          </button>
+            <Download className="h-3.5 w-3.5" /><LocalizedText translationKey="invoicesAdmin.actions.pdf" /></button>
         </td>
       </tr>
       {isExpanded && (
@@ -1169,27 +1172,27 @@ function InvoiceRow({
             {/* Invoice Detail View */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
               <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Invoice Number</p>
+                <p className="text-[11px] text-muted-foreground mb-1"><LocalizedText translationKey="interfaceText.invoiceNumber" /></p>
                 <p className="text-[13px] font-semibold text-foreground tabular-nums">{invoice.invoiceNumber}</p>
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Issue Date</p>
+                <p className="text-[11px] text-muted-foreground mb-1"><LocalizedText translationKey="interfaceText.issueDate" /></p>
                 <p className="text-[13px] text-foreground tabular-nums">{formatDate(invoice.issueDate)}</p>
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Due Date</p>
+                <p className="text-[11px] text-muted-foreground mb-1"><LocalizedText translationKey="billing.invoices.dueDate" /></p>
                 <p className="text-[13px] text-foreground tabular-nums">{formatDate(invoice.dueDate)}</p>
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Status</p>
+                <p className="text-[11px] text-muted-foreground mb-1"><LocalizedText translationKey="common.status" /></p>
                 <StatusBadge status={invoice.status} />
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Currency</p>
+                <p className="text-[11px] text-muted-foreground mb-1"><LocalizedText translationKey="positions.headcountPlans.currency" /></p>
                 <p className="text-[13px] text-foreground">{invoice.currency || "USD"}</p>
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Reference</p>
+                <p className="text-[11px] text-muted-foreground mb-1"><LocalizedText translationKey="billing.payments.reference" /></p>
                 <p className="text-[13px] text-foreground">{invoice.referenceNumber || "—"}</p>
               </div>
             </div>
@@ -1197,14 +1200,14 @@ function InvoiceRow({
             {/* Line Items */}
             {invoice.items?.length > 0 && (
               <div className="mb-4">
-                <p className="text-[11px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Line Items</p>
+                <p className="text-[11px] font-semibold text-muted-foreground mb-2 uppercase tracking-wider"><LocalizedText translationKey="interfaceText.lineItems" /></p>
                 <table className="w-full text-[11px]">
                   <thead>
                     <tr className="text-muted-foreground border-b border-border">
-                      <th className="text-left pb-2 font-medium">Description</th>
-                      <th className="text-right pb-2 font-medium">Qty</th>
-                      <th className="text-right pb-2 font-medium">Rate</th>
-                      <th className="text-right pb-2 font-medium">Amount</th>
+                      <th className="text-left pb-2 font-medium"><LocalizedText translationKey="holidays.description" /></th>
+                      <th className="text-right pb-2 font-medium"><LocalizedText translationKey="interfaceText.qty" /></th>
+                      <th className="text-right pb-2 font-medium"><LocalizedText translationKey="wellnessDashboard.kpi.goalCompletionValue" /></th>
+                      <th className="text-right pb-2 font-medium"><LocalizedText translationKey="billing.invoices.amount" /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1226,31 +1229,31 @@ function InvoiceRow({
             {/* Totals */}
             <div className="border-t border-border pt-3 space-y-1">
               <div className="flex justify-between text-[13px]">
-                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-muted-foreground"><LocalizedText translationKey="interfaceText.subtotal" /></span>
                 <span className="text-foreground tabular-nums">{formatCurrency(invoice.subtotal ?? invoiceTotal, invoice.currency)}</span>
               </div>
               {invoice.discountAmount > 0 && (
                 <div className="flex justify-between text-[13px]">
-                  <span className="text-muted-foreground">Discount</span>
+                  <span className="text-muted-foreground"><LocalizedText translationKey="modulesPage.subscribeModal.summaryDiscount" /></span>
                   <span className="text-green-600 dark:text-green-400 tabular-nums">-{formatCurrency(invoice.discountAmount, invoice.currency)}</span>
                 </div>
               )}
               {invoice.taxAmount > 0 && (
                 <div className="flex justify-between text-[13px]">
-                  <span className="text-muted-foreground">Tax</span>
+                  <span className="text-muted-foreground"><LocalizedText translationKey="interfaceText.tax" /></span>
                   <span className="text-foreground tabular-nums">{formatCurrency(invoice.taxAmount, invoice.currency)}</span>
                 </div>
               )}
               <div className="flex justify-between text-[13px] font-semibold border-t border-border pt-2">
-                <span className="text-foreground">Total</span>
+                <span className="text-foreground"><LocalizedText translationKey="feedbackDashboard.total" /></span>
                 <span className="text-foreground tabular-nums">{formatCurrency(invoiceTotal, invoice.currency)}</span>
               </div>
               <div className="flex justify-between text-[13px]">
-                <span className="text-muted-foreground">Paid</span>
+                <span className="text-muted-foreground"><LocalizedText translationKey="invoicesAdmin.status.paid" /></span>
                 <span className="text-green-600 dark:text-green-400 tabular-nums">{formatCurrency(amountPaid, invoice.currency)}</span>
               </div>
               <div className="flex justify-between text-[13px] font-semibold">
-                <span className="text-muted-foreground">Amount Due</span>
+                <span className="text-muted-foreground"><LocalizedText translationKey="interfaceText.amountDue" /></span>
                 <span className={`tabular-nums ${amountDue > 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"}`}>{formatCurrency(amountDue, invoice.currency)}</span>
               </div>
             </div>
@@ -1267,7 +1270,7 @@ function InvoiceRow({
                 <PayNowButton invoiceId={invoice.id} />
               )}
               {invoice.notes && (
-                <div className="text-[11px] text-muted-foreground italic">Note: {invoice.notes}</div>
+                <div className="text-[11px] text-muted-foreground italic"><LocalizedText translationKey="attendanceSettings.colNote" />{" "}{invoice.notes}</div>
               )}
             </div>
           </td>

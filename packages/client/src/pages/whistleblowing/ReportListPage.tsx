@@ -231,7 +231,7 @@ export default function ReportListPage() {
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colInvestigator")}</th>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colStatus")}</th>
                   <th className="px-4 py-2.5 text-left">{t("whistleblowing.reports.colDate")}</th>
-                  {has("whistleblowing:manage") && <th className="px-4 py-2.5 text-left">Actions</th>}
+                  {has("whistleblowing:manage") && <th className="px-4 py-2.5 text-left">{t("common.actions")}</th>}
                 </tr>
                 </thead>
                 <tbody className="divide-y">

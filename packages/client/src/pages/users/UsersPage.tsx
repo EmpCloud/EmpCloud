@@ -1,3 +1,6 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useUsers, useInviteUser, useDepartments } from "@/api/hooks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/client";
@@ -256,7 +259,7 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div className="flex items-center gap-3">
             <FileSpreadsheet className="h-5 w-5 text-brand-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Import Users from Excel / CSV</h2>
+            <h2 className="text-lg font-semibold text-gray-900"><LocalizedText translationKey="interfaceText.importUsersFromExcelCsv" /></h2>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="h-5 w-5" />
@@ -273,9 +276,8 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
                   onClick={downloadTemplate}
                   className="flex items-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-700 border border-brand-200 px-4 py-2 rounded-lg hover:bg-brand-50"
                 >
-                  <Download className="h-4 w-4" /> Download Template
-                </button>
-                <span className="text-sm text-gray-500">Download a sample Excel file with the correct headers.</span>
+                  <Download className="h-4 w-4" />{" "}<LocalizedText translationKey="csvImport.downloadTemplate" /></button>
+                <span className="text-sm text-gray-500"><LocalizedText translationKey="csvImport.downloadTemplateHint" /></span>
               </div>
 
               <div
@@ -288,8 +290,8 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
                 onClick={() => fileRef.current?.click()}
               >
                 <Upload className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                <p className="text-sm font-medium text-gray-700">Drag & drop your Excel or CSV file here</p>
-                <p className="text-xs text-gray-400 mt-1">or click to browse</p>
+                <p className="text-sm font-medium text-gray-700"><LocalizedText translationKey="csvImport.dropzone.title" /></p>
+                <p className="text-xs text-gray-400 mt-1"><LocalizedText translationKey="csvImport.dropzone.browse" /></p>
                 <input
                   ref={fileRef}
                   type="file"
@@ -315,21 +317,17 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
             <div className="space-y-4">
               <div className="flex items-center gap-4 text-sm">
                 <span className="flex items-center gap-1 text-green-700">
-                  <CheckCircle2 className="h-4 w-4" /> {validRows.length} valid
-                </span>
+                  <CheckCircle2 className="h-4 w-4" /> {validRows.length}{" "}<LocalizedText translationKey="importEmployees.summary.valid" /></span>
                 {invalidRows.length > 0 && (
                   <span className="flex items-center gap-1 text-red-600">
-                    <XCircle className="h-4 w-4" /> {invalidRows.length} invalid
-                  </span>
+                    <XCircle className="h-4 w-4" /> {invalidRows.length}{" "}<LocalizedText translationKey="interfaceText.invalid" /></span>
                 )}
                 <span className="text-gray-400">|</span>
-                <span className="text-gray-500">{preview.totalRows} total rows</span>
+                <span className="text-gray-500">{preview.totalRows}{" "}<LocalizedText translationKey="importEmployees.summary.totalRows" /></span>
                 <button
                   onClick={() => { setStep("upload"); setPreview(null); setSelectedFile(null); }}
                   className="ml-auto text-sm text-gray-500 hover:text-gray-700 underline"
-                >
-                  Upload different file
-                </button>
+                ><LocalizedText translationKey="csvImport.preview.uploadDifferent" /></button>
               </div>
 
               {uploadError && (
@@ -342,12 +340,11 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
               {invalidRows.length > 0 && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 text-red-700 font-medium text-sm mb-2">
-                    <AlertTriangle className="h-4 w-4" /> Rows with errors (fix your file and re-upload)
-                  </div>
+                    <AlertTriangle className="h-4 w-4" />{" "}<LocalizedText translationKey="csvImport.preview.errorsHeading" /></div>
                   <div className="space-y-1 max-h-40 overflow-y-auto">
                     {invalidRows.map((err, i) => (
                       <p key={i} className="text-xs text-red-600">
-                        <span className="font-medium">Row {err.row}:</span> {err.errors.join("; ")}
+                        <span className="font-medium"><LocalizedText translationKey="importEmployees.errorTable.col.row" />{" "}{err.row}:</span> {err.errors.join("; ")}
                       </p>
                     ))}
                   </div>
@@ -360,18 +357,18 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
                   <table className="min-w-full text-xs">
                     <thead className="bg-gray-50 sticky top-0">
                       <tr>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">First Name</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Last Name</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Email</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Password</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Role</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Emp Code</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Designation</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Department</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Location</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Manager</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Type</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-500">Joining</th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="csvImport.table.firstName" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="csvImport.table.lastName" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="auth.email" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="auth.password" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="common.role" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="csvImport.table.empCode" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="common.designation" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="common.department" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="attendance.location" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="roles.manager" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="manager.table.type" /></th>
+                        <th className="px-3 py-2 text-left font-medium text-gray-500"><LocalizedText translationKey="csvImport.table.joining" /></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -381,7 +378,7 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
                           <td className="px-3 py-2">{row.last_name}</td>
                           <td className="px-3 py-2">{row.email}</td>
                           <td className="px-3 py-2 text-gray-400">
-                            {row.password ? "••••••••" : <em className="text-gray-400">invite</em>}
+                            {row.password ? "••••••••" : <em className="text-gray-400"><LocalizedText translationKey="csvImport.table.inviteFallback" /></em>}
                           </td>
                           <td className="px-3 py-2">{row.role || "employee"}</td>
                           <td className="px-3 py-2">{row.emp_code}</td>
@@ -409,7 +406,7 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
           {step === "importing" && (
             <div className="flex flex-col items-center justify-center py-12 gap-4">
               <Loader2 className="h-10 w-10 text-brand-600 animate-spin" />
-              <p className="text-sm text-gray-600">Importing users... please wait.</p>
+              <p className="text-sm text-gray-600"><LocalizedText translationKey="interfaceText.importingUsersPleaseWait" /></p>
             </div>
           )}
 
@@ -419,17 +416,15 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
               <div className="flex items-center gap-3 text-green-700 bg-green-50 border border-green-200 rounded-lg p-4">
                 <CheckCircle2 className="h-6 w-6 flex-shrink-0" />
                 <div>
-                  <p className="font-semibold text-sm">Import Complete</p>
+                  <p className="font-semibold text-sm"><LocalizedText translationKey="csvImport.done.title" /></p>
                   <p className="text-sm mt-0.5">
-                    {importResult.count} user{importResult.count !== 1 ? "s" : ""} imported successfully.
-                  </p>
+                    {importResult.count}{" "}<LocalizedText translationKey="audit.colUser" />{importResult.count !== 1 ? "s" : ""}{" "}<LocalizedText translationKey="interfaceText.importedSuccessfully" /></p>
                 </div>
               </div>
 
               {importResult.createdDepartments && importResult.createdDepartments.length > 0 && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <p className="text-sm font-medium text-blue-700 mb-1">
-                    New departments created ({importResult.createdDepartments.length}):
+                  <p className="text-sm font-medium text-blue-700 mb-1"><LocalizedText translationKey="interfaceText.newDepartmentsCreated" />{importResult.createdDepartments.length}):
                   </p>
                   <p className="text-xs text-blue-600">
                     {importResult.createdDepartments.join(", ")}
@@ -439,8 +434,7 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
 
               {importResult.createdLocations && importResult.createdLocations.length > 0 && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <p className="text-sm font-medium text-blue-700 mb-1">
-                    New locations created ({importResult.createdLocations.length}):
+                  <p className="text-sm font-medium text-blue-700 mb-1"><LocalizedText translationKey="interfaceText.newLocationsCreated" />{importResult.createdLocations.length}):
                   </p>
                   <p className="text-xs text-blue-600">
                     {importResult.createdLocations.join(", ")}
@@ -450,13 +444,11 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
 
               {importResult.skipped && importResult.skipped.length > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <p className="text-sm font-medium text-amber-700 mb-2">
-                    Skipped {importResult.skipped.length} row{importResult.skipped.length !== 1 ? "s" : ""} with errors:
-                  </p>
+                  <p className="text-sm font-medium text-amber-700 mb-2"><LocalizedText translationKey="interfaceText.skipped" />{" "}{importResult.skipped.length}{" "}<LocalizedText translationKey="importEmployees.errorTable.col.row" />{importResult.skipped.length !== 1 ? "s" : ""}{" "}<LocalizedText translationKey="interfaceText.withErrors" /></p>
                   <div className="space-y-1 max-h-40 overflow-y-auto">
                     {importResult.skipped.map((err, i) => (
                       <p key={i} className="text-xs text-amber-700">
-                        <span className="font-medium">Row {err.row}:</span> {err.errors.join("; ")}
+                        <span className="font-medium"><LocalizedText translationKey="importEmployees.errorTable.col.row" />{" "}{err.row}:</span> {err.errors.join("; ")}
                       </p>
                     ))}
                   </div>
@@ -473,25 +465,20 @@ function CsvImportModal({ onClose }: { onClose: () => void }) {
               onClick={handleImport}
               className="flex items-center gap-2 bg-brand-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-brand-700"
             >
-              <Upload className="h-4 w-4" />
-              Import {validRows.length} valid user{validRows.length !== 1 ? "s" : ""}
+              <Upload className="h-4 w-4" /><LocalizedText translationKey="common.import" />{" "}{validRows.length}{" "}<LocalizedText translationKey="interfaceText.validUser" />{validRows.length !== 1 ? "s" : ""}
             </button>
           )}
           {step === "done" && (
             <button
               onClick={onClose}
               className="bg-brand-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-brand-700"
-            >
-              Close
-            </button>
+            ><LocalizedText translationKey="common.close" /></button>
           )}
           {(step === "upload" || step === "preview") && (
             <button
               onClick={onClose}
               className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg"
-            >
-              Cancel
-            </button>
+            ><LocalizedText translationKey="kb.cancel" /></button>
           )}
         </div>
       </div>
@@ -512,6 +499,7 @@ function usePendingInvitations(enabled: boolean = true) {
 }
 
 export default function UsersPage() {
+  const translateLabel = useLocalizedLabels();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const isOrgAdmin = !!user && ["org_admin", "super_admin"].includes(user.role);
@@ -569,22 +557,20 @@ export default function UsersPage() {
     <div>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Users</h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">Manage your organization's team members.</p>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground"><LocalizedText translationKey="nav.users" /></h1>
+          <p className="text-[13px] text-muted-foreground mt-0.5"><LocalizedText translationKey="interfaceText.manageYourOrganizationSTeamMembers" /></p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowCsvImport(true)}
             className="flex items-center gap-2 border border-border text-foreground px-4 py-2.5 rounded-md text-[13px] font-medium hover:bg-muted transition-colors"
           >
-            <FileSpreadsheet className="h-4 w-4" /> Import Users
-          </button>
+            <FileSpreadsheet className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.importUsers" /></button>
           <button
             onClick={() => setShowInvite(!showInvite)}
             className="flex items-center gap-2 bg-brand-600 text-white px-5 py-2.5 rounded-md text-[13px] font-semibold hover:bg-brand-700 shadow-sm shadow-brand-200 transition-all"
           >
-            <UserPlus className="h-5 w-5" /> Invite Employee
-          </button>
+            <UserPlus className="h-5 w-5" />{" "}<LocalizedText translationKey="employees.directory.inviteEmployee" /></button>
         </div>
       </div>
 
@@ -596,59 +582,58 @@ export default function UsersPage() {
         <form onSubmit={handleInvite} className="bg-card rounded-lg border border-border p-4 mb-6 space-y-4">
           <div className="flex items-end gap-4">
             <div className="flex-1">
-              <label className="block text-[13px] font-medium text-foreground mb-1">Email *</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="customFieldsSettings.fieldType.email" /></label>
               <input type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)}
                 className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground" placeholder="colleague@company.com" required />
             </div>
             <div>
-              <label className="block text-[13px] font-medium text-foreground mb-1">Role</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="common.role" /></label>
               <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}
                 className="px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground">
-                <option value="employee">Employee</option>
-                <option value="manager">Manager</option>
-                <option value="hr_admin">HR Admin</option>
-                <option value="org_admin">Org Admin</option>
+                <option value="employee"><LocalizedText translationKey="roles.employee" /></option>
+                <option value="manager"><LocalizedText translationKey="roles.manager" /></option>
+                <option value="hr_admin"><LocalizedText translationKey="roles.hr_admin" /></option>
+                <option value="org_admin"><LocalizedText translationKey="roles.org_admin" /></option>
               </select>
             </div>
             <button type="button" onClick={() => setShowAdvancedInvite(!showAdvancedInvite)}
               className="text-[13px] text-brand-600 hover:underline whitespace-nowrap pb-2">
-              {showAdvancedInvite ? "Less options" : "More options"}
+              {showAdvancedInvite ? translateLabel("interfaceMessages.lessOptions") : translateLabel("interfaceMessages.moreOptions")}
             </button>
             <button type="submit" disabled={inviteUser.isPending}
               className="flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-md text-[13px] font-medium hover:bg-brand-700 disabled:opacity-50">
-              <Mail className="h-4 w-4" /> Send Invite
-            </button>
+              <Mail className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.sendInvite" /></button>
           </div>
           {showAdvancedInvite && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-border">
               <div>
-                <label className="block text-[13px] font-medium text-foreground mb-1">First Name</label>
+                <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="csvImport.table.firstName" /></label>
                 <input type="text" value={inviteFirstName} onChange={(e) => setInviteFirstName(e.target.value)}
                   className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground" placeholder="John" />
               </div>
               <div>
-                <label className="block text-[13px] font-medium text-foreground mb-1">Last Name</label>
+                <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="csvImport.table.lastName" /></label>
                 <input type="text" value={inviteLastName} onChange={(e) => setInviteLastName(e.target.value)}
                   className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground" placeholder="Doe" />
               </div>
               <div>
-                <label className="block text-[13px] font-medium text-foreground mb-1">Designation</label>
+                <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="common.designation" /></label>
                 <input type="text" value={inviteDesignation} onChange={(e) => setInviteDesignation(e.target.value)}
                   className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground" placeholder="Software Engineer" />
               </div>
               <div>
-                <label className="block text-[13px] font-medium text-foreground mb-1">Department</label>
+                <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="common.department" /></label>
                 <select value={inviteDeptId} onChange={(e) => setInviteDeptId(e.target.value)}
                   className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground">
-                  <option value="">Select department</option>
+                  <option value=""><LocalizedText translationKey="interfaceText.selectDepartment" /></option>
                   {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </div>
               <div className="col-span-2">
-                <label className="block text-[13px] font-medium text-foreground mb-1">Reporting Manager</label>
+                <label className="block text-[13px] font-medium text-foreground mb-1"><LocalizedText translationKey="employeeProfile.personal.field.reportingManager" /></label>
                 <select value={inviteManagerId} onChange={(e) => setInviteManagerId(e.target.value)}
                   className="w-full px-3 py-2 border border-border rounded-md text-[13px] bg-card text-foreground">
-                  <option value="">No manager (top level)</option>
+                  <option value=""><LocalizedText translationKey="interfaceText.noManagerTopLevel" /></option>
                   {(allUsersData?.data || []).map((u: any) => (
                     <option key={u.id} value={u.id}>{u.first_name} {u.last_name} — {u.designation || u.role}</option>
                   ))}
@@ -670,14 +655,14 @@ export default function UsersPage() {
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           className="w-full pl-10 pr-4 py-2 border border-border rounded-md text-[13px] bg-card text-foreground"
-          placeholder="Search by name, email, or employee code..."
+          placeholder={translateLabel("interfaceAttributes.searchByNameEmailOrEmployeeCode")}
         />
       </div>
 
       {/* Pending Invitations */}
       {invitations.length > 0 && (
         <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-lg p-4 mb-4">
-          <h3 className="text-[13px] font-semibold text-amber-800 dark:text-amber-200 mb-2 tabular-nums">Pending Invitations ({invitations.length})</h3>
+          <h3 className="text-[13px] font-semibold text-amber-800 dark:text-amber-200 mb-2 tabular-nums"><LocalizedText translationKey="employees.directory.pendingInvitations" />{invitations.length})</h3>
           <div className="space-y-2">
             {invitations.map((inv: any) => (
               <div key={inv.id} className="flex items-center justify-between bg-card rounded-md px-4 py-2 border border-amber-100 dark:border-amber-900/60">
@@ -691,9 +676,8 @@ export default function UsersPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-2 py-1 rounded-md font-medium">Pending</span>
-                  <span className="text-[11px] text-muted-foreground tabular-nums">
-                    Invited {inv.created_at ? new Date(inv.created_at).toLocaleDateString() : ""}
+                  <span className="text-[11px] bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-2 py-1 rounded-md font-medium"><LocalizedText translationKey="common.pending" /></span>
+                  <span className="text-[11px] text-muted-foreground tabular-nums"><LocalizedText translationKey="interfaceText.invited" />{" "}{inv.created_at ? new Date(inv.created_at).toLocaleDateString(getFormattingLocale()) : ""}
                   </span>
                 </div>
               </div>
@@ -707,17 +691,17 @@ export default function UsersPage() {
         <table className="min-w-full">
           <thead className="bg-muted border-b border-border">
             <tr>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Name</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Email</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Role</th>
-              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Status</th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="common.name" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="auth.email" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="common.role" /></th>
+              <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="common.status" /></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {isLoading ? (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-[13px] text-muted-foreground">Loading...</td></tr>
+              <tr><td colSpan={4} className="px-4 py-8 text-center text-[13px] text-muted-foreground"><LocalizedText translationKey="common.loading" /></td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-[13px] text-muted-foreground">No users found</td></tr>
+              <tr><td colSpan={4} className="px-4 py-8 text-center text-[13px] text-muted-foreground"><LocalizedText translationKey="interfaceText.noUsersFound" /></td></tr>
             ) : (
               users.map((u: any) => (
                 <tr key={u.id} className="hover:bg-muted/50 transition-colors">
@@ -738,10 +722,10 @@ export default function UsersPage() {
                         className="text-[11px] border border-border rounded-md px-2 py-1 bg-muted text-foreground capitalize cursor-pointer hover:bg-muted-foreground/10"
                         disabled={updateRoleMut.isPending}
                       >
-                        <option value="employee">Employee</option>
-                        <option value="manager">Manager</option>
-                        <option value="hr_admin">HR Admin</option>
-                        <option value="org_admin">Org Admin</option>
+                        <option value="employee"><LocalizedText translationKey="roles.employee" /></option>
+                        <option value="manager"><LocalizedText translationKey="roles.manager" /></option>
+                        <option value="hr_admin"><LocalizedText translationKey="roles.hr_admin" /></option>
+                        <option value="org_admin"><LocalizedText translationKey="roles.org_admin" /></option>
                       </select>
                     ) : (
                       <span className="text-[11px] bg-muted text-muted-foreground px-2 py-1 rounded-md capitalize">
@@ -753,7 +737,7 @@ export default function UsersPage() {
                     <span className={`text-[11px] px-2 py-1 rounded-md font-medium ${
                       u.status === 1 ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300" : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
                     }`}>
-                      {u.status === 1 ? "Active" : "Inactive"}
+                      {u.status === 1 ? translateLabel("apiKeysCard.status.active") : translateLabel("assetCategories.status.inactive")}
                     </span>
                   </td>
                 </tr>
@@ -765,24 +749,18 @@ export default function UsersPage() {
         {/* Pagination */}
         {meta && meta.total_pages > 1 && (
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-border">
-            <p className="text-[13px] text-muted-foreground tabular-nums">
-              Page {meta.page} of {meta.total_pages} ({meta.total} total)
-            </p>
+            <p className="text-[13px] text-muted-foreground tabular-nums"><LocalizedText translationKey="logDashboard.errors.detail.page" />{" "}{meta.page} of {meta.total_pages} ({meta.total}{" "}<LocalizedText translationKey="feedbackDashboard.total" /></p>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
                 className="px-3 py-1 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted transition-colors"
-              >
-                Previous
-              </button>
+              ><LocalizedText translationKey="kb.previous" /></button>
               <button
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.total_pages}
                 className="px-3 py-1 text-[13px] border border-border rounded-md disabled:opacity-50 hover:bg-muted transition-colors"
-              >
-                Next
-              </button>
+              ><LocalizedText translationKey="kb.next" /></button>
             </div>
           </div>
         )}

@@ -1,3 +1,6 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/api/client";
 import { useEffect, useState } from "react";
@@ -14,6 +17,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageShell } from "@/components/ui/PagePattern";
 
 export default function AttendanceDashboardPage() {
+  const translateLabel = useLocalizedLabels();
   const { t, i18n } = useTranslation();
   // RBAC v1 — gate by permissions, not by role. A user with a custom role
   // granting attendance:view_team / view_all / approve_regularization / manage
@@ -77,11 +81,11 @@ export default function AttendanceDashboardPage() {
   // role assignments live on `user_roles` and aren't part of the primary
   // role string, so this filter scopes by the user's main role only.
   const ROLE_OPTIONS: { value: string; label: string }[] = [
-    { value: "employee", label: "Employee" },
-    { value: "manager", label: "Manager" },
-    { value: "hr_admin", label: "HR Admin" },
-    { value: "org_admin", label: "Org Admin" },
-    { value: "super_admin", label: "Super Admin" },
+    { value: "employee", label: translateLabel("customFieldsSettings.entityType.employee") },
+    { value: "manager", label: translateLabel("employeeProfile.additionalManagers.removeAriaFallback") },
+    { value: "hr_admin", label: translateLabel("employees.directory.roleHrAdmin") },
+    { value: "org_admin", label: translateLabel("employees.directory.roleOrgAdmin") },
+    { value: "super_admin", label: translateLabel("roles.super_admin") },
   ];
 
   const { data: dashboard, isLoading: dashLoading } = useQuery({
@@ -149,8 +153,8 @@ export default function AttendanceDashboardPage() {
   const [detailRecord, setDetailRecord] = useState<any | null>(null);
 
   const fmtMin = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
-  const fmtDate = (v: any) => v ? new Date(v).toLocaleDateString() : "";
-  const fmtTime = (v: any) => v ? new Date(v).toLocaleTimeString() : "";
+  const fmtDate = (v: any) => v ? new Date(v).toLocaleDateString(getFormattingLocale()) : "";
+  const fmtTime = (v: any) => v ? new Date(v).toLocaleTimeString(getFormattingLocale()) : "";
 
   const downloadExcel = (headers: string[], rows: any[][], filename: string, sheetName = "Report") => {
     const data = rows.map((row) => {
@@ -467,7 +471,7 @@ export default function AttendanceDashboardPage() {
             emp.department ?? "",
             emp.location ?? "",
             statusLabel(emp).label,
-            emp.check_in_time ? new Date(emp.check_in_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "",
+            emp.check_in_time ? new Date(emp.check_in_time).toLocaleTimeString(getFormattingLocale(), { hour: "2-digit", minute: "2-digit" }) : "",
             Number(emp.late_minutes) > 0 ? `${emp.late_minutes} min` : "",
           ]);
           downloadExcel(headers, rows, `attendance-${breakdownOpen}-${breakdownDate}.xlsx`, "Attendance");
@@ -709,7 +713,7 @@ export default function AttendanceDashboardPage() {
                             <div className="text-xs text-muted-foreground">{emp.email}</div>
                           </td>
                           <td className="py-3 text-muted-foreground">{emp.department || "—"}</td>
-                          <td className="py-3 text-muted-foreground">{emp.check_in_time ? new Date(emp.check_in_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}</td>
+                          <td className="py-3 text-muted-foreground">{emp.check_in_time ? new Date(emp.check_in_time).toLocaleTimeString(getFormattingLocale(), { hour: "2-digit", minute: "2-digit" }) : "—"}</td>
                           {breakdownOpen === "total" && s && (
                             <td className="py-3">
                               <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${s.color}`}>{s.label}</span>
@@ -817,38 +821,38 @@ export default function AttendanceDashboardPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1">Location</label>
+            <label className="block text-xs font-medium text-muted-foreground mb-1"><LocalizedText translationKey="attendance.location" /></label>
             <select
               value={locationId ?? ""}
               onChange={(e) => { setLocationId(e.target.value ? Number(e.target.value) : undefined); setPage(1); }}
               className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px]"
             >
-              <option value="">All locations</option>
+              <option value=""><LocalizedText translationKey="probation.allLocations" /></option>
               {locations.map((l: any) => (
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1">Role</label>
+            <label className="block text-xs font-medium text-muted-foreground mb-1"><LocalizedText translationKey="common.role" /></label>
             <select
               value={roleFilter}
               onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
               className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px]"
             >
-              <option value="">All roles</option>
+              <option value=""><LocalizedText translationKey="employees.directory.allRoles" /></option>
               {ROLE_OPTIONS.map((r) => (
                 <option key={r.value} value={r.value}>{r.label}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1">Search employee</label>
+            <label className="block text-xs font-medium text-muted-foreground mb-1"><LocalizedText translationKey="leave.dashboard.searchEmployee" /></label>
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Name, email, code"
+              placeholder={translateLabel("interfaceAttributes.nameEmailCode")}
               className="bg-card text-foreground px-3 py-2 border border-border rounded-md text-[13px] w-52"
             />
           </div>
@@ -999,9 +1003,9 @@ export default function AttendanceDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-muted-foreground mb-1">Location</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1"><LocalizedText translationKey="attendance.location" /></label>
                   <select value={exportLoc} onChange={(e) => setExportLoc(e.target.value)} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-md text-[13px]">
-                    <option value="">All locations</option>
+                    <option value=""><LocalizedText translationKey="probation.allLocations" /></option>
                     {locations.map((l: any) => <option key={l.id} value={l.id}>{l.name}</option>)}
                   </select>
                 </div>
@@ -1065,7 +1069,7 @@ export default function AttendanceDashboardPage() {
               <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t('attendance.tableWorked')}</th>
               <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t('common.status')}</th>
               <th className="text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">{t('attendance.late')}</th>
-              <th className="text-right text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5">Details</th>
+              <th className="text-right text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-4 py-2.5"><LocalizedText translationKey="attendance.my.colDetails" /></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -1143,7 +1147,7 @@ function sourceMeta(source: string): { label: string; Icon: typeof Fingerprint; 
 
 function fmtPunchTime(iso: string): string {
   try {
-    return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return new Date(iso).toLocaleTimeString(getFormattingLocale(), { hour: "2-digit", minute: "2-digit" });
   } catch {
     return iso;
   }
@@ -1158,6 +1162,7 @@ function RecordRow({
   t: (k: string, opts?: any) => string;
   onView: () => void;
 }) {
+  const translateLabel = useLocalizedLabels();
   const [expanded, setExpanded] = useState(false);
   return (
     <>
@@ -1167,8 +1172,8 @@ function RecordRow({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className="inline-flex items-center justify-center p-1.5 rounded-md text-muted-foreground hover:bg-muted"
-          aria-label={expanded ? "Collapse timeline" : "Expand timeline"}
-          title={expanded ? "Hide timeline" : "Show timeline"}
+          aria-label={expanded ? translateLabel("accessibleActions.collapseTimeline") : translateLabel("accessibleActions.expandTimeline")}
+          title={expanded ? translateLabel("accessibleActions.hideTimeline") : translateLabel("accessibleActions.showTimeline")}
           aria-expanded={expanded}
         >
           {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1186,9 +1191,9 @@ function RecordRow({
         </div>
       </td>
       <td className="px-4 py-2.5 text-[13px] text-muted-foreground">{r.department_name || "-"}</td>
-      <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.date ? new Date(r.date).toLocaleDateString() : "-"}</td>
-      <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_in ? new Date(r.check_in).toLocaleTimeString() : "-"}</td>
-      <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_out ? new Date(r.check_out).toLocaleTimeString() : "-"}</td>
+      <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.date ? new Date(r.date).toLocaleDateString(getFormattingLocale()) : "-"}</td>
+      <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_in ? new Date(r.check_in).toLocaleTimeString(getFormattingLocale()) : "-"}</td>
+      <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">{r.check_out ? new Date(r.check_out).toLocaleTimeString(getFormattingLocale()) : "-"}</td>
       <td className="px-4 py-2.5 text-[13px] tabular-nums text-muted-foreground">
         {(() => {
           // #1949 — `worked_minutes` is only filled at check-out, so for
@@ -1212,16 +1217,14 @@ function RecordRow({
             if (ageMinutes > ACTIVE_HOURS * 60) {
               return (
                 <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  Missed check-out
-                </span>
+                  <AlertTriangle className="h-3.5 w-3.5" /><LocalizedText translationKey="attendance.grid.legend.missed" /></span>
               );
             }
             const live = Math.max(0, Math.floor(ageMinutes));
             return (
               <span className="inline-flex items-center gap-1">
                 {`${Math.floor(live / 60)}h ${live % 60}m`}
-                <span className="text-[10px] text-muted-foreground">(so far)</span>
+                <span className="text-[10px] text-muted-foreground"><LocalizedText translationKey="interfaceText.soFar" /></span>
               </span>
             );
           }
@@ -1288,8 +1291,8 @@ function RecordRow({
           type="button"
           onClick={onView}
           className="inline-flex items-center justify-center p-1.5 rounded-md text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition-colors"
-          aria-label="View attendance details"
-          title="View details"
+          aria-label={translateLabel("attendance.my.viewDetailsAria")}
+          title={translateLabel("myFeedback.actions.viewDetails")}
         >
           <Eye className="w-4 h-4" />
         </button>
@@ -1301,6 +1304,7 @@ function RecordRow({
 }
 
 function InlinePunchTimelineRow({ recordId, colSpan }: { recordId: number; colSpan: number }) {
+  const translateLabel = useLocalizedLabels();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["attendance-punches", recordId],
     queryFn: () =>
@@ -1312,12 +1316,11 @@ function InlinePunchTimelineRow({ recordId, colSpan }: { recordId: number; colSp
       <td colSpan={colSpan} className="px-4 py-3">
         {isLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading timeline…
-          </div>
+            <Loader2 className="w-4 h-4 animate-spin" />{" "}<LocalizedText translationKey="attendance.my.loadingTimeline" /></div>
         ) : isError ? (
-          <p className="text-sm text-red-600 dark:text-red-400">Could not load timeline for this record.</p>
+          <p className="text-sm text-red-600 dark:text-red-400"><LocalizedText translationKey="attendance.my.timelineError" /></p>
         ) : !data?.punches?.length ? (
-          <p className="text-sm text-muted-foreground">No punch history for this day.</p>
+          <p className="text-sm text-muted-foreground"><LocalizedText translationKey="attendance.my.noPunches" /></p>
         ) : (
           <ol className="space-y-2">
             {(data.punches as PunchRow[]).map((p, idx, arr) => {
@@ -1346,8 +1349,8 @@ function InlinePunchTimelineRow({ recordId, colSpan }: { recordId: number; colSp
                     </span>
                   )}
                   {p.device_identifier && (
-                    <span className="text-xs text-muted-foreground" title="Device identifier">
-                      <span className="text-muted-foreground">via</span> {p.device_identifier}
+                    <span className="text-xs text-muted-foreground" title={translateLabel("attendance.my.deviceIdentifier")}>
+                      <span className="text-muted-foreground"><LocalizedText translationKey="attendance.my.via" /></span> {p.device_identifier}
                     </span>
                   )}
                 </li>
@@ -1369,6 +1372,7 @@ function AttendanceDetailModal({
   onClose: () => void;
   t: (k: string, opts?: any) => string;
 }) {
+  const translateLabel = useLocalizedLabels();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["attendance-punches", r.id],
     queryFn: () =>
@@ -1418,18 +1422,18 @@ function AttendanceDetailModal({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Attendance details</h3>
+            <h3 className="text-base font-semibold text-foreground"><LocalizedText translationKey="attendance.my.detailsTitle" /></h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               {r.first_name} {r.last_name}
               {r.emp_code ? ` · ${r.emp_code}` : ""}
-              {r.date ? ` · ${new Date(r.date).toLocaleDateString()}` : ""}
+              {r.date ? ` · ${new Date(r.date).toLocaleDateString(getFormattingLocale())}` : ""}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="text-muted-foreground hover:text-muted-foreground p-1 rounded"
-            aria-label="Close"
+            aria-label={translateLabel("assetBulkUpload.actions.close")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -1444,11 +1448,11 @@ function AttendanceDetailModal({
             </div>
             <div>
               <p className="text-xs uppercase text-muted-foreground">{t('attendance.checkIn')}</p>
-              <p className="text-foreground mt-0.5">{r.check_in ? new Date(r.check_in).toLocaleTimeString() : "-"}</p>
+              <p className="text-foreground mt-0.5">{r.check_in ? new Date(r.check_in).toLocaleTimeString(getFormattingLocale()) : "-"}</p>
             </div>
             <div>
               <p className="text-xs uppercase text-muted-foreground">{t('attendance.checkOut')}</p>
-              <p className="text-foreground mt-0.5">{r.check_out ? new Date(r.check_out).toLocaleTimeString() : "-"}</p>
+              <p className="text-foreground mt-0.5">{r.check_out ? new Date(r.check_out).toLocaleTimeString(getFormattingLocale()) : "-"}</p>
             </div>
             <div>
               <p className="text-xs uppercase text-muted-foreground">{t('attendance.tableWorked')}</p>
@@ -1472,15 +1476,14 @@ function AttendanceDetailModal({
 
           {/* Timeline */}
           <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase mb-3">Punch timeline</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase mb-3"><LocalizedText translationKey="attendance.my.punchTimeline" /></p>
             {isLoading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin" /> Loading timeline…
-              </div>
+                <Loader2 className="w-4 h-4 animate-spin" />{" "}<LocalizedText translationKey="attendance.my.loadingTimeline" /></div>
             ) : isError ? (
-              <p className="text-sm text-red-600 dark:text-red-400">Could not load timeline for this record.</p>
+              <p className="text-sm text-red-600 dark:text-red-400"><LocalizedText translationKey="attendance.my.timelineError" /></p>
             ) : !data?.punches?.length ? (
-              <p className="text-sm text-muted-foreground">No punch history for this day.</p>
+              <p className="text-sm text-muted-foreground"><LocalizedText translationKey="attendance.my.noPunches" /></p>
             ) : (
               <ol className="space-y-2">
                 {(data.punches as PunchRow[]).map((p, idx, arr) => {
@@ -1509,8 +1512,8 @@ function AttendanceDetailModal({
                         </span>
                       )}
                       {p.device_identifier && (
-                        <span className="text-xs text-muted-foreground" title="Device identifier">
-                          <span className="text-muted-foreground">via</span> {p.device_identifier}
+                        <span className="text-xs text-muted-foreground" title={translateLabel("attendance.my.deviceIdentifier")}>
+                          <span className="text-muted-foreground"><LocalizedText translationKey="attendance.my.via" /></span> {p.device_identifier}
                         </span>
                       )}
                     </li>
@@ -1526,9 +1529,7 @@ function AttendanceDetailModal({
             type="button"
             onClick={onClose}
             className="px-4 py-2 text-[13px] border border-border rounded-md hover:bg-muted transition-colors"
-          >
-            Close
-          </button>
+          ><LocalizedText translationKey="common.close" /></button>
         </div>
       </div>
     </div>

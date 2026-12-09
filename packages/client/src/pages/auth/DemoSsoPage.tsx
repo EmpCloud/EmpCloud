@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -25,6 +26,7 @@ function exchangeKey() {
 }
 
 export default function DemoSsoPage() {
+  const { t } = useTranslation();
   captureHandoffKey();
   const navigate = useNavigate();
   const existingUser = useAuthStore((state) => state.user);
@@ -37,7 +39,7 @@ export default function DemoSsoPage() {
     if (!confirmed) return;
     let current = true;
     if (!handoffKey) {
-      setError("This demo link is invalid. Please launch the demo again.");
+      setError("demoSso.invalid");
       return;
     }
     exchangeKey().then((result) => {
@@ -59,7 +61,7 @@ export default function DemoSsoPage() {
     }).catch(() => {
       if (current) {
         handoffKey = "";
-        setError("This demo link has expired or was already used. Please launch the demo again.");
+        setError("demoSso.expired");
       }
     });
     return () => { current = false; };
@@ -68,18 +70,18 @@ export default function DemoSsoPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <section className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-sm">
-        <h1 className="text-xl font-semibold text-foreground">EmpCloud demo</h1>
+        <h1 className="text-xl font-semibold text-foreground">{t("demoSso.title")}</h1>
         {error ? (
-          <><p role="alert" className="mt-3 text-sm text-red-600">{error}</p><Link className="mt-4 inline-block text-sm text-brand-600 underline" to="/login">Go to sign in</Link></>
+          <><p role="alert" className="mt-3 text-sm text-red-600">{t(error)}</p><Link className="mt-4 inline-block text-sm text-brand-600 underline" to="/login">{t("demoSso.signIn")}</Link></>
         ) : !confirmed ? (
           <>
-            <p className="mt-3 text-sm text-muted-foreground">You are signed in as {existingUser?.email}. Continue to switch to the shared demo account?</p>
+            <p className="mt-3 text-sm text-muted-foreground">{t("demoSso.switchAccount", { email: existingUser?.email })}</p>
             <div className="mt-5 flex gap-3">
-              <button type="button" onClick={() => setConfirmed(true)} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">Continue to demo</button>
-              <Link to="/" onClick={() => { handoffKey = ""; exchange = undefined; }} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground">Cancel</Link>
+              <button type="button" onClick={() => setConfirmed(true)} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">{t("demoSso.continue")}</button>
+              <Link to="/" onClick={() => { handoffKey = ""; exchange = undefined; }} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground">{t("common.cancel")}</Link>
             </div>
           </>
-        ) : <p role="status" className="mt-3 text-sm text-muted-foreground">Signing in to the demo?</p>}
+        ) : <p role="status" className="mt-3 text-sm text-muted-foreground">{t("demoSso.signingIn")}</p>}
       </section>
     </main>
   );

@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, Link } from "react-router-dom";
@@ -201,7 +202,7 @@ export default function ReportDetailPage() {
                       </div>
                       <p className="text-[13px] text-foreground">{u.content}</p>
                       <p className="text-[11px] tabular-nums text-muted-foreground mt-1">
-                        {u.created_by_name || t("reportDetail.timeline.systemAuthor")} &middot; {new Date(u.created_at).toLocaleString()}
+                        {u.created_by_name || t("reportDetail.timeline.systemAuthor")} &middot; {new Date(u.created_at).toLocaleString(getFormattingLocale())}
                       </p>
                     </div>
                   </div>
@@ -262,7 +263,7 @@ export default function ReportDetailPage() {
             <div className="flex items-center gap-2 text-[13px]">
               <Clock className="h-4 w-4 text-muted-foreground" />
               <span className="text-muted-foreground">{t("reportDetail.info.submittedLabel")}</span>
-              <span className="text-foreground">{new Date(data.created_at).toLocaleDateString()}</span>
+              <span className="text-foreground">{new Date(data.created_at).toLocaleDateString(getFormattingLocale())}</span>
             </div>
             {data.investigator_name && (
               <div className="flex items-center gap-2 text-[13px]">
@@ -282,7 +283,7 @@ export default function ReportDetailPage() {
               <div className="flex items-center gap-2 text-[13px]">
                 <CheckCircle className="h-4 w-4 text-green-500" />
                 <span className="text-muted-foreground">{t("reportDetail.info.resolvedLabel")}</span>
-                <span className="text-foreground">{new Date(data.resolved_at).toLocaleDateString()}</span>
+                <span className="text-foreground">{new Date(data.resolved_at).toLocaleDateString(getFormattingLocale())}</span>
               </div>
             )}
             {data.resolution && (

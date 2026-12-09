@@ -334,7 +334,7 @@ function ProviderCard({
               <h3 className="font-semibold text-foreground">{provider.name}</h3>
               <StatusBadge status={cardStatus} />
             </div>
-            <p className="text-sm text-muted-foreground">{provider.description}</p>
+            <p className="text-sm text-muted-foreground">{t(`dynamicText.${({ anthropic: "providerClaude", openai: "providerOpenai", gemini: "providerGemini", deepseek: "providerDeepseek", groq: "providerGroq", ollama: "providerOllama", "openai-compatible": "providerCompatible" } as Record<string, string>)[provider.id]}`, { defaultValue: provider.description })}</p>
           </div>
         </div>
         <ChevronDown

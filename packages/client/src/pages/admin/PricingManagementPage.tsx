@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -71,7 +72,7 @@ function formatPrice(amount: number, currency: string): string {
   // Amount is in smallest unit (paise / cents / pence).
   const major = amount / 100;
   const sym: Record<string, string> = { INR: "₹", USD: "$", GBP: "£", EUR: "€" };
-  return `${sym[currency] || currency} ${major.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${sym[currency] || currency} ${major.toLocaleString(getFormattingLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export default function PricingManagementPage() {

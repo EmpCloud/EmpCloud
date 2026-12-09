@@ -1,3 +1,5 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -359,14 +361,14 @@ function ResolutionChart({ value }: { value: number }) {
       </svg>
       <div className="absolute right-[25%] top-0 rounded-md border border-border bg-card px-2 py-1 text-[9px] leading-tight text-muted-foreground shadow-sm">
         <span className="block font-semibold text-foreground">{tooltipValue}h</span>
-        <span>current average</span>
+        <span><LocalizedText translationKey="interfaceText.currentAverage" /></span>
       </div>
       <div className="absolute inset-x-0 bottom-0 flex justify-between text-[9px] text-muted-foreground">
-        <span>Day 1</span>
-        <span>Day 7</span>
-        <span>Day 14</span>
-        <span>Day 21</span>
-        <span>Day 30</span>
+        <span><LocalizedText translationKey="interfaceText.day1" /></span>
+        <span><LocalizedText translationKey="interfaceText.day7" /></span>
+        <span><LocalizedText translationKey="interfaceText.day14" /></span>
+        <span><LocalizedText translationKey="interfaceText.day21" /></span>
+        <span><LocalizedText translationKey="interfaceText.day30" /></span>
       </div>
     </div>
   );
@@ -535,7 +537,7 @@ export default function HelpdeskDashboardPage() {
   const formatTicketDate = (date: string) => {
     const parsed = new Date(date);
     if (Number.isNaN(parsed.getTime())) return date;
-    return new Intl.DateTimeFormat("en-GB", {
+    return new Intl.DateTimeFormat(getFormattingLocale(), {
       day: "2-digit",
       month: "short",
       year: "numeric",

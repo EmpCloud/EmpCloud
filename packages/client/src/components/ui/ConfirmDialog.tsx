@@ -1,3 +1,4 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
 // =============================================================================
 // EMP CLOUD — Confirmation Dialog (replaces window.confirm)
 // =============================================================================
@@ -57,13 +58,14 @@ export default function ConfirmDialog({
   open,
   title,
   description,
-  confirmText = "Confirm",
-  cancelText = "Cancel",
+  confirmText,
+  cancelText,
   variant = "info",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const translateLabel = useLocalizedLabels();
   const style = VARIANT_STYLES[variant];
   const Icon = style.icon;
 
@@ -96,7 +98,7 @@ export default function ConfirmDialog({
               disabled={loading}
               className="min-h-10 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
             >
-              {cancelText}
+              {cancelText ?? translateLabel("common.cancel")}
             </button>
             <button
               type="button"
@@ -104,7 +106,7 @@ export default function ConfirmDialog({
               disabled={loading}
               className={`min-h-10 rounded-lg px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 ${style.button}`}
             >
-              {loading ? "Working…" : confirmText}
+              {loading ? translateLabel("assetDetail.confirm.working") : (confirmText ?? translateLabel("common.confirm"))}
             </button>
           </div>
         </Dialog.Content>

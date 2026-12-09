@@ -368,6 +368,7 @@ function TelegramReportSection({
       showToast(
         "success",
         t("attendanceSettings.telegramTestSent", {
+            date: res.date, sent: res.sent, chats: res.chats, present: res.present, absent: res.absent, total: res.total,
           defaultValue: `Report for ${res.date} sent to ${res.sent}/${res.chats} chat(s) — ${res.present} present, ${res.absent} absent of ${res.total}.`,
         }),
       );

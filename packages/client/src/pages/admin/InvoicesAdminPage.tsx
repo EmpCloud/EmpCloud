@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -563,12 +564,9 @@ export default function InvoicesAdminPage() {
       {/* Mark Paid Modal */}
       {payTarget && (
         <Modal title={t("invoicesAdmin.markPaid.title")} onClose={() => (markPaid.isPending ? null : setPayTarget(null))}>
-          <p className="text-sm text-muted-foreground mb-3">
-            Records a payment for the full outstanding amount{" "}
-            <strong>{fmtMoney(Number(payTarget.amount_due), payTarget.currency, locale)}</strong> against{" "}
-            <strong>{payTarget.invoice_number}</strong>. emp-billing will flip the status to paid
-            and notify the customer (if email is configured).
-          </p>
+          <p className="text-sm text-muted-foreground mb-3"><LocalizedText translationKey="interfaceText.recordsAPaymentForTheFullOutstandingAmount" />{" "}
+            <strong>{fmtMoney(Number(payTarget.amount_due), payTarget.currency, locale)}</strong>{" "}<LocalizedText translationKey="interfaceText.against" />{" "}
+            <strong>{payTarget.invoice_number}</strong><LocalizedText translationKey="interfaceText.empBillingWillFlipTheStatusToPaid" /></p>
           <Field label={t("invoicesAdmin.markPaid.methodLabel")}>
             <select
               value={payMethod}

@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 // =============================================================================
 // EMP CLOUD — Messages (Chat) Page
 // =============================================================================
@@ -115,7 +116,7 @@ function ConversationRow({
           {conv.last_message_at && (
             <span
               className="flex-shrink-0 text-[11px] tabular-nums text-muted-foreground"
-              title={new Date(conv.last_message_at).toLocaleString()}
+              title={new Date(conv.last_message_at).toLocaleString(getFormattingLocale())}
             >
               {relativeTime(conv.last_message_at)}
             </span>
@@ -521,7 +522,7 @@ export default function MessagesPage() {
                         </span>
                         <span
                           className="flex-shrink-0 text-[10px] tabular-nums text-muted-foreground"
-                          title={new Date(hit.created_at).toLocaleString()}
+                          title={new Date(hit.created_at).toLocaleString(getFormattingLocale())}
                         >
                           {relativeTime(hit.created_at)}
                         </span>

@@ -1,3 +1,6 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -100,6 +103,7 @@ function parseUploadedFile(file: File): Promise<any[]> {
 // ---------------------------------------------------------------------------
 
 export default function EmployeeDirectoryPage() {
+  const translateLabel = useLocalizedLabels();
   const { t } = useTranslation();
   const tx = (k: string, opts?: Record<string, unknown>) =>
     t(`employees.directory.${k}`, opts ?? {});
@@ -232,7 +236,7 @@ export default function EmployeeDirectoryPage() {
     onSuccess: (result: { status?: "invited" | "resent" }) => {
       showToast(
         "success",
-        result?.status === "resent" ? "Invitation resent." : "Invitation sent.",
+        result?.status === "resent" ? translateLabel("interfaceMessages.invitationResent") : translateLabel("interfaceMessages.invitationSent"),
       );
       qc.invalidateQueries({ queryKey: ["pending-invitations"] });
     },
@@ -264,7 +268,7 @@ export default function EmployeeDirectoryPage() {
     mutationFn: (invitationId: number) =>
       api.post(`/users/invitations/${invitationId}/resend`).then((r) => r.data.data),
     onSuccess: (_data, _id) => {
-      showToast("success", "Invitation resent.");
+      showToast("success", translateLabel("interfaceMessages.invitationResent"));
       qc.invalidateQueries({ queryKey: ["pending-invitations"] });
     },
     onError: (err: any) => {
@@ -475,7 +479,7 @@ export default function EmployeeDirectoryPage() {
       // inviting via :id/invite avoids any chance of accidental rename.
       if (existingUserMatch) {
         await api.post(`/users/${existingUserMatch.id}/invite`);
-        showToast("success", "Invitation resent.");
+        showToast("success", translateLabel("interfaceMessages.invitationResent"));
       } else {
         // Fresh-email path: existing /users/invite endpoint, now also
         // carrying first/last name so the welcome email greets the
@@ -486,7 +490,7 @@ export default function EmployeeDirectoryPage() {
           first_name: inviteFirstName || undefined,
           last_name: inviteLastName || undefined,
         });
-        showToast("success", "Invitation sent.");
+        showToast("success", translateLabel("interfaceMessages.invitationSent"));
       }
       setInviteEmail("");
       setInviteRole("employee");
@@ -629,13 +633,13 @@ export default function EmployeeDirectoryPage() {
               <div>
                 <h3 className="text-lg font-semibold text-foreground">
                   {bulkInviteIncludeActivated
-                    ? "Invite all employees"
-                    : "Invite all unactivated employees"}
+                    ? translateLabel("interfaceMessages.inviteAllEmployees")
+                    : translateLabel("interfaceMessages.inviteAllUnactivatedEmployees")}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {bulkInviteIncludeActivated
-                    ? "This sends a fresh invitation email to every active employee in the directory — including users who have already set a password. When they click the link, their existing password will be overwritten with the new one they pick."
-                    : "This sends an invitation email to every active employee in the directory who hasn't set a password yet. Anyone with a pending invitation is skipped."}
+                    ? translateLabel("interfaceMessages.thisSendsAFreshInvitationEmailToEvery")
+                    : translateLabel("interfaceMessages.thisSendsAnInvitationEmailToEveryActive")}
                 </p>
               </div>
             </div>
@@ -652,18 +656,14 @@ export default function EmployeeDirectoryPage() {
                 className="mt-0.5 h-4 w-4 rounded border-border text-brand-600 dark:text-brand-400 focus:ring-brand-500"
               />
               <div className="text-xs text-muted-foreground">
-                <span className="font-medium">Also re-invite already-activated employees</span>
-                <p className="text-muted-foreground mt-0.5">
-                  Existing users will receive a fresh link. Clicking it resets their current password.
-                </p>
+                <span className="font-medium"><LocalizedText translationKey="interfaceText.alsoReInviteAlreadyActivatedEmployees" /></span>
+                <p className="text-muted-foreground mt-0.5"><LocalizedText translationKey="interfaceText.existingUsersWillReceiveAFreshLinkClicking" /></p>
               </div>
             </label>
 
             {bulkInviteIncludeActivated && (
               <div className="mb-2 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-                <strong>Heads-up:</strong> every active employee will receive a fresh invitation email.
-                Their current password will be overwritten when they click the link.
-              </div>
+                <strong><LocalizedText translationKey="interfaceText.headsUp" /></strong>{" "}<LocalizedText translationKey="interfaceText.everyActiveEmployeeWillReceiveAFreshInvitation" /></div>
             )}
 
             <div className="flex justify-end gap-2 pt-2">
@@ -672,9 +672,7 @@ export default function EmployeeDirectoryPage() {
                 onClick={() => setShowBulkInviteConfirm(false)}
                 disabled={bulkInvite.isPending}
                 className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              ><LocalizedText translationKey="kb.cancel" /></button>
               <button
                 type="button"
                 onClick={() => bulkInvite.mutate(bulkInviteIncludeActivated)}
@@ -682,7 +680,7 @@ export default function EmployeeDirectoryPage() {
                 className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {bulkInvite.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                {bulkInvite.isPending ? "Inviting..." : "Send Invitations"}
+                {bulkInvite.isPending ? translateLabel("interfaceMessages.inviting") : translateLabel("interfaceMessages.sendInvitations")}
               </button>
             </div>
           </div>
@@ -705,7 +703,7 @@ export default function EmployeeDirectoryPage() {
         >
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-4">
-              <label className="block text-sm font-medium text-muted-foreground mb-1">Email *</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="customFieldsSettings.fieldType.email" /></label>
               <input
                 type="email"
                 value={inviteEmail}
@@ -716,7 +714,7 @@ export default function EmployeeDirectoryPage() {
               />
             </div>
             <div className="md:col-span-3">
-              <label className="block text-sm font-medium text-muted-foreground mb-1">First Name</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="csvImport.table.firstName" /></label>
               <input
                 type="text"
                 value={inviteFirstName}
@@ -727,7 +725,7 @@ export default function EmployeeDirectoryPage() {
               />
             </div>
             <div className="md:col-span-3">
-              <label className="block text-sm font-medium text-muted-foreground mb-1">Last Name</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="csvImport.table.lastName" /></label>
               <input
                 type="text"
                 value={inviteLastName}
@@ -738,17 +736,17 @@ export default function EmployeeDirectoryPage() {
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-muted-foreground mb-1">Role</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="common.role" /></label>
               <select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value)}
                 disabled={!!existingUserMatch}
                 className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed"
               >
-                <option value="employee">Employee</option>
-                <option value="manager">Manager</option>
-                <option value="hr_admin">HR Admin</option>
-                <option value="org_admin">Org Admin</option>
+                <option value="employee"><LocalizedText translationKey="roles.employee" /></option>
+                <option value="manager"><LocalizedText translationKey="roles.manager" /></option>
+                <option value="hr_admin"><LocalizedText translationKey="roles.hr_admin" /></option>
+                <option value="org_admin"><LocalizedText translationKey="roles.org_admin" /></option>
               </select>
             </div>
           </div>
@@ -756,9 +754,7 @@ export default function EmployeeDirectoryPage() {
               fields just locked. Without this the disabled inputs feel
               like a glitch to anyone seeing it for the first time. */}
           {existingUserMatch && (
-            <p className="text-xs text-muted-foreground">
-              Existing employee detected — name and role are locked. Submitting will resend their invitation.
-            </p>
+            <p className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.existingEmployeeDetectedNameAndRoleAreLocked" /></p>
           )}
           <div className="flex items-center gap-2">
             <button
@@ -768,10 +764,10 @@ export default function EmployeeDirectoryPage() {
             >
               <Mail className="h-4 w-4" />
               {inviteUser.isPending
-                ? "Sending..."
+                ? translateLabel("ticketDetail.sending")
                 : existingUserMatch
-                  ? "Resend Invite"
-                  : "Send Invite"}
+                  ? translateLabel("interfaceMessages.resendInvite")
+                  : translateLabel("interfaceText.sendInvite")}
             </button>
             <button
               type="button"
@@ -783,9 +779,7 @@ export default function EmployeeDirectoryPage() {
                 setExistingUserMatch(null);
               }}
               className="text-sm text-muted-foreground hover:text-foreground"
-            >
-              Cancel
-            </button>
+            ><LocalizedText translationKey="kb.cancel" /></button>
           </div>
           {inviteError && <p className="text-sm text-red-600 dark:text-red-400">{inviteError}</p>}
         </form>
@@ -808,12 +802,9 @@ export default function EmployeeDirectoryPage() {
                   <Mail className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground">
-                    Pending Invitations
-                  </h3>
+                  <h3 className="text-lg font-semibold text-foreground"><LocalizedText translationKey="employees.directory.pendingInvitations" /></h3>
                   <p className="text-xs text-muted-foreground">
-                    {invitations.length} invitation{invitations.length === 1 ? "" : "s"} waiting to be accepted
-                  </p>
+                    {invitations.length}{" "}<LocalizedText translationKey="interfaceText.invitation" />{invitations.length === 1 ? "" : "s"}{" "}<LocalizedText translationKey="interfaceText.waitingToBeAccepted" /></p>
                 </div>
               </div>
               <button
@@ -827,9 +818,7 @@ export default function EmployeeDirectoryPage() {
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               {invitations.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-8 text-center">
-                  No pending invitations.
-                </p>
+                <p className="text-sm text-muted-foreground py-8 text-center"><LocalizedText translationKey="interfaceText.noPendingInvitations" /></p>
               ) : (
                 <div className="space-y-2">
                   {invitations.map((inv: any) => (
@@ -851,12 +840,9 @@ export default function EmployeeDirectoryPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-2 py-1 rounded-full font-medium">
-                          Pending
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          Invited{" "}
-                          {inv.created_at ? new Date(inv.created_at).toLocaleDateString() : ""}
+                        <span className="text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-2 py-1 rounded-full font-medium"><LocalizedText translationKey="common.pending" /></span>
+                        <span className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.invited" />{" "}
+                          {inv.created_at ? new Date(inv.created_at).toLocaleDateString(getFormattingLocale()) : ""}
                         </span>
                         <button
                           type="button"
@@ -864,16 +850,14 @@ export default function EmployeeDirectoryPage() {
                           disabled={
                             resendInvitation.isPending && resendInvitation.variables === inv.id
                           }
-                          title="Rotate token and re-send invitation email"
+                          title={translateLabel("interfaceAttributes.rotateTokenAndReSendInvitationEmail")}
                           className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-card px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:hover:bg-amber-950/40 disabled:opacity-50"
                         >
                           {resendInvitation.isPending && resendInvitation.variables === inv.id ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
                           ) : (
                             <Send className="h-3 w-3" />
-                          )}
-                          Resend
-                        </button>
+                          )}<LocalizedText translationKey="interfaceText.resend" /></button>
                         <button
                           type="button"
                           onClick={() => setCancelInviteTarget({ id: inv.id, email: inv.email })}
@@ -887,9 +871,7 @@ export default function EmployeeDirectoryPage() {
                             <Loader2 className="h-3 w-3 animate-spin" />
                           ) : (
                             <Trash2 className="h-3 w-3" />
-                          )}
-                          Delete
-                        </button>
+                          )}<LocalizedText translationKey="kb.delete" /></button>
                       </div>
                     </div>
                   ))}
@@ -902,9 +884,7 @@ export default function EmployeeDirectoryPage() {
                 type="button"
                 onClick={() => setShowPendingInvitations(false)}
                 className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
-              >
-                Close
-              </button>
+              ><LocalizedText translationKey="common.close" /></button>
             </div>
           </div>
         </div>
@@ -917,8 +897,8 @@ export default function EmployeeDirectoryPage() {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>
-                <h3 className="text-lg font-semibold text-foreground">Bulk Update Preview</h3>
-                <p className="text-xs text-muted-foreground">{uploadRows.length} rows parsed from file</p>
+                <h3 className="text-lg font-semibold text-foreground"><LocalizedText translationKey="interfaceText.bulkUpdatePreview" /></h3>
+                <p className="text-xs text-muted-foreground">{uploadRows.length}{" "}<LocalizedText translationKey="interfaceText.rowsParsedFromFile" /></p>
               </div>
               <button onClick={() => { setShowUpload(false); setUploadRows([]); setUploadResult(null); }} className="text-muted-foreground hover:text-muted-foreground">
                 <X className="h-5 w-5" />
@@ -931,8 +911,7 @@ export default function EmployeeDirectoryPage() {
                 <div className="flex items-center gap-2">
                   {uploadResult.errors > 0 ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                   <span className="font-medium">
-                    {uploadResult.updated} updated, {uploadResult.unchanged} unchanged, {uploadResult.errors} errors
-                  </span>
+                    {uploadResult.updated}{" "}<LocalizedText translationKey="assetDetail.action.updated" />{" "}{uploadResult.unchanged}{" "}<LocalizedText translationKey="interfaceText.unchanged" />{" "}{uploadResult.errors}{" "}<LocalizedText translationKey="logDashboard.tabs.errors" /></span>
                 </div>
               </div>
             )}
@@ -990,15 +969,13 @@ export default function EmployeeDirectoryPage() {
 
             {/* Footer */}
             <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-muted rounded-b-2xl">
-              <p className="text-xs text-muted-foreground">
-                Edit the exported CSV, change values, and upload. The ID column identifies each employee.
-              </p>
+              <p className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.editTheExportedCsvChangeValuesAndUpload" /></p>
               <div className="flex gap-3">
                 <button
                   onClick={() => { setShowUpload(false); setUploadRows([]); setUploadResult(null); }}
                   className="px-4 py-2 text-sm font-medium text-muted-foreground border border-border rounded-lg hover:bg-muted"
                 >
-                  {uploadResult ? "Close" : "Cancel"}
+                  {uploadResult ? translateLabel("assetBulkUpload.actions.close") : translateLabel("assetBulkUpload.actions.cancel")}
                 </button>
                 {!uploadResult && (
                   <button
@@ -1006,7 +983,7 @@ export default function EmployeeDirectoryPage() {
                     disabled={bulkUpdate.isPending || uploadRows.length === 0}
                     className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 disabled:opacity-50"
                   >
-                    {bulkUpdate.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Updating...</> : <><Upload className="h-4 w-4" /> Apply Updates</>}
+                    {bulkUpdate.isPending ? <><Loader2 className="h-4 w-4 animate-spin" />{" "}<LocalizedText translationKey="kb.updating" /></> : <><Upload className="h-4 w-4" />{" "}<LocalizedText translationKey="interfaceText.applyUpdates" /></>}
                   </button>
                 )}
               </div>
@@ -1100,7 +1077,7 @@ export default function EmployeeDirectoryPage() {
               <option value="hr_admin">{tx("roleHrAdmin")}</option>
               <option value="org_admin">{tx("roleOrgAdmin")}</option>
             </select>
-            <div className="flex flex-wrap items-center gap-2" aria-label="Directory actions">
+            <div className="flex flex-wrap items-center gap-2" aria-label={translateLabel("interfaceAttributes.directoryActions")}>
               <button
                 type="button"
                 onClick={handleDownload}
@@ -1485,7 +1462,7 @@ export default function EmployeeDirectoryPage() {
                         onClick={() => setOpenCardMenu((current) => current?.id === employee.id && current?.anchor === "header" ? null : { id: employee.id, anchor: "header" })}
                         aria-haspopup="menu"
                         aria-expanded={openCardMenu?.id === employee.id && openCardMenu?.anchor === "header"}
-                        aria-label={`More actions for ${employee.first_name} ${employee.last_name}`}
+                        aria-label={translateLabel("dynamicText.moreActions", { name: `${employee.first_name} ${employee.last_name}` })}
                         className="absolute right-2 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-muted hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:text-slate-100"
                       >
                         <MoreVertical aria-hidden="true" className="h-3.5 w-3.5" />
@@ -1575,7 +1552,7 @@ export default function EmployeeDirectoryPage() {
                         aria-haspopup="menu"
                         aria-expanded={openCardMenu?.id === employee.id && openCardMenu?.anchor === "footer"}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-muted hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:text-slate-100"
-                        aria-label={`More actions for ${employee.first_name} ${employee.last_name}`}
+                        aria-label={translateLabel("dynamicText.moreActions", { name: `${employee.first_name} ${employee.last_name}` })}
                       >
                         <MoreVertical aria-hidden="true" className="h-3.5 w-3.5" />
                       </button>
@@ -1608,9 +1585,9 @@ export default function EmployeeDirectoryPage() {
             >
               <div className="flex items-center justify-between px-6 py-4 border-b border-border">
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground">Edit Employee</h3>
+                  <h3 className="text-lg font-semibold text-foreground"><LocalizedText translationKey="employees.directory.editTooltip" /></h3>
                   <p className="text-xs text-muted-foreground">
-                    {editLoading ? "Loading..." : editEmployee ? `${editEmployee.first_name} ${editEmployee.last_name} — ${editEmployee.email}` : ""}
+                    {editLoading ? translateLabel("customRolesField.loading") : editEmployee ? `${editEmployee.first_name} ${editEmployee.last_name} — ${editEmployee.email}` : ""}
                   </p>
                 </div>
                 <button
@@ -1653,24 +1630,23 @@ export default function EmployeeDirectoryPage() {
                   <div className="flex-1 overflow-y-auto px-6 py-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Emp Code</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="csvImport.table.empCode" /></label>
                         <input name="emp_code" defaultValue={editEmployee.emp_code || ""} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Contact</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="interfaceText.contact" /></label>
                         <input name="contact_number" defaultValue={editEmployee.contact_number || ""} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">First Name <span className="text-red-500">*</span></label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="csvImport.table.firstName" />{" "}<span className="text-red-500">*</span></label>
                         <input name="first_name" defaultValue={editEmployee.first_name || ""} required className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Last Name <span className="text-red-500">*</span></label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="csvImport.table.lastName" />{" "}<span className="text-red-500">*</span></label>
                         <input name="last_name" defaultValue={editEmployee.last_name || ""} required className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">
-                          Email <span className="text-red-500">*</span>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="auth.email" />{" "}<span className="text-red-500">*</span>
                         </label>
                         <input
                           type="email"
@@ -1679,16 +1655,14 @@ export default function EmployeeDirectoryPage() {
                           required
                           className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
                         />
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                          Email is the user's login. Changing it ends their current session and notifies both the old and new addresses.
-                        </p>
+                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1"><LocalizedText translationKey="interfaceText.emailIsTheUserSLoginChangingIt" /></p>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Designation</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="common.designation" /></label>
                         <input name="designation" defaultValue={editEmployee.designation || ""} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Department</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="common.department" /></label>
                         <select
                           name="department_name"
                           defaultValue={deptList.find((d: any) => d.id === editEmployee.department_id)?.name || ""}
@@ -1701,7 +1675,7 @@ export default function EmployeeDirectoryPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Location</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="attendance.location" /></label>
                         <select
                           name="location_name"
                           defaultValue={(locations || []).find((l: any) => l.id === editEmployee.location_id)?.name || ""}
@@ -1714,42 +1688,42 @@ export default function EmployeeDirectoryPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Employment Type</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="positions.list.employmentType" /></label>
                         <select name="employment_type" defaultValue={editEmployee.employment_type || "full_time"} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-                          <option value="full_time">Full Time</option>
-                          <option value="part_time">Part Time</option>
-                          <option value="contract">Contract</option>
-                          <option value="intern">Intern</option>
+                          <option value="full_time"><LocalizedText translationKey="positions.list.fullTime" /></option>
+                          <option value="part_time"><LocalizedText translationKey="positions.list.partTime" /></option>
+                          <option value="contract"><LocalizedText translationKey="positions.list.contract" /></option>
+                          <option value="intern"><LocalizedText translationKey="positions.list.intern" /></option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Gender</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="profileCompletion.fields.gender" /></label>
                         <select name="gender" defaultValue={editEmployee.gender || ""} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
                           <option value="">—</option>
-                          <option value="male">Male</option>
-                          <option value="female">Female</option>
-                          <option value="other">Other</option>
+                          <option value="male"><LocalizedText translationKey="employeeProfile.gender.male" /></option>
+                          <option value="female"><LocalizedText translationKey="employeeProfile.gender.female" /></option>
+                          <option value="other"><LocalizedText translationKey="events.list.type.other" /></option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Date of Birth</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="profileCompletion.fields.date_of_birth" /></label>
                         <input type="date" name="date_of_birth" defaultValue={formatDate(editEmployee.date_of_birth)} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Date of Joining</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="interfaceText.dateOfJoining" /></label>
                         <input type="date" name="date_of_joining" defaultValue={formatDate(editEmployee.date_of_joining)} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Role</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="common.role" /></label>
                         <select name="role" defaultValue={editEmployee.role || "employee"} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-                          <option value="employee">Employee</option>
-                          <option value="manager">Manager</option>
-                          <option value="hr_admin">HR Admin</option>
-                          <option value="org_admin">Org Admin</option>
+                          <option value="employee"><LocalizedText translationKey="roles.employee" /></option>
+                          <option value="manager"><LocalizedText translationKey="roles.manager" /></option>
+                          <option value="hr_admin"><LocalizedText translationKey="roles.hr_admin" /></option>
+                          <option value="org_admin"><LocalizedText translationKey="roles.org_admin" /></option>
                         </select>
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block text-sm font-medium text-muted-foreground mb-1">Address</label>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="interfaceText.address" /></label>
                         <textarea name="address" defaultValue={editEmployee.address || ""} rows={2} className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none resize-none" />
                       </div>
                       {/* Custom Roles — additive on top of the primary system role above.
@@ -1776,16 +1750,12 @@ export default function EmployeeDirectoryPage() {
                             onClick={() => setShowPasswordSection(true)}
                             className="inline-flex items-center gap-2 text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700"
                           >
-                            <KeyRound className="h-4 w-4" />
-                            Change password
-                          </button>
+                            <KeyRound className="h-4 w-4" /><LocalizedText translationKey="nav.changePassword" /></button>
                         ) : (
                           <div className="space-y-3">
                             <div className="flex items-center justify-between">
                               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-                                Change password
-                              </h4>
+                                <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" /><LocalizedText translationKey="nav.changePassword" /></h4>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1795,19 +1765,12 @@ export default function EmployeeDirectoryPage() {
                                   setPasswordError(null);
                                 }}
                                 className="text-xs text-muted-foreground hover:text-foreground"
-                              >
-                                Cancel
-                              </button>
+                              ><LocalizedText translationKey="kb.cancel" /></button>
                             </div>
-                            <p className="text-xs text-muted-foreground">
-                              Set a new password for this employee. They will need to use the new
-                              password on their next sign-in. Share it with them securely.
-                            </p>
+                            <p className="text-xs text-muted-foreground"><LocalizedText translationKey="interfaceText.setANewPasswordForThisEmployeeThey" /></p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-sm font-medium text-muted-foreground mb-1">
-                                  New Password
-                                </label>
+                                <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="auth.newPassword" /></label>
                                 <div className="relative">
                                   <input
                                     type={showNewPassword ? "text" : "password"}
@@ -1816,7 +1779,7 @@ export default function EmployeeDirectoryPage() {
                                       setNewPassword(e.target.value);
                                       if (passwordError) setPasswordError(null);
                                     }}
-                                    placeholder="Min 8 chars, upper, lower, digit, special"
+                                    placeholder={translateLabel("registerPage.field.password.placeholder")}
                                     className="w-full px-3 py-2 pr-9 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
                                     autoComplete="new-password"
                                   />
@@ -1824,7 +1787,7 @@ export default function EmployeeDirectoryPage() {
                                     type="button"
                                     onClick={() => setShowNewPassword((v) => !v)}
                                     className="absolute inset-y-0 right-0 flex items-center pr-2 text-muted-foreground hover:text-muted-foreground"
-                                    aria-label={showNewPassword ? "Hide password" : "Show password"}
+                                    aria-label={showNewPassword ? translateLabel("accountSecurity.hidePassword") : translateLabel("accountSecurity.showPassword")}
                                   >
                                     {showNewPassword ? (
                                       <EyeOff className="h-4 w-4" />
@@ -1835,9 +1798,7 @@ export default function EmployeeDirectoryPage() {
                                 </div>
                               </div>
                               <div>
-                                <label className="block text-sm font-medium text-muted-foreground mb-1">
-                                  Confirm Password
-                                </label>
+                                <label className="block text-sm font-medium text-muted-foreground mb-1"><LocalizedText translationKey="auth.confirmPassword" /></label>
                                 <input
                                   type={showNewPassword ? "text" : "password"}
                                   value={confirmPassword}
@@ -1845,7 +1806,7 @@ export default function EmployeeDirectoryPage() {
                                     setConfirmPassword(e.target.value);
                                     if (passwordError) setPasswordError(null);
                                   }}
-                                  placeholder="Re-enter password"
+                                  placeholder={translateLabel("interfaceAttributes.reEnterPassword")}
                                   className="bg-card text-foreground w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
                                   autoComplete="new-password"
                                 />
@@ -1902,20 +1863,18 @@ export default function EmployeeDirectoryPage() {
                               >
                                 {resetPassword.isPending ? (
                                   <>
-                                    <Loader2 className="h-4 w-4 animate-spin" /> Saving...
-                                  </>
+                                    <Loader2 className="h-4 w-4 animate-spin" />{" "}<LocalizedText translationKey="feed.post.saving" /></>
                                 ) : (
                                   <>
-                                    <KeyRound className="h-4 w-4" /> Reset Password
-                                  </>
+                                    <KeyRound className="h-4 w-4" />{" "}<LocalizedText translationKey="auth.resetPassword" /></>
                                 )}
                               </button>
                               {resetPassword.isSuccess && !passwordError && (
                                 <span className="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-300">
                                   <CheckCircle2 className="h-4 w-4" />
                                   {passwordCopied
-                                    ? "Password reset and copied to clipboard"
-                                    : "Password reset — share securely"}
+                                    ? translateLabel("interfaceMessages.passwordResetAndCopiedToClipboard")
+                                    : translateLabel("interfaceMessages.passwordResetShareSecurely")}
                                   {passwordCopied && <Copy className="h-3.5 w-3.5" />}
                                 </span>
                               )}
@@ -1940,16 +1899,14 @@ export default function EmployeeDirectoryPage() {
               }}
                       disabled={updateEmployee.isPending}
                       className="px-4 py-2 text-sm font-medium text-muted-foreground border border-border rounded-lg hover:bg-card disabled:opacity-50"
-                    >
-                      Cancel
-                    </button>
+                    ><LocalizedText translationKey="kb.cancel" /></button>
                     <button
                       type="submit"
                       disabled={updateEmployee.isPending}
                       className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 disabled:opacity-50"
                     >
                       {updateEmployee.isPending ? (
-                        <><Loader2 className="h-4 w-4 animate-spin" /> Saving...</>
+                        <><Loader2 className="h-4 w-4 animate-spin" />{" "}<LocalizedText translationKey="feed.post.saving" /></>
                       ) : (
                         "Save Changes"
                       )}
@@ -1977,16 +1934,14 @@ export default function EmployeeDirectoryPage() {
                     <Trash2 className="h-5 w-5 text-red-600 dark:text-red-400" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-foreground">Delete employee</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Deactivate <span className="font-medium text-muted-foreground">{deleteTarget.name}</span>? This will revoke their access immediately. You can reactivate them later from user management.
-                    </p>
+                    <h3 className="text-lg font-semibold text-foreground"><LocalizedText translationKey="employees.directory.deleteTooltip" /></h3>
+                    <p className="text-sm text-muted-foreground mt-1"><LocalizedText translationKey="common.deactivate" />{" "}<span className="font-medium text-muted-foreground">{deleteTarget.name}</span><LocalizedText translationKey="interfaceText.thisWillRevokeTheirAccessImmediatelyYouCan" /></p>
                   </div>
                 </div>
               </div>
               {deleteEmployee.isError && (
                 <div className="mx-6 mt-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">
-                  {(deleteEmployee.error as any)?.response?.data?.error?.message || "Failed to delete employee"}
+                  {(deleteEmployee.error as any)?.response?.data?.error?.message || translateLabel("fallbackLabels.deleteEmployeeFailed")}
                 </div>
               )}
               <div className="px-6 py-4 bg-muted rounded-b-xl flex justify-end gap-3">
@@ -1995,9 +1950,7 @@ export default function EmployeeDirectoryPage() {
                   onClick={() => setDeleteTarget(null)}
                   disabled={deleteEmployee.isPending}
                   className="px-4 py-2 text-sm font-medium text-muted-foreground border border-border rounded-lg hover:bg-card disabled:opacity-50"
-                >
-                  Cancel
-                </button>
+                ><LocalizedText translationKey="kb.cancel" /></button>
                 <button
                   type="button"
                   onClick={() => deleteEmployee.mutate(deleteTarget.id)}
@@ -2006,8 +1959,7 @@ export default function EmployeeDirectoryPage() {
                 >
                   {deleteEmployee.isPending ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Deleting...
-                    </>
+                      <Loader2 className="h-4 w-4 animate-spin" />{" "}<LocalizedText translationKey="kb.deleting" /></>
                   ) : (
                     "Delete"
                   )}
@@ -2020,23 +1972,19 @@ export default function EmployeeDirectoryPage() {
         {/* Pagination */}
         {meta && meta.total_pages > 1 && (
           <div className="flex items-center justify-between px-6 py-3 border-t border-border">
-            <p className="text-sm text-muted-foreground">
-              Page {meta.page} of {meta.total_pages} ({meta.total} total)
-            </p>
+            <p className="text-sm text-muted-foreground"><LocalizedText translationKey="logDashboard.errors.detail.page" />{" "}{meta.page} of {meta.total_pages} ({meta.total}{" "}<LocalizedText translationKey="feedbackDashboard.total" /></p>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
                 className="flex items-center gap-1 px-3 py-1 text-sm border border-border rounded-lg disabled:opacity-50 hover:bg-muted"
               >
-                <ChevronLeft className="h-4 w-4" /> Previous
-              </button>
+                <ChevronLeft className="h-4 w-4" />{" "}<LocalizedText translationKey="kb.previous" /></button>
               <button
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.total_pages}
                 className="flex items-center gap-1 px-3 py-1 text-sm border border-border rounded-lg disabled:opacity-50 hover:bg-muted"
-              >
-                Next <ChevronRight className="h-4 w-4" />
+              ><LocalizedText translationKey="kb.next" />{" "}<ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -2045,7 +1993,7 @@ export default function EmployeeDirectoryPage() {
 
       <ConfirmDialog
         open={cancelInviteTarget !== null}
-        title={cancelInviteTarget ? `Cancel the invitation to ${cancelInviteTarget.email}?` : "Cancel invitation?"}
+        title={cancelInviteTarget ? translateLabel("contextText.cancelInvitation", { email: cancelInviteTarget.email }) : translateLabel("accessibleActions.cancelInvitation")}
         description="If they haven't set a password yet, their account will also be removed from the directory. Active accounts are left alone."
         confirmText="Cancel invitation"
         cancelText="Keep invitation"

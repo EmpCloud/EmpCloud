@@ -1,3 +1,5 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -146,6 +148,7 @@ function useEmployees() {
 type Tab = "schedule" | "my-schedule" | "swap-requests";
 
 export default function ShiftSchedulePage() {
+  const translateLabel = useLocalizedLabels();
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("schedule");
@@ -524,9 +527,7 @@ export default function ShiftSchedulePage() {
                       type="button"
                       onClick={() => setBulkUserIds([])}
                       className="text-xs text-brand-600 dark:text-brand-400 hover:text-brand-700 hover:underline"
-                    >
-                      Clear selection
-                    </button>
+                    ><LocalizedText translationKey="interfaceText.clearSelection" /></button>
                   )}
                 </div>
                 <div className="relative mb-2">
@@ -535,7 +536,7 @@ export default function ShiftSchedulePage() {
                     type="text"
                     value={bulkEmployeeSearch}
                     onChange={(e) => setBulkEmployeeSearch(e.target.value)}
-                    placeholder="Search by name, employee code, or email"
+                    placeholder={translateLabel("interfaceAttributes.searchByNameEmployeeCodeOrEmail")}
                     className="bg-card text-foreground w-full pl-8 pr-8 py-2 border border-border rounded-md text-[13px]"
                   />
                   {bulkEmployeeSearch && (
@@ -543,7 +544,7 @@ export default function ShiftSchedulePage() {
                       type="button"
                       onClick={() => setBulkEmployeeSearch("")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
-                      aria-label="Clear search"
+                      aria-label={translateLabel("orgChart.clearSearch")}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -587,15 +588,12 @@ export default function ShiftSchedulePage() {
                           onChange={handleSelectAllVisible}
                           className="rounded border-border"
                         />
-                        <span className="text-muted-foreground">
-                          Select all ({filteredBulkEmployees.length} visible)
-                        </span>
+                        <span className="text-muted-foreground"><LocalizedText translationKey="interfaceText.selectAll" />{filteredBulkEmployees.length}{" "}<LocalizedText translationKey="interfaceText.visible" /></span>
                       </label>
                     );
                   })()}
                   {filteredBulkEmployees.length === 0 ? (
-                    <p className="text-xs text-muted-foreground px-2 py-3 text-center">
-                      No employees match &ldquo;{bulkEmployeeSearch}&rdquo;
+                    <p className="text-xs text-muted-foreground px-2 py-3 text-center"><LocalizedText translationKey="interfaceText.noEmployeesMatch" />{bulkEmployeeSearch}&rdquo;
                     </p>
                   ) : (
                     filteredBulkEmployees.map((emp: any) => (
@@ -877,7 +875,7 @@ export default function ShiftSchedulePage() {
                   <Calendar aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <div className="text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Schedule month</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"><LocalizedText translationKey="interfaceText.scheduleMonth" /></p>
                   <p className="text-[16px] font-bold text-foreground">{formatMonthLabel(month.year, month.month, i18n.language)}</p>
                 </div>
               </div>
@@ -904,7 +902,7 @@ export default function ShiftSchedulePage() {
             {/* Shift Legend */}
             {shifts.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 border-t border-border bg-slate-50/70 px-4 py-2.5 dark:bg-slate-900/30">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Shift legend</span>
+                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><LocalizedText translationKey="interfaceText.shiftLegend" /></span>
                 {shifts.map((s: any) => (
                   <span key={s.id} className={`rounded-full px-3 py-1 text-[11px] font-semibold ${shiftColors[s.id]}`}>
                     {s.name} <span className="font-normal opacity-80">{s.start_time}-{s.end_time}</span>
@@ -917,7 +915,7 @@ export default function ShiftSchedulePage() {
           {/* Filters (search + department / location / role) */}
           <section className="grid grid-cols-1 items-end gap-3 rounded-xl border border-border bg-card p-4 shadow-sm md:grid-cols-2 xl:grid-cols-[minmax(320px,2fr)_minmax(170px,.75fr)_minmax(170px,.75fr)_minmax(150px,.65fr)_auto]">
             <div className="min-w-0">
-              <label htmlFor="shift-schedule-search" className="mb-1.5 block text-[12px] font-semibold text-muted-foreground">Search employee</label>
+              <label htmlFor="shift-schedule-search" className="mb-1.5 block text-[12px] font-semibold text-muted-foreground"><LocalizedText translationKey="leave.dashboard.searchEmployee" /></label>
               <div className="relative">
                 <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
@@ -925,46 +923,46 @@ export default function ShiftSchedulePage() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Name, employee code, or email"
+                  placeholder={translateLabel("interfaceAttributes.nameEmployeeCodeOrEmail")}
                   className="h-11 w-full rounded-lg border border-border bg-card pl-10 pr-3 text-[14px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
-                  aria-label="Search employee"
+                  aria-label={translateLabel("attendance.grid.searchEmployee")}
                 />
               </div>
             </div>
             <label className="block min-w-0">
-              <span className="mb-1.5 block text-[12px] font-semibold text-muted-foreground">Department</span>
+              <span className="mb-1.5 block text-[12px] font-semibold text-muted-foreground"><LocalizedText translationKey="common.department" /></span>
               <select
                 value={departmentId ?? ""}
                 onChange={(e) => setDepartmentId(e.target.value ? Number(e.target.value) : undefined)}
                 className="h-11 w-full rounded-lg border border-border bg-card px-3 text-[14px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               >
-                <option value="">All departments</option>
+                <option value=""><LocalizedText translationKey="probation.allDepartments" /></option>
                 {(departments as any[]).map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
               </select>
             </label>
             <label className="block min-w-0">
-              <span className="mb-1.5 block text-[12px] font-semibold text-muted-foreground">Location</span>
+              <span className="mb-1.5 block text-[12px] font-semibold text-muted-foreground"><LocalizedText translationKey="attendance.location" /></span>
               <select
                 value={locationId ?? ""}
                 onChange={(e) => setLocationId(e.target.value ? Number(e.target.value) : undefined)}
                 className="h-11 w-full rounded-lg border border-border bg-card px-3 text-[14px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               >
-                <option value="">All locations</option>
+                <option value=""><LocalizedText translationKey="probation.allLocations" /></option>
                 {(locations as any[]).map((l) => (
                   <option key={l.id} value={l.id}>{l.name}</option>
                 ))}
               </select>
             </label>
             <label className="block min-w-0">
-              <span className="mb-1.5 block text-[12px] font-semibold text-muted-foreground">Role</span>
+              <span className="mb-1.5 block text-[12px] font-semibold text-muted-foreground"><LocalizedText translationKey="common.role" /></span>
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
                 className="h-11 w-full rounded-lg border border-border bg-card px-3 text-[14px] text-foreground outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               >
-                <option value="">All roles</option>
+                <option value=""><LocalizedText translationKey="employees.directory.allRoles" /></option>
                 {ROLE_OPTIONS.map((r) => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}
@@ -976,9 +974,7 @@ export default function ShiftSchedulePage() {
               disabled={!search && !departmentId && !locationId && !roleFilter}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30"
             >
-              <RotateCcw aria-hidden="true" className="h-4 w-4" />
-              Reset
-            </button>
+              <RotateCcw aria-hidden="true" className="h-4 w-4" /><LocalizedText translationKey="common.reset" /></button>
           </section>
 
           {/* Page size + visible-row stats */}

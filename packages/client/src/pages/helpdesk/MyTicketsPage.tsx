@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import {
   useDeferredValue,
   useEffect,
@@ -335,7 +336,7 @@ export default function MyTicketsPage() {
 
   const dateFormatter = useMemo(
     () =>
-      new Intl.DateTimeFormat("en-GB", {
+      new Intl.DateTimeFormat(getFormattingLocale(), {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",

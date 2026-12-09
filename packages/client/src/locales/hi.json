@@ -165,7 +165,27 @@
         "custom": "कस्टम",
         "onboarding": "ऑनबोर्डिंग",
         "exit_survey": "निकास सर्वेक्षण"
-      }
+      },
+      "upcomingDates": "आगामी",
+      "perPage": "प्रति पृष्ठ {{count}}",
+      "publishSuccess": "सर्वेक्षण सफलतापूर्वक प्रकाशित हुआ।",
+      "publishError": "सर्वेक्षण प्रकाशित नहीं हो सका।",
+      "closeSuccess": "सर्वेक्षण सफलतापूर्वक बंद हुआ।",
+      "closeError": "सर्वेक्षण बंद नहीं हो सका।",
+      "deleteSuccess": "सर्वेक्षण सफलतापूर्वक हटा दिया गया।",
+      "deleteError": "सर्वेक्षण हटाया नहीं जा सका।",
+      "searchPlaceholder": "शीर्षक या कीवर्ड से सर्वेक्षण खोजें…",
+      "allDates": "सभी तिथियाँ",
+      "currentDates": "अभी चल रहे हैं",
+      "endedDates": "समाप्त",
+      "unscheduledDates": "कोई तिथि नहीं",
+      "selectAll": "इस पृष्ठ के सभी सर्वेक्षण चुनें",
+      "loadError": "सर्वेक्षण लोड नहीं हो सके।",
+      "selectSurvey": "सर्वेक्षण {{title}} चुनें",
+      "showingRange": "{{total}} में से सर्वेक्षण {{from}}–{{to}}",
+      "perPageLabel": "प्रति पृष्ठ सर्वेक्षण",
+      "goToPage": "पृष्ठ {{page}} पर जाएँ",
+      "deleteDescription": "यह सर्वेक्षण ड्राफ़्ट स्थायी रूप से हटा दिया जाएगा। यह कार्रवाई वापस नहीं की जा सकती।"
     }
   },
   "assets": {
@@ -227,7 +247,21 @@
         "good": "अच्छा",
         "fair": "ठीक",
         "poor": "खराब"
-      }
+      },
+      "reset": "रीसेट करें",
+      "clear": "साफ़ करें",
+      "selected": "{{count}} चयनित",
+      "selectAsset": "{{name}} को चुनें",
+      "viewAsset": "{{name}} को देखें",
+      "filters": "संपत्ति फ़िल्टर",
+      "statusFilter": "स्थिति के अनुसार फ़िल्टर करें",
+      "categoryFilter": "श्रेणी के अनुसार फ़िल्टर करें",
+      "assigneeFilter": "आवंटित व्यक्ति के अनुसार फ़िल्टर",
+      "loadFailed": "संपत्तियाँ लोड नहीं हो सकीं।",
+      "tableCaption": "संगठन की संपत्तियाँ",
+      "selectAll": "इस पृष्ठ की सभी संपत्तियाँ चुनें",
+      "range": "{{total}} में से संपत्तियाँ {{first}}–{{last}}",
+      "rowsPerPage": "प्रति पृष्ठ पंक्तियाँ"
     }
   },
   "feedback": {
@@ -386,7 +420,13 @@
       "communication": "संचार",
       "people_and_hr": "लोग और HR",
       "workplace_and_community": "कार्यस्थल और समुदाय"
-    }
+    },
+    "assetCategories": "संपत्ति श्रेणियाँ",
+    "whistleblowingDashboard": "अनियमितता रिपोर्ट डैशबोर्ड",
+    "rolesPermissions": "भूमिकाएँ और अनुमतियाँ",
+    "manageSubscriptions": "सदस्यताएँ प्रबंधित करें",
+    "invoices": "चालान",
+    "pricing": "मूल्य निर्धारण"
   },
   "common": {
     "save": "सहेजें",
@@ -441,7 +481,15 @@
     "noNotifications": "अभी कोई सूचना नहीं",
     "viewAll": "सभी देखें",
     "review": "समीक्षा करें",
-    "cancelInvitationTooltip": "इस निमंत्रण को रद्द करें और निष्क्रिय उपयोगकर्ता को हटाएं"
+    "cancelInvitationTooltip": "इस निमंत्रण को रद्द करें और निष्क्रिय उपयोगकर्ता को हटाएं",
+    "showLess": "कम दिखाएं",
+    "previousPage": "पिछला पृष्ठ",
+    "nextPage": "अगला पृष्ठ",
+    "remove": "हटाएं",
+    "add": "जोड़ें",
+    "deactivate": "निष्क्रिय करें",
+    "resetFilters": "फ़िल्टर रीसेट करें",
+    "goToPage": "पृष्ठ {{page}} पर जाएँ"
   },
   "auth": {
     "signIn": "साइन इन",
@@ -537,7 +585,8 @@
       "announcements": "घोषणाएँ",
       "policies": "नीतियाँ"
     },
-    "opensInNewTab": "नए टैब में खुलता है"
+    "opensInNewTab": "नए टैब में खुलता है",
+    "mainNavigation": "मुख्य नेविगेशन"
   },
   "plans": {
     "basic": "बेसिक",
@@ -888,7 +937,14 @@
       "next": "अगला",
       "downloadFailed": "दस्तावेज़ डाउनलोड करने में विफल।",
       "deleteTitle": "इस दस्तावेज़ को हटाएं?",
-      "deleteDesc": "यह दस्तावेज़ स्थायी रूप से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।"
+      "deleteDesc": "यह दस्तावेज़ स्थायी रूप से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।",
+      "moreFilters": "अधिक फ़िल्टर",
+      "select": "चुनें",
+      "perPage": "प्रति पृष्ठ",
+      "quickViews": "त्वरित दृश्य",
+      "selectAll": "सभी दस्तावेज़ चुनें",
+      "selected": "चयनित",
+      "deleteSelectedDesc": "चुने गए दस्तावेज़ ({{count}}) हटाएँ? यह कार्रवाई वापस नहीं की जा सकती।"
     }
   },
   "policies": {
@@ -1187,11 +1243,42 @@
       "maxOvertimeHelp": "शिफ्ट समाप्त होने के बाद खुला चेक-इन कितने समय तक सक्रिय रहेगा। 12 घंटे के सिस्टम डिफ़ॉल्ट के लिए 0 सेट करें।",
       "shiftOptions": "शिफ्ट विकल्प",
       "duplicateName": "{{name}} की प्रति",
-      "stats": { "total": "कुल शिफ्ट", "active": "सक्रिय शिफ्ट", "day": "दिन की शिफ्ट", "night": "रात की शिफ्ट", "createdThisMonth": "↑ इस महीने {{count}}", "allConfigured": "सभी कॉन्फ़िगर की गई शिफ्ट", "percentOfTotal": "कुल का {{percent}}%" },
-      "filters": { "searchLabel": "शिफ्ट नाम से खोजें", "searchPlaceholder": "शिफ्ट नाम से खोजें…", "type": "शिफ्ट प्रकार", "allTypes": "सभी प्रकार", "day": "दिन की शिफ्ट", "night": "रात की शिफ्ट", "apply": "फ़िल्टर लागू करें" },
-      "list": { "title": "शिफ्ट सूची ({{count}})", "show": "दिखाएँ", "perPage": "प्रति पृष्ठ", "range": "{{total}} में से {{start}}–{{end}}", "emptyRange": "0 में से 0", "caption": "कॉन्फ़िगर की गई कार्य शिफ्ट" },
-      "actions": { "closeForm": "शिफ्ट फ़ॉर्म बंद करें", "edit": "{{name}} संपादित करें", "duplicate": "डुप्लिकेट", "duplicateNamed": "{{name}} की प्रतिलिपि बनाएँ", "deactivate": "{{name}} निष्क्रिय करें" },
-      "errors": { "deactivate": "शिफ्ट निष्क्रिय नहीं की जा सकी।" },
+      "stats": {
+        "total": "कुल शिफ्ट",
+        "active": "सक्रिय शिफ्ट",
+        "day": "दिन की शिफ्ट",
+        "night": "रात की शिफ्ट",
+        "createdThisMonth": "↑ इस महीने {{count}}",
+        "allConfigured": "सभी कॉन्फ़िगर की गई शिफ्ट",
+        "percentOfTotal": "कुल का {{percent}}%"
+      },
+      "filters": {
+        "searchLabel": "शिफ्ट नाम से खोजें",
+        "searchPlaceholder": "शिफ्ट नाम से खोजें…",
+        "type": "शिफ्ट प्रकार",
+        "allTypes": "सभी प्रकार",
+        "day": "दिन की शिफ्ट",
+        "night": "रात की शिफ्ट",
+        "apply": "फ़िल्टर लागू करें"
+      },
+      "list": {
+        "title": "शिफ्ट सूची ({{count}})",
+        "show": "दिखाएँ",
+        "perPage": "प्रति पृष्ठ",
+        "range": "{{total}} में से {{start}}–{{end}}",
+        "emptyRange": "0 में से 0",
+        "caption": "कॉन्फ़िगर की गई कार्य शिफ्ट"
+      },
+      "actions": {
+        "closeForm": "शिफ्ट फ़ॉर्म बंद करें",
+        "edit": "{{name}} संपादित करें",
+        "duplicate": "डुप्लिकेट",
+        "duplicateNamed": "{{name}} की प्रतिलिपि बनाएँ",
+        "deactivate": "{{name}} निष्क्रिय करें"
+      },
+      "errors": {
+        "deactivate": "शिफ्ट निष्क्रिय नहीं की जा सकी।"
+      },
       "table": {
         "name": "नाम",
         "timing": "समय",
@@ -1250,7 +1337,35 @@
         "status": "स्थिति",
         "actions": "कार्रवाई"
       },
-      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records"
+      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records",
+      "pendingRequests": "लंबित अनुरोध",
+      "approvedRequests": "स्वीकृत अनुरोध",
+      "rejectedRequests": "अस्वीकृत अनुरोध",
+      "totalRequests": "कुल अनुरोध",
+      "awaitingApproval": "स्वीकृति की प्रतीक्षा में",
+      "allTime": "पूरी अवधि",
+      "allRequests": "सभी अनुरोध",
+      "myRequests": "मेरे अनुरोध",
+      "location": "स्थान",
+      "allLocations": "सभी स्थान",
+      "department": "विभाग",
+      "allDepartments": "सभी विभाग",
+      "dateRange": "तिथि सीमा",
+      "reset": "रीसेट करें",
+      "applyFilters": "फ़िल्टर लागू करें",
+      "sortBy": "क्रमबद्ध करें",
+      "dateNewest": "तिथि (नवीनतम)",
+      "dateOldest": "तिथि (सबसे पुरानी)",
+      "view": "दृश्य",
+      "tableView": "तालिका दृश्य",
+      "gridView": "ग्रिड दृश्य",
+      "searchEmployee": "कर्मचारी खोजें",
+      "searchPlaceholder": "कर्मचारी के नाम, ईमेल या कोड से खोजें…",
+      "selectAll": "सभी दिखाई देने वाले अनुरोध चुनें",
+      "selectRequest": "अनुरोध {{id}} चुनें",
+      "request": "उपस्थिति सुधार अनुरोध",
+      "requestDate": "अनुरोध की तिथि",
+      "ofTotal": "कुल का {{percent}}"
     },
     "shiftSchedule": {
       "title": "शिफ्ट कार्यक्रम",
@@ -1268,7 +1383,9 @@
         "editTooltip": "असाइनमेंट संपादित करें",
         "removeTooltip": "असाइनमेंट हटाएं",
         "assignTooltip": "शिफ्ट असाइन करें",
-        "removeConfirm": "क्या इस शिफ्ट असाइनमेंट को हटाना चाहते हैं?"
+        "removeConfirm": "क्या इस शिफ्ट असाइनमेंट को हटाना चाहते हैं?",
+        "off": "बंद",
+        "offTooltip": "इस दिन {{shift}} में अवकाश है"
       },
       "bulk": {
         "title": "बल्क शिफ्ट असाइन",
@@ -1284,7 +1401,8 @@
       "quick": {
         "title": "शिफ्ट असाइन करें",
         "dateLabel": "दिनांक",
-        "assign": "असाइन करें"
+        "assign": "असाइन करें",
+        "offDayWarning": "चुने हुए दिन इस शिफ्ट में अवकाश है। कार्यदिवस बदलने तक सेल में “अवकाश” दिखेगा।"
       },
       "edit": {
         "title": "असाइनमेंट संपादित करें",
@@ -1292,7 +1410,10 @@
         "from": "से",
         "toOptional": "तक (वैकल्पिक)",
         "saving": "सहेजा जा रहा है...",
-        "save": "सहेजें"
+        "save": "सहेजें",
+        "weekoffOverrideHint": "चुनी गई अवधि साप्ताहिक अवकाश के रूप में सहेजी जाएगी। आसपास के दिनों की शिफ्ट बनी रहेगी।",
+        "weekoffToggle": "साप्ताहिक अवकाश चिह्नित करें",
+        "weekoffHint": "चुनी हुई अवधि को अवकाश बनाता है। आसपास की शिफ्ट तिथियाँ बनी रहती हैं।"
       },
       "my": {
         "loading": "आपका कार्यक्रम लोड हो रहा है...",
@@ -1320,7 +1441,8 @@
         "entries": "प्रविष्टियाँ",
         "showingRange": "{{total}} में से {{from}} से {{to}} दिखा रहे हैं",
         "noResults": "आपकी खोज से कोई कर्मचारी मेल नहीं खाता।"
-      }
+      },
+      "thisMonth": "इस माह"
     },
     "my": {
       "title": "मेरी उपस्थिति",
@@ -1940,7 +2062,9 @@
         "breached": "उल्लंघित",
         "at-risk": "जोखिम में",
         "on-track": "समय पर"
-      }
+      },
+      "createdDateLabel": "बनाने की तिथि",
+      "searchPlaceholderDetailed": "ID, विषय या कीवर्ड से टिकट खोजें…"
     },
     "title": "हेल्पडेस्क",
     "myTickets": "मेरे टिकट",
@@ -2601,6 +2725,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "सभी दिखाएँ",
     "title": "संगठन चार्ट",
     "subtitle": "अपने पूरे संगठन की रिपोर्टिंग संरचना देखें।",
     "people": "लोग",
@@ -2837,7 +2962,27 @@
     "optional": "(वैकल्पिक)",
     "endDateHint": "असीमित ओवरराइड के लिए खाली छोड़ें।",
     "notePlaceholder": "जैसे 2 सप्ताह WFH, ऑन-साइट प्रोजेक्ट, अवकाश कवरेज…",
-    "createOverride": "ओवरराइड बनाएं"
+    "createOverride": "ओवरराइड बनाएं",
+    "resetDefault": "डिफ़ॉल्ट पर रीसेट करें",
+    "enabled": "सक्षम",
+    "disabled": "अक्षम",
+    "configure": "कॉन्फ़िगर करें",
+    "telegramTestSent": "{{date}} की रिपोर्ट {{sent}}/{{chats}} चैट में भेजी गई: {{total}} में {{present}} उपस्थित और {{absent}} अनुपस्थित।",
+    "telegramTestFailed": "परीक्षण रिपोर्ट नहीं भेजी जा सकी।",
+    "telegramInvalidId": "चैट ID एक संख्या होनी चाहिए। इसे पाने के लिए बॉट को /start भेजें।",
+    "telegramDuplicateId": "यह चैट ID पहले से जुड़ी है।",
+    "telegramTitle": "दैनिक उपस्थिति रिपोर्ट (Telegram)",
+    "telegramDesc": "हर दिन आधी रात को पिछले दिन की पूरी रिपोर्ट, आने-जाने के समय और अनुपस्थित लोगों की सूची के साथ, नीचे दी गई चैट में भेजता है।",
+    "telegramDescShort": "चुनी हुई Telegram चैट में दैनिक उपस्थिति सारांश भेजें।",
+    "telegramEnable": "दैनिक रिपोर्ट सक्षम करें",
+    "telegramRecipients": "प्राप्तकर्ता चैट ID",
+    "telegramHowTo": "EMP Cloud बॉट को निजी संदेश या समूह में /start भेजें। प्राप्त चैट ID यहाँ पेस्ट करें। आप कई ID जोड़ सकते हैं।",
+    "added": "जोड़ी गई",
+    "telegramIdPlaceholder": "उदा. 123456789 या -1001234567890",
+    "telegramSendTest": "परीक्षण रिपोर्ट भेजें",
+    "telegramSendTestHelp": "ऊपर की सभी चैट में पिछले पूरे दिन की वास्तविक रिपोर्ट भेजता है, भले ही दैनिक रिपोर्ट बंद हो।",
+    "telegramNeedChatId": "पहले चैट ID जोड़ें, फिर परीक्षण रिपोर्ट भेजें।",
+    "geofencesSummary": "मोबाइल चेक-इन के लिए स्थान आधारित सीमाएँ बनाएँ।"
   },
   "kioskPin": {
     "backToBiometrics": "बायोमेट्रिक्स पर वापस जाएं",
@@ -2895,7 +3040,23 @@
     "errEnterEmail": "लिंक करने के लिए एक ईमेल दर्ज करें",
     "linkOrganization": "संगठन लिंक करें",
     "errAddOrg": "लिंक किया गया संगठन जोड़ने में विफल",
-    "errRemoveOrg": "लिंक किया गया संगठन हटाने में विफल"
+    "errRemoveOrg": "लिंक किया गया संगठन हटाने में विफल",
+    "howItWorks": "देखें कि यह कैसे काम करता है",
+    "securityGuidelines": "PIN सुरक्षा दिशानिर्देश",
+    "recentActivity": "हाल की प्रवेश गतिविधि",
+    "activityUnavailable": "प्रवेश इतिहास यहाँ उपलब्ध नहीं है।",
+    "whatItDoes": "यह क्या करता है",
+    "livenessBenefitOne": "पलक झपकने और गतिविधि की पहचान से असली और नकली चेहरों में अंतर करता है",
+    "livenessBenefitTwo": "फ़ोटो या वीडियो द्वारा धोखाधड़ी रोकने में मदद करता है",
+    "livenessBenefitThree": "उच्च सुरक्षा वाले परिवेश के लिए अनुशंसित",
+    "addOrganization": "संगठन जोड़ें",
+    "noOrgsLinkedHint": "कर्मचारियों को आपके कियोस्क उपकरणों पर साइन इन करने देने के लिए उनका संगठन जोड़ें।",
+    "pinRuleTitle": "6 अंकों का PIN",
+    "pinRuleDescription": "एक सुरक्षित 6 अंकों का PIN उपयोग करें",
+    "privateRuleTitle": "इसे गोपनीय रखें",
+    "privateRuleDescription": "अपना PIN किसी के साथ साझा न करें",
+    "changeRuleTitle": "नियमित रूप से बदलें",
+    "changeRuleDescription": "अपना PIN समय-समय पर बदलें"
   },
   "holidays": {
     "title": "छुट्टियां",
@@ -3045,7 +3206,28 @@
     "yes": "हां",
     "no": "नहीं",
     "editArticleTooltip": "लेख संपादित करें",
-    "deleteArticleTooltip": "लेख हटाएं"
+    "deleteArticleTooltip": "लेख हटाएं",
+    "categories": "श्रेणियाँ",
+    "sortRecent": "क्रम: नवीनतम",
+    "gridView": "ग्रिड दृश्य",
+    "listView": "सूची दृश्य",
+    "totalArticles": "कुल लेख",
+    "publishedKnowledge": "प्रकाशित ज्ञान",
+    "trendUnavailable": "रुझान अनुपलब्ध",
+    "totalViews": "कुल दृश्य",
+    "acrossAllArticles": "सभी लेखों में",
+    "helpfulRate": "उपयोगिता दर",
+    "readerFeedback": "पाठकों की प्रतिक्रिया पर आधारित",
+    "organizedKnowledge": "व्यवस्थित ज्ञान",
+    "overview": "ज्ञान आधार अवलोकन",
+    "searchLongPlaceholder": "लेख, कीवर्ड या प्रश्न खोजें…",
+    "sortArticles": "लेख क्रमबद्ध करें",
+    "sortMostViewed": "क्रम: सबसे अधिक देखे गए",
+    "sortTitle": "क्रम: शीर्षक",
+    "viewStyle": "लेख दृश्य",
+    "unknownAuthor": "अज्ञात लेखक",
+    "showingArticles": "{{total}} में से लेख {{start}}–{{end}}",
+    "goToPage": "पृष्ठ {{page}} पर जाएँ"
   },
   "surveyRespond": {
     "title": "सर्वेक्षण",
@@ -3152,7 +3334,17 @@
       "found": "मिल गया",
       "damaged": "क्षतिग्रस्त",
       "updated": "अपडेट किया गया"
-    }
+    },
+    "allCategories": "सभी श्रेणियाँ",
+    "errorTitle": "संपत्ति डैशबोर्ड लोड नहीं हो सका",
+    "errorDescription": "नवीनतम डेटा लोड नहीं हो सका। कनेक्शन जाँचें और फिर से प्रयास करें।",
+    "categoryFilter": "संपत्ति श्रेणियाँ फ़िल्टर करें",
+    "categoryShare": "{{category}} में {{percentage}}% संपत्तियाँ हैं",
+    "showMoreCategories": "और श्रेणियाँ दिखाएँ: {{count}}",
+    "noAssetsInCategory": "इस श्रेणी में कोई संपत्ति नहीं",
+    "assigneeSort": "शीर्ष आवंटित व्यक्तियों को क्रमबद्ध करें",
+    "byAssets": "संपत्तियों के अनुसार",
+    "byName": "नाम के अनुसार"
   },
   "messageThread": {
     "presence": {
@@ -3942,7 +4134,11 @@
       "active": "सक्रिय",
       "inactive": "निष्क्रिय",
       "totalEmployees": "कुल कर्मचारी",
-      "mrr": "मासिक आवर्ती राजस्व"
+      "mrr": "मासिक आवर्ती राजस्व",
+      "subscribed": "सदस्यता वाले संगठन",
+      "licenses": "उपयोग किए गए / खरीदे गए लाइसेंस",
+      "trials": "परीक्षण अवधि वाले संगठन",
+      "paymentAttention": "भुगतान की समीक्षा"
     },
     "filters": {
       "search": "खोजें",
@@ -4266,23 +4462,66 @@
       "seatUtilization": "सीट उपयोग",
       "activeUsers": "सक्रिय उपयोगकर्ता",
       "inactive_one": "{{count}} निष्क्रिय",
-      "inactive_other": "{{count}} निष्क्रिय"
+      "inactive_other": "{{count}} निष्क्रिय",
+      "needsAttention": "ध्यान आवश्यक",
+      "totalSubscriptions": "कुल सदस्यताएँ",
+      "currentSubscriptions": "सक्रिय या परीक्षण में: {{count}}",
+      "subscriptionHealth": "सदस्यता की स्थिति",
+      "activeTrial": "{{active}} सक्रिय · {{trial}} परीक्षण में",
+      "seatUsage": "{{used}} उपयोग में · {{available}} उपलब्ध",
+      "attentionHint": "अतिदेय, लंबित या निलंबित",
+      "noAttention": "सदस्यता में कोई वर्तमान समस्या नहीं"
     },
     "charts": {
       "planTierDistribution": "प्लान टियर वितरण",
       "subscriptionStatus": "सब्सक्रिप्शन स्थिति",
       "billingCycle": "बिलिंग चक्र",
       "seatUtilizationByTier": "प्लान टियर के अनुसार सीट उपयोग",
-      "subscriptionChurn": "सब्सक्रिप्शन चर्न"
+      "subscriptionChurn": "सब्सक्रिप्शन चर्न",
+      "statusDescription": "प्रत्येक सदस्यता स्थिति के अनुसार वर्तमान स्थिति।",
+      "statusAria": "{{count}} सदस्यताओं की स्थिति का वितरण",
+      "planCapacity": "योजनाओं का वितरण और सीट क्षमता",
+      "planCapacityDescription": "सक्रिय योजनाओं में उपयोग और लाइसेंस प्राप्त सीटों की तुलना करें।",
+      "billingCycleDescription": "सक्रिय और परीक्षण सदस्यताओं के नवीनीकरण की आवृत्ति।",
+      "churnDescription": "पिछले 12 महीनों में रद्द सदस्यताएँ।",
+      "churnAria": "महीने के अनुसार रद्द सदस्यताएँ"
     },
     "churn": {
-      "cancelledSeries": "रद्द किए गए"
+      "cancelledSeries": "रद्द किए गए",
+      "total": "रद्द: {{count}}",
+      "error": "रद्द करने का इतिहास अस्थायी रूप से अनुपलब्ध है",
+      "emptyTitle": "कोई सदस्यता रद्द नहीं हुई",
+      "emptyDescription": "पिछले 12 महीनों में कोई रद्दीकरण दर्ज नहीं हुआ।"
     },
     "seats": "{{used}} / {{total}} सीटें",
     "empty": {
       "noData": "कोई डेटा नहीं",
       "noTierData": "कोई टियर डेटा नहीं"
-    }
+    },
+    "actions": {
+      "refresh": "रिफ़्रेश करें",
+      "retry": "फिर से प्रयास करें",
+      "manage": "सदस्यताएँ प्रबंधित करें",
+      "review": "सदस्यताओं की समीक्षा करें"
+    },
+    "subscriptionCount": "{{count}} सब्सक्रिप्शन",
+    "total": "कुल",
+    "current": "वर्तमान",
+    "error": {
+      "title": "सदस्यता विश्लेषण लोड नहीं हो सका",
+      "description": "सर्वर कनेक्शन जाँचें और फिर से प्रयास करें।"
+    },
+    "overview": "सदस्यता अवलोकन",
+    "insight": {
+      "attentionTitle": "सदस्यताओं पर कार्रवाई आवश्यक",
+      "healthyTitle": "सदस्यताएँ अच्छी स्थिति में हैं",
+      "attentionBody": "{{count}} सदस्यताओं की समीक्षा आवश्यक है। स्थिति सुधारने के लिए प्रबंधन खोलें।",
+      "healthyBody": "सभी वर्तमान सदस्यताएँ सक्रिय या परीक्षण में हैं। पिछले 12 महीनों में रद्द: {{count}}।"
+    },
+    "planShare": "{{count}} सदस्यताएँ · वर्तमान का {{share}}%",
+    "utilized": "उपयोग में",
+    "tierUtilizationAria": "{{tier}} सीट उपयोग",
+    "availableSeats": "उपलब्ध: {{count}}"
   },
   "systemNotifications": {
     "title": "सिस्टम सूचनाएं",
@@ -5320,7 +5559,8 @@
       "categoryPlaceholder": "श्रेणी चुनें",
       "expiryLabel": "समाप्ति तिथि",
       "submit": "अपलोड करें",
-      "submitting": "अपलोड हो रहा है..."
+      "submitting": "अपलोड हो रहा है...",
+      "noCategories": "अभी कोई श्रेणी उपलब्ध नहीं है। HR व्यवस्थापक से श्रेणी जोड़ने को कहें।"
     },
     "list": {
       "loading": "आपके दस्तावेज़ लोड हो रहे हैं...",
@@ -6529,7 +6769,10 @@
       "compliance": "SLA अनुपालन",
       "compliant": "अनुरूप",
       "breached": "उल्लंघित",
-      "resolvedWithinSla": "SLA के भीतर हल किए गए टिकट"
+      "resolvedWithinSla": "SLA के भीतर हल किए गए टिकट",
+      "pending": "लंबित",
+      "resolved": "समाधानित",
+      "withinSla": "SLA के भीतर"
     },
     "metrics": {
       "avgResolutionTime": "औसत समाधान समय",
@@ -6575,7 +6818,10 @@
       "resolved": "हल किया गया",
       "closed": "बंद",
       "reopened": "पुनः खोला गया"
-    }
+    },
+    "vsLastMonth": "पिछले महीने की तुलना में",
+    "vsYesterday": "कल की तुलना में",
+    "dateRangeHelp": "वर्तमान रिपोर्ट अवधि"
   },
   "ticketDetail": {
     "loading": "टिकट लोड हो रहा है...",
@@ -6670,7 +6916,9 @@
     "empty": {
       "title": "अभी तक कोई प्रतिक्रिया नहीं भेजी गई",
       "description": "अपने विचार HR के साथ गुमनाम रूप से साझा करें।",
-      "submitCta": "प्रतिक्रिया भेजें"
+      "submitCta": "प्रतिक्रिया भेजें",
+      "filteredTitle": "कोई मिलती हुई प्रतिक्रिया नहीं",
+      "filteredDescription": "खोज या फ़िल्टर बदलें।"
     },
     "card": {
       "urgentBadge": "अत्यावश्यक",
@@ -6686,15 +6934,46 @@
       "markUrgent": "अत्यावश्यक के रूप में चिह्नित करें",
       "cancel": "रद्द करें",
       "save": "परिवर्तन सहेजें",
-      "saving": "सहेजा जा रहा है..."
+      "saving": "सहेजा जा रहा है...",
+      "description": "HR की समीक्षा से पहले अपनी प्रतिक्रिया अपडेट करें।"
     },
     "error": {
-      "updateFailed": "प्रतिक्रिया अपडेट करने में विफल"
+      "updateFailed": "प्रतिक्रिया अपडेट करने में विफल",
+      "loadTitle": "आपकी प्रतिक्रिया लोड नहीं हो सकी",
+      "loadFailed": "कृपया फिर से प्रयास करें।"
     },
     "pagination": {
       "summary": "{{totalPages}} में से पृष्ठ {{page}} (कुल {{total}})",
       "previous": "पिछला",
       "next": "अगला"
+    },
+    "stats": {
+      "total": "कुल प्रतिक्रियाएँ",
+      "responded": "उत्तर दिया गया",
+      "inReview": "समीक्षाधीन",
+      "closed": "बंद"
+    },
+    "filters": {
+      "all": "सभी",
+      "responded": "उत्तर दिया गया",
+      "inReview": "समीक्षाधीन",
+      "closed": "बंद"
+    },
+    "filter": {
+      "searchPlaceholder": "विषय या संदेश से प्रतिक्रिया खोजें...",
+      "allTime": "सभी समय",
+      "last30Days": "पिछले 30 दिन",
+      "last90Days": "पिछले 90 दिन",
+      "lastYear": "पिछला वर्ष",
+      "clear": "फ़िल्टर साफ़ करें",
+      "statusLabel": "स्थिति से प्रतिक्रिया फ़िल्टर करें",
+      "searchLabel": "प्रतिक्रिया खोजें",
+      "dateLabel": "तिथि से प्रतिक्रिया फ़िल्टर करें"
+    },
+    "actions": {
+      "submitFeedback": "प्रतिक्रिया भेजें",
+      "viewDetails": "विवरण देखें",
+      "hideDetails": "विवरण छिपाएँ"
     }
   },
   "feedbackDashboard": {
@@ -6749,19 +7028,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "आपकी प्रतिक्रिया हमारे लिए महत्वपूर्ण है",
+      "subtitle": "सभी के लिए प्लेटफ़ॉर्म को बेहतर बनाने में हमारी मदद करें।",
+      "anonymous": {
+        "title": "पहचान सुरक्षित",
+        "description": "आपका नाम और ईमेल एचआर समीक्षकों को नहीं दिखाया जाता।"
+      },
+      "improve": {
+        "title": "सुधार में सहायक",
+        "description": "आपकी प्रतिक्रिया सार्थक सुधारों को दिशा देती है।"
+      },
+      "quick": {
+        "title": "त्वरित और आसान",
+        "description": "बस कुछ चरणों में अपने विचार साझा करें।"
+      }
+    },
     "page": {
+      "subtitle": "अपने विचार साझा करें, किसी समस्या की रिपोर्ट करें या सुधार का सुझाव दें।",
       "title": "फीडबैक सबमिट करें"
     },
     "success": {
       "title": "फीडबैक सबमिट किया गया",
-      "description": "आपका फीडबैक गुमनाम रूप से सबमिट कर दिया गया है। आपकी पहचान न तो संग्रहीत की जाती है और न ही किसी को दिखाई देती है। आप अपने फीडबैक की स्थिति \"मेरा फीडबैक\" पेज पर देख सकते हैं।",
+      "description": "आपकी प्रतिक्रिया सबमिट हो गई है। आपका नाम और ईमेल एचआर समीक्षकों को नहीं दिखाया जाता, और आप “मेरी प्रतिक्रिया” पेज पर इसकी स्थिति देख सकते हैं।",
       "submitAnother": "एक और सबमिट करें"
     },
     "anonymousBanner": {
-      "title": "आपका फीडबैक पूरी तरह गुमनाम है",
-      "description": "आपकी पहचान को हैश कर दिया जाता है और उसे आप तक वापस नहीं जोड़ा जा सकता। HR को फीडबैक की सामग्री दिखाई देगी, लेकिन आपका नाम या ईमेल कभी नहीं।"
+      "title": "आपकी पहचान सुरक्षित है",
+      "description": "आपका नाम और ईमेल एचआर समीक्षकों को नहीं दिखाया जाता। एक सुरक्षित आंतरिक संदर्भ से आप अपनी प्रतिक्रिया को ट्रैक और संपादित कर सकते हैं।"
     },
     "field": {
+      "urgentDescription": "उन गंभीर समस्याओं के लिए उपयोग करें जिन पर तुरंत ध्यान देना आवश्यक है।",
+      "characterCount": "{{count}} / {{max}}",
       "category": "श्रेणी",
       "subject": "विषय",
       "message": "संदेश",
@@ -6770,11 +7068,15 @@
       "markUrgent": "अत्यावश्यक के रूप में चिह्नित करें"
     },
     "action": {
-      "submit": "गुमनाम रूप से सबमिट करें",
+      "clear": "साफ़ करें",
+      "back": "वापस",
+      "submit": "प्रतिक्रिया भेजें",
       "submitting": "सबमिट हो रहा है..."
     },
     "error": {
-      "submitFailed": "फीडबैक सबमिट करने में विफल। कृपया पुनः प्रयास करें।"
+      "submitFailed": "फीडबैक सबमिट करने में विफल। कृपया पुनः प्रयास करें।",
+      "titleRequired": "विषय आवश्यक है।",
+      "messageRequired": "संदेश आवश्यक है।"
     },
     "category": {
       "workplace": "कार्यस्थल",
@@ -6953,16 +7255,30 @@
     "actions": {
       "addCategory": "श्रेणी जोड़ें",
       "edit": "संपादित करें",
-      "delete": "हटाएँ"
+      "delete": "हटाएँ",
+      "deactivate": "श्रेणी निष्क्रिय करें"
     },
     "list": {
       "loading": "श्रेणियाँ लोड हो रही हैं...",
-      "empty": "अभी तक कोई श्रेणी नहीं। अपनी पहली श्रेणी बनाएँ।"
+      "empty": "अभी तक कोई श्रेणी नहीं। अपनी पहली श्रेणी बनाएँ।",
+      "title": "एसेट श्रेणियाँ",
+      "assetsCount": "{{count}} संपत्तियां",
+      "resultCount": "दिखाई देने वाली श्रेणियाँ: {{count}}",
+      "loadError": "श्रेणियाँ लोड नहीं हो सकीं",
+      "loadErrorHelp": "अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
+      "noFilterMatches": "फ़िल्टर से मेल खाती कोई श्रेणी नहीं",
+      "noMatches": "फ़िल्टर बदलें या रीसेट करें।",
+      "emptyHelp": "कंपनी की संपत्तियाँ व्यवस्थित करने के लिए श्रेणी बनाएँ।",
+      "noDescription": "कोई विवरण उपलब्ध नहीं।",
+      "assetCountUnavailable": "संपत्ति संख्या अनुपलब्ध"
     },
     "table": {
       "name": "नाम",
       "description": "विवरण",
-      "actions": "कार्रवाइयाँ"
+      "actions": "कार्रवाइयाँ",
+      "status": "स्थिति",
+      "caption": "विवरण, संपत्ति संख्या, स्थिति और कार्रवाइयों वाली संपत्ति श्रेणियाँ",
+      "assetCount": "संपत्ति संख्या"
     },
     "form": {
       "editTitle": "श्रेणी संपादित करें",
@@ -6990,6 +7306,55 @@
       "deactivated": "श्रेणी निष्क्रिय की गई",
       "createFailed": "श्रेणी जोड़ने में विफल",
       "updateFailed": "श्रेणी अपडेट करने में विफल"
+    },
+    "stats": {
+      "totalAssets": "कुल संपत्तियां",
+      "totalCategories": "कुल श्रेणियाँ",
+      "visibleCategories": "दिखाई देने वाली सक्रिय श्रेणियाँ",
+      "acrossCategories": "सभी श्रेणियों में",
+      "activeCategories": "सक्रिय श्रेणियाँ",
+      "activeHelp": "आवंटन के लिए उपलब्ध",
+      "inactiveCategories": "निष्क्रिय श्रेणियाँ",
+      "inactiveHelp": "रुकी हुई या अनुपलब्ध",
+      "noInactive": "कोई निष्क्रिय श्रेणी नहीं",
+      "statusUnavailable": "स्थिति डेटा अनुपलब्ध"
+    },
+    "filters": {
+      "allStatuses": "सभी स्थितियाँ",
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय",
+      "reset": "रीसेट करें",
+      "label": "श्रेणी फ़िल्टर",
+      "searchLabel": "श्रेणियाँ खोजें",
+      "searchPlaceholder": "नाम या विवरण से श्रेणियाँ खोजें…",
+      "statusLabel": "स्थिति के अनुसार फ़िल्टर करें",
+      "sortLabel": "श्रेणियाँ क्रमबद्ध करें",
+      "sortAscending": "क्रम: A से Z",
+      "sortDescending": "क्रम: Z से A"
+    },
+    "view": {
+      "table": "तालिका दृश्य",
+      "grid": "ग्रिड दृश्य",
+      "label": "दृश्य विकल्प"
+    },
+    "selection": {
+      "selectCategory": "{{name}} को चुनें",
+      "selectPage": "इस पृष्ठ की सभी श्रेणियाँ चुनें"
+    },
+    "status": {
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय",
+      "unavailable": "स्थिति अनुपलब्ध"
+    },
+    "pagination": {
+      "perPage": "प्रति पृष्ठ",
+      "previous": "पिछला पृष्ठ",
+      "next": "अगला पृष्ठ",
+      "summary": "{{total}} में से श्रेणियाँ {{start}}–{{end}}"
+    },
+    "summaryError": {
+      "title": "संपत्ति की कुल संख्या अस्थायी रूप से अनुपलब्ध है",
+      "description": "श्रेणी प्रबंधन उपलब्ध है, लेकिन संपत्ति की संख्या अभी नहीं दिखाई जा सकती।"
     }
   },
   "myAssets": {
@@ -7202,5 +7567,380 @@
     "light": "लाइट",
     "dark": "डार्क",
     "system": "सिस्टम"
+  },
+  "interfaceText": {
+    "empAiYourHrAssistant": "EMP AI — आपका HR सहायक",
+    "hiThere": "नमस्ते!",
+    "howCanIHelpYouToday": "आज मैं आपकी कैसे मदद कर सकता हूँ?",
+    "enableDesktopAlertsForNewMessages": "नए संदेशों के लिए डेस्कटॉप सूचनाएँ सक्षम करें",
+    "desktopAlertsAreBlockedEnableThemInYour": "डेस्कटॉप सूचनाएँ अवरुद्ध हैं। इन्हें ब्राउज़र की साइट सेटिंग में सक्षम करें।",
+    "size": "आकार",
+    "recordsAPaymentForTheFullOutstandingAmount": "पूरी बकाया राशि का भुगतान दर्ज करता है",
+    "against": "के लिए",
+    "empBillingWillFlipTheStatusToPaid": "। emp-billing स्थिति को भुगतान किया गया चिह्नित करेगा और ईमेल कॉन्फ़िगर होने पर ग्राहक को सूचित करेगा।",
+    "someOrganizationAnalyticsCouldNotBeLoadedExisting": "कुछ संगठन विश्लेषण लोड नहीं हो सके। डेटा अधूरा हो सकता है।",
+    "licenseUtilization": "लाइसेंस उपयोग",
+    "acrossCurrentSubscriptions": "वर्तमान सदस्यताओं में",
+    "assignedOf": "में से आवंटित",
+    "purchased": "खरीदे गए",
+    "monthlySubscriptionValue": "मासिक सदस्यता मूल्य",
+    "currentPlansSeparatedByBillingCurrency": "बिलिंग मुद्रा के अनुसार वर्तमान योजनाएँ",
+    "unpaid": "अवैतनिक",
+    "paymentAnalyticsUnavailable": "भुगतान विश्लेषण अनुपलब्ध",
+    "withFreePlans": "मुफ़्त योजनाओं के साथ",
+    "renewWithin30Days": "30 दिनों में नवीनीकरण",
+    "portfolioMix": "सदस्यताओं का वितरण",
+    "plansAndSubscriptionHealth": "योजनाएँ और सदस्यता स्थिति",
+    "plans": "योजनाएँ",
+    "allPlans": "सभी योजनाएँ",
+    "allLifecycleStates": "सभी जीवनचक्र स्थितियाँ",
+    "needsSubscriptionAttention": "सदस्यता पर ध्यान आवश्यक",
+    "allPaymentStates": "सभी भुगतान स्थितियाँ",
+    "unpaid50cc1": "अवैतनिक",
+    "unpaidOrOverdue": "अवैतनिक या अतिदेय",
+    "noInvoice": "कोई चालान नहीं",
+    "billingNotConfigured": "बिलिंग कॉन्फ़िगर नहीं है",
+    "billingUnavailable": "बिलिंग अनुपलब्ध",
+    "licenses": "लाइसेंस",
+    "plansModules": "योजनाएँ और मॉड्यूल",
+    "monthlyCharge": "मासिक शुल्क",
+    "payment": "भुगतान",
+    "renewal": "नवीनीकरण",
+    "accessActions": "पहुँच और कार्रवाइयाँ",
+    "used": "% उपयोग में",
+    "currentModule": "वर्तमान मॉड्यूल",
+    "outstanding": "बकाया",
+    "nextRenewal": "अगला नवीनीकरण",
+    "noRenewal": "कोई नवीनीकरण नहीं",
+    "contact": "संपर्क",
+    "billingCurrency": "बिलिंग मुद्रा",
+    "unpaidInvoices": "अवैतनिक चालान",
+    "latestInvoice": "नवीनतम चालान",
+    "monthlyCharged2346": "मासिक शुल्क",
+    "periodRenewal": "अवधि / नवीनीकरण",
+    "thisOrganizationHasNoSubscriptions": "इस संगठन की कोई सदस्यता नहीं है।",
+    "loadingSubscriptionAnalytics": "सदस्यता विश्लेषण लोड हो रहा है",
+    "askQuestionsAboutYourLiveHrData": "अपने वर्तमान HR डेटा के बारे में प्रश्न पूछें",
+    "chatHistory": "चैट इतिहास",
+    "loadingChatHistory": "चैट इतिहास लोड हो रहा है…",
+    "howCanIHelp": "मैं कैसे मदद कर सकता हूँ?",
+    "getQuickAnswersFromAttendanceLeavePayrollAnd": "अनुमति प्राप्त उपस्थिति, अवकाश, वेतन और उत्पादकता डेटा से उत्तर पाएँ।",
+    "answersAreLimitedToDataYouReAuthorized": "उत्तर केवल उन डेटा तक सीमित हैं जिन्हें देखने की आपको अनुमति है।",
+    "renameConversation": "बातचीत का नाम बदलें",
+    "chooseAClearTitleForThisChat": "इस चैट का स्पष्ट शीर्षक चुनें।",
+    "conversationTitle": "बातचीत का शीर्षक",
+    "aConversationTitleIsRequired": "बातचीत का शीर्षक आवश्यक है।",
+    "soFar": "(अब तक)",
+    "clearSelection": "चयन हटाएँ",
+    "selectAll": "सभी चुनें (",
+    "visible": "दिखाई दे रहे)",
+    "noEmployeesMatch": "कोई कर्मचारी मेल नहीं खाता “",
+    "scheduleMonth": "शेड्यूल का महीना",
+    "shiftLegend": "शिफ्ट संकेत",
+    "organizationAccessIsPaymentRestricted": "भुगतान के कारण संगठन की पहुँच सीमित है",
+    "reviewAndPayTheOverdueInvoiceBelowOther": "नीचे अतिदेय चालान की समीक्षा कर भुगतान करें। पुष्टि होने तक अन्य पृष्ठ उपलब्ध नहीं होंगे।",
+    "invoiceNumber": "चालान संख्या",
+    "issueDate": "जारी करने की तिथि",
+    "lineItems": "चालान मदें",
+    "qty": "मात्रा",
+    "subtotal": "उप-योग",
+    "tax": "कर",
+    "amountDue": "देय राशि",
+    "paymentRequired": "भुगतान आवश्यक",
+    "accessFor": "पहुँच",
+    "isRestrictedBecauseAnInvoiceIsOverdue": "अतिदेय चालान के कारण सीमित है।",
+    "openBilling": "बिलिंग खोलें",
+    "newConversation": "नई बातचीत",
+    "startANewConversationAbove": "ऊपर नई बातचीत शुरू करें",
+    "basicMode": "मूल मोड",
+    "iCanAnswerQuestionsAboutLeaveAttendancePolicies": "मैं अवकाश, उपस्थिति, नीतियों, छुट्टियों आदि पर प्रश्नों के उत्तर दे सकता हूँ।",
+    "aiHrAssistant": "AI HR सहायक",
+    "getInstantAnswersToYourHrQuestionsAsk": "अवकाश, उपस्थिति, नीतियों और छुट्टियों से जुड़े प्रश्नों के तुरंत उत्तर पाएँ।",
+    "startAConversation": "बातचीत शुरू करें",
+    "alsoReInviteAlreadyActivatedEmployees": "पहले से सक्रिय कर्मचारियों को भी फिर से आमंत्रित करें",
+    "existingUsersWillReceiveAFreshLinkClicking": "मौजूदा उपयोगकर्ताओं को नया लिंक मिलेगा। क्लिक करने पर उनका वर्तमान पासवर्ड रीसेट होगा।",
+    "headsUp": "ध्यान दें:",
+    "everyActiveEmployeeWillReceiveAFreshInvitation": "हर सक्रिय कर्मचारी को नया आमंत्रण ईमेल मिलेगा। लिंक पर क्लिक करने पर वर्तमान पासवर्ड बदल जाएगा।",
+    "existingEmployeeDetectedNameAndRoleAreLocked": "मौजूदा कर्मचारी मिला: नाम और भूमिका लॉक हैं। सबमिट करने पर आमंत्रण फिर भेजा जाएगा।",
+    "invitation": "आमंत्रण",
+    "waitingToBeAccepted": "स्वीकार किए जाने की प्रतीक्षा में",
+    "noPendingInvitations": "कोई लंबित आमंत्रण नहीं।",
+    "invited": "आमंत्रित",
+    "resend": "फिर से भेजें",
+    "bulkUpdatePreview": "सामूहिक अपडेट पूर्वावलोकन",
+    "rowsParsedFromFile": "फ़ाइल से पढ़ी गई पंक्तियाँ",
+    "unchanged": "अपरिवर्तित,",
+    "editTheExportedCsvChangeValuesAndUpload": "निर्यातित CSV में बदलाव कर अपलोड करें। ID कॉलम प्रत्येक कर्मचारी की पहचान करता है।",
+    "applyUpdates": "अपडेट लागू करें",
+    "emailIsTheUserSLoginChangingIt": "ईमेल लॉगिन पहचान है। इसे बदलने से वर्तमान सत्र समाप्त होता है और दोनों पतों को सूचना मिलती है।",
+    "dateOfJoining": "कार्यग्रहण तिथि",
+    "address": "पता",
+    "setANewPasswordForThisEmployeeThey": "अगले साइन-इन के लिए नया पासवर्ड सेट करें। कर्मचारी के साथ सुरक्षित रूप से साझा करें।",
+    "thisWillRevokeTheirAccessImmediatelyYouCan": "? इससे पहुँच तुरंत समाप्त होगी। उपयोगकर्ता प्रबंधन से बाद में फिर सक्रिय कर सकते हैं।",
+    "currentAverage": "वर्तमान औसत",
+    "day1": "दिन 1",
+    "day7": "दिन 7",
+    "day14": "दिन 14",
+    "day21": "दिन 21",
+    "day30": "दिन 30",
+    "creditBalance": "शेष में जोड़ें",
+    "creditDebitCompOffBalance": "प्रतिपूरक अवकाश शेष जोड़ें / घटाएँ",
+    "manuallyGrantDaysToAnEmployeeSComp": "कर्मचारी के प्रतिपूरक अवकाश में दिन जोड़ें। घटाने के लिए ऋणात्मक संख्या दें।",
+    "positiveToCreditNegativeToDebit": "जोड़ने के लिए धनात्मक, घटाने के लिए ऋणात्मक।",
+    "leaveCalendar": "अवकाश कैलेंडर",
+    "viewApprovedLeavesAcrossYourOrganization": "संगठन के स्वीकृत अवकाश देखें।",
+    "loadingCalendar": "कैलेंडर लोड हो रहा है…",
+    "more": "और",
+    "extra": "अतिरिक्त",
+    "leaveConfiguration": "अवकाश कॉन्फ़िगरेशन",
+    "fiscalYearStartMonth": "वित्त वर्ष का प्रारंभिक महीना",
+    "sessionsRun": "अवधि चलती है",
+    "yyyy1DefaultAprilIndianFiscalYear": "वर्ष+1। डिफ़ॉल्ट: अप्रैल (भारतीय वित्त वर्ष)।",
+    "currentFiscalYear": "वर्तमान वित्त वर्ष:",
+    "leaveTypes": "अवकाश प्रकार",
+    "addType": "प्रकार जोड़ें",
+    "color": "रंग",
+    "annualQuotaDays": "वार्षिक कोटा (दिन)",
+    "aDefaultPolicyWillBeCreatedWithThis": "इस कोटे के साथ डिफ़ॉल्ट नीति बनेगी।",
+    "encashable": "नकदीकरण योग्य",
+    "requiresApproval": "स्वीकृति आवश्यक",
+    "allowedDuringProbation": "परिवीक्षा में अनुमति",
+    "withinFiscalYearCarryForwardAcrossQuartersMonths": "वित्त वर्ष के भीतर महीनों या तिमाहियों के बीच शेष स्थानांतरण अवकाश नीतियाँ टैब में प्रति नीति सेट किया जाता है।",
+    "properties": "गुण",
+    "approval": "स्वीकृति",
+    "leavePolicies": "अवकाश नीतियाँ",
+    "addPolicy": "नीति जोड़ें",
+    "policyName": "नीति का नाम",
+    "annualQuota": "वार्षिक कोटा",
+    "accrualType": "अर्जन प्रकार",
+    "annualFullQuotaUpFront": "वार्षिक (पूरा कोटा पहले)",
+    "monthly112EachMonth": "मासिक (हर महीने 1/12)",
+    "quarterly14EachQuarter": "तिमाही (हर तिमाही 1/4)",
+    "applicableAfterMonths": "कितने महीनों बाद लागू",
+    "minDaysBeforeApplication": "आवेदन से पहले न्यूनतम दिन",
+    "applicableTo": "किस पर लागू",
+    "everyone": "सभी",
+    "femaleOnly": "केवल महिलाएँ",
+    "maleOnly": "केवल पुरुष",
+    "otherOnly": "केवल अन्य",
+    "restrictsWhoSeesAndCanApplyForThis": "कौन अवकाश देख और माँग सकता है, यह सीमित करता है, जैसे मातृत्व केवल महिलाओं के लिए।",
+    "carryForwardUnusedDaysWithinTheYear": "वर्ष के भीतर बचे दिन आगे बढ़ाएँ",
+    "whenOnUnusedDaysFromOnePeriodQuarter": "चालू होने पर बचे दिन अगली अवधि में जाते हैं। बंद होने पर अवधि के अंत में समाप्त होते हैं। वार्षिक अर्जन पर प्रभाव नहीं।",
+    "quota": "कोटा",
+    "accrual": "अर्जन",
+    "carry": "स्थानांतरण",
+    "applicable": "पात्रता",
+    "noPoliciesConfigured": "कोई नीति कॉन्फ़िगर नहीं",
+    "cumulative": "संचयी",
+    "resets": "रीसेट होता है",
+    "employeeLeaves": "कर्मचारियों के अवकाश",
+    "bulkGrant": "सामूहिक आवंटन",
+    "adjust": "समायोजित करें",
+    "changesAreAuditLogged": "· बदलाव ऑडिट में दर्ज होते हैं",
+    "allocated": "आवंटित",
+    "used02c0e": "उपयोग किए गए",
+    "storedRowSays": "सहेजा गया मान",
+    "effectiveAllocationDerivedFrom": "; प्रभावी आवंटन की गणना",
+    "usedce078": "उपयोग किए गए।",
+    "extraDaysGrantedAddedToAllocation": "अतिरिक्त दिन (आवंटन में जोड़े गए)",
+    "useAPositiveValueToGrantBonusDays": "बोनस दिन देने के लिए धनात्मक और पहले दिए गए दिन वापस लेने के लिए ऋणात्मक मान दें।",
+    "usedSoFarAdvancedUseSparingly": "अब तक उपयोग (उन्नत — सावधानी से)",
+    "resetUsedTo0": "उपयोग को 0 करें",
+    "bulkGrantLeaves": "सामूहिक अवकाश दें",
+    "applyAPositiveOrNegativeDeltaToSelected": "चुने हुए कर्मचारियों के एक अवकाश प्रकार में दिन जोड़ें या घटाएँ।",
+    "daysDelta": "दिनों में बदलाव",
+    "selectEmployees": "कर्मचारी चुनें (",
+    "noEmployeesOnThisPage": "इस पृष्ठ पर कोई कर्मचारी नहीं।",
+    "empCloudSetup": "EMP Cloud सेटअप",
+    "step": "चरण",
+    "complete": "% पूरा",
+    "finishSetup": "सेटअप पूरा करें",
+    "companyLogo": "कंपनी का लोगो",
+    "dragDropYourLogoHereOrClickTo": "लोगो यहाँ खींचकर छोड़ें या चुनने के लिए क्लिक करें",
+    "selectTheDepartmentsYouWantToCreateYou": "बनाए जाने वाले विभाग चुनें। बाद में और जोड़ सकते हैं।",
+    "inviteYourTeamMembersByEmailTheyWill": "ईमेल से टीम को संगठन में शामिल होने के लिए आमंत्रित करें।",
+    "addAnotherPerson": "एक और व्यक्ति जोड़ें",
+    "noModulesAvailableAtTheMoment": "अभी कोई मॉड्यूल उपलब्ध नहीं है।",
+    "youCanSubscribeToModulesLaterFromThe": "बाद में मॉड्यूल पृष्ठ से सदस्यता ले सकते हैं।",
+    "chooseTheModulesYourOrganizationNeedsThenSet": "आवश्यक मॉड्यूल, योजना स्तर और लाइसेंस संख्या चुनें।",
+    "selectAtLeastOneModuleToContinueThis": "आगे बढ़ने के लिए कम से कम एक मॉड्यूल चुनें। यह चरण छोड़ा नहीं जा सकता।",
+    "skipTrialStartPaidSubscriptionImmediately": "परीक्षण छोड़ें — भुगतान सदस्यता तुरंत शुरू करें",
+    "whenCheckedSubscriptionsAreActivatedRightAwayAnd": "चुनने पर सदस्यताएँ तुरंत सक्रिय होती हैं और प्रति मॉड्यूल चालान बनता है। न चुनने पर 14 दिन मुफ़्त परीक्षण मिलता है।",
+    "licensesSeats": "लाइसेंस (सीटें)",
+    "defaultLeaveTypes": "डिफ़ॉल्ट अवकाश प्रकार",
+    "setUpTheStandardLeaveTypesForYour": "मानक अवकाश प्रकार सेट करें। बाद में बदल सकते हैं।",
+    "daysYr": "दिन/वर्ष",
+    "defaultWorkShift": "डिफ़ॉल्ट कार्य शिफ्ट",
+    "setUpTheDefaultWorkingHoursForYour": "टीम के डिफ़ॉल्ट कार्य घंटे सेट करें।",
+    "workDays": "कार्य दिवस",
+    "importUsersFromExcelCsv": "Excel / CSV से उपयोगकर्ता आयात करें",
+    "invalid": "अमान्य",
+    "importingUsersPleaseWait": "उपयोगकर्ता आयात हो रहे हैं… कृपया प्रतीक्षा करें।",
+    "importedSuccessfully": "सफलतापूर्वक आयात हुए।",
+    "newDepartmentsCreated": "नए विभाग बने (",
+    "newLocationsCreated": "नए स्थान बने (",
+    "skipped": "छोड़े गए",
+    "withErrors": "त्रुटियों के साथ:",
+    "validUser": "मान्य उपयोगकर्ता",
+    "manageYourOrganizationSTeamMembers": "संगठन की टीम के सदस्य प्रबंधित करें।",
+    "importUsers": "उपयोगकर्ता आयात करें",
+    "sendInvite": "आमंत्रण भेजें",
+    "selectDepartment": "विभाग चुनें",
+    "noManagerTopLevel": "कोई प्रबंधक नहीं (शीर्ष स्तर)",
+    "noUsersFound": "कोई उपयोगकर्ता नहीं मिला"
+  },
+  "interfaceAttributes": {
+    "empAiYourHrAssistantDragToMove": "EMP AI — आपका HR सहायक (खींचकर स्थान बदलें)",
+    "openFullPage": "पूरा पृष्ठ खोलें",
+    "askMeAnything": "कुछ भी पूछें…",
+    "fontSize": "फ़ॉन्ट आकार",
+    "fontSizeSelectTextFirst": "फ़ॉन्ट आकार — पहले टेक्स्ट चुनें",
+    "openChatHistory": "चैट इतिहास खोलें",
+    "closeChatHistoryOverlay": "चैट इतिहास ओवरले बंद करें",
+    "closeChatHistory": "चैट इतिहास बंद करें",
+    "downloadResponseAsPdf": "उत्तर PDF में डाउनलोड करें",
+    "askAboutAttendanceLeavePayrollOrProductivity": "उपस्थिति, अवकाश, वेतन या उत्पादकता के बारे में पूछें…",
+    "messageHrAssistant": "HR सहायक को संदेश भेजें",
+    "stopResponse": "उत्तर रोकें",
+    "closeRenameConversation": "नाम बदलना बंद करें",
+    "deleteConversation": "बातचीत हटाएँ?",
+    "nameEmailCode": "नाम, ईमेल, कोड",
+    "searchByNameEmployeeCodeOrEmail": "नाम, कर्मचारी कोड या ईमेल से खोजें",
+    "nameEmployeeCodeOrEmail": "नाम, कर्मचारी कोड या ईमेल",
+    "minimizeAssistant": "सहायक छोटा करें",
+    "typeYourMessage": "संदेश लिखें…",
+    "rotateTokenAndReSendInvitationEmail": "टोकन बदलें और आमंत्रण ईमेल फिर भेजें",
+    "directoryActions": "निर्देशिका कार्रवाइयाँ",
+    "reEnterPassword": "पासवर्ड फिर दर्ज करें",
+    "eGYearEndCarryForward": "उदा. वर्षांत शेष स्थानांतरण",
+    "deactivateThisLeaveType": "यह अवकाश प्रकार निष्क्रिय करें?",
+    "deleteThisLeavePolicy": "यह अवकाश नीति हटाएँ?",
+    "changeFiscalYear": "वित्त वर्ष बदलें?",
+    "ifCheckedEmployeesStillOnProbationCanApply": "चुनने पर परिवीक्षा वाले कर्मचारी भी यह अवकाश माँग सकते हैं।",
+    "deactivateDataPreserved": "निष्क्रिय करें (डेटा सुरक्षित)",
+    "reactivate": "फिर सक्रिय करें",
+    "searchByNameEmailCode": "नाम, ईमेल, कोड से खोजें…",
+    "employeesPerPage": "प्रति पृष्ठ कर्मचारी",
+    "eGJoinedMidYearCorrectionPerformanceBonus": "उदा. मध्य वर्ष कार्यग्रहण सुधार, प्रदर्शन बोनस…",
+    "resetUsedTo0ForThisFiscalYear": "इस वित्त वर्ष का उपयोग 0 करें?",
+    "eGQ3MoraleBumpForEngineering": "उदा. इंजीनियरिंग के लिए तीसरी तिमाही प्रोत्साहन",
+    "companyLogoPreview": "कंपनी लोगो पूर्वावलोकन",
+    "addCustomDepartment": "कस्टम विभाग जोड़ें…",
+    "searchByNameEmailOrEmployeeCode": "नाम, ईमेल या कर्मचारी कोड से खोजें…"
+  },
+  "interfaceMessages": {
+    "enterTheLinkUrlHttps": "लिंक URL दर्ज करें (https://…)",
+    "organizationAccessControlsUpdated": "संगठन पहुँच नियंत्रण अपडेट हुए",
+    "trialEnds": "परीक्षण समाप्त",
+    "autoRenewOn": "स्वचालित नवीनीकरण चालू",
+    "autoRenewOff": "स्वचालित नवीनीकरण बंद",
+    "creatingPdf": "PDF बन रही है…",
+    "startsAHandsFreeConversationYourSpeechIs": "हैंड्स-फ़्री बातचीत शुरू होती है। आपकी आवाज़ भेजी जाती है और उत्तर पढ़कर सुनाया जाता है।",
+    "voiceModeRequiresTheLatestChromeOrEdge": "वॉइस मोड के लिए नवीनतम Chrome या Edge चाहिए।",
+    "couldNotConfirmThePaypalPaymentPleaseContact": "PayPal भुगतान की पुष्टि नहीं हो सकी। सहायता से संपर्क करें।",
+    "checkPaymentStatus": "भुगतान स्थिति जाँचें",
+    "couldNotLoadRazorpayCheckYourNetworkAnd": "Razorpay लोड नहीं हो सका। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "paymentSuccessfulTheInvoiceHasBeenMarkedPaid": "भुगतान सफल। चालान का भुगतान दर्ज हो गया।",
+    "couldNotVerifyPaymentPleaseContactSupport": "भुगतान सत्यापित नहीं हो सका। सहायता से संपर्क करें।",
+    "thisPaymentMethodIsnTConfiguredYetTry": "यह भुगतान तरीका कॉन्फ़िगर नहीं है। दूसरा प्रदाता चुनें।",
+    "paymentServiceUnavailable": "भुगतान सेवा अनुपलब्ध",
+    "theOverduePaymentIsStillPending": "अतिदेय भुगतान अभी लंबित है।",
+    "paymentConfirmedOrganizationAccessHasBeenRestored": "भुगतान की पुष्टि हुई। संगठन की पहुँच बहाल हो गई।",
+    "openBillingToReviewTheOverdueInvoiceAnd": "बिलिंग खोलकर अतिदेय चालान का भुगतान करें। पुष्टि के बाद पहुँच बहाल होगी।",
+    "pleaseContactYourOrganizationAdministratorOnlyAnAuthorized": "संगठन व्यवस्थापक से संपर्क करें। केवल अधिकृत बिलिंग व्यवस्थापक भुगतान कर सकता है।",
+    "aiPoweredHrAssistantWithRealTimeData": "रीयल-टाइम डेटा वाला AI HR सहायक। जटिल मामलों के लिए HR से संपर्क करें।",
+    "basicHrAssistantForComplexIssuesContactYour": "मूल HR सहायक। जटिल मामलों के लिए HR से संपर्क करें।",
+    "invitationResent": "आमंत्रण फिर भेजा गया।",
+    "invitationSent": "आमंत्रण भेजा गया।",
+    "inviteAllEmployees": "सभी कर्मचारियों को आमंत्रित करें",
+    "inviteAllUnactivatedEmployees": "सभी निष्क्रिय कर्मचारियों को आमंत्रित करें",
+    "thisSendsAFreshInvitationEmailToEvery": "हर सक्रिय कर्मचारी को नया आमंत्रण भेजता है, भले ही पासवर्ड पहले सेट हो। लिंक खोलने पर पासवर्ड नए चुने गए पासवर्ड से बदल जाएगा।",
+    "thisSendsAnInvitationEmailToEveryActive": "बिना पासवर्ड वाले सक्रिय कर्मचारियों को आमंत्रित करता है। लंबित आमंत्रण वाले छोड़ दिए जाते हैं।",
+    "inviting": "आमंत्रण भेजे जा रहे हैं…",
+    "sendInvitations": "आमंत्रण भेजें",
+    "resendInvite": "आमंत्रण फिर भेजें",
+    "passwordResetAndCopiedToClipboard": "पासवर्ड रीसेट हुआ और कॉपी किया गया",
+    "passwordResetShareSecurely": "पासवर्ड रीसेट हुआ — सुरक्षित साझा करें",
+    "applyAdjustment": "समायोजन लागू करें",
+    "manageSettingsTypesPoliciesAndEmployeeBalances": "सेटिंग, प्रकार, नीतियाँ और कर्मचारी शेष प्रबंधित करें।",
+    "initializing": "प्रारंभ हो रहा है…",
+    "initializeBalances": "शेष प्रारंभ करें",
+    "allUsersAlreadyHaveBalanceRowsForEvery": "सभी उपयोगकर्ताओं के लिए सक्रिय नीतियों का शेष पहले मौजूद है। कोई नया रिकॉर्ड नहीं बना।",
+    "saveSettings": "सेटिंग सहेजें",
+    "applying": "लागू हो रहा है…",
+    "pleaseSelectAtLeastOneModuleToContinue": "आगे बढ़ने के लिए कम से कम एक मॉड्यूल चुनें।",
+    "pleaseUploadAnImageFilePngJpgWebp": "चित्र फ़ाइल अपलोड करें (PNG, JPG, WebP या SVG)।",
+    "logoMustBe2MbOrSmaller": "लोगो 2 MB या छोटा होना चाहिए।",
+    "lessOptions": "कम विकल्प",
+    "moreOptions": "अधिक विकल्प"
+  },
+  "richTextEditor": {
+    "small": "छोटा",
+    "normal": "सामान्य",
+    "medium": "मध्यम",
+    "large": "बड़ा",
+    "huge": "बहुत बड़ा",
+    "bold": "मोटा",
+    "italic": "तिरछा",
+    "underline": "रेखांकित",
+    "headingOne": "शीर्षक 1",
+    "headingTwo": "शीर्षक 2",
+    "bulletList": "बुलेट सूची",
+    "numberedList": "क्रमांकित सूची",
+    "insertLink": "लिंक जोड़ें",
+    "clearFormatting": "फ़ॉर्मेटिंग हटाएँ",
+    "editorLabel": "रिच टेक्स्ट संपादक"
+  },
+  "accessibleActions": {
+    "collapse": "समेटें",
+    "expand": "विस्तार करें",
+    "stopVoice": "वॉइस मोड रोकें",
+    "startVoice": "वॉइस मोड शुरू करें",
+    "startHandsfree": "हैंड्स-फ़्री वॉइस बातचीत शुरू करें",
+    "voiceRequires": "वॉइस मोड के लिए नवीनतम Chrome या Edge चाहिए",
+    "collapseTimeline": "टाइमलाइन समेटें",
+    "expandTimeline": "टाइमलाइन विस्तार करें",
+    "hideTimeline": "टाइमलाइन छिपाएँ",
+    "showTimeline": "टाइमलाइन दिखाएँ",
+    "cancelInvitation": "आमंत्रण रद्द करें?"
+  },
+  "dynamicText": {
+    "openName": "{{name}} खोलें",
+    "renameName": "{{name}} का नाम बदलें",
+    "deleteName": "{{name}} हटाएँ",
+    "removeConversation": "“{{name}}” और उसका संदेश इतिहास चैट सूची से हट जाएगा।",
+    "moreActions": "{{name}} के लिए अधिक कार्रवाइयाँ",
+    "openChat": "{{name}} के साथ चैट खोलें",
+    "conversation": "बातचीत",
+    "untitledChat": "बिना शीर्षक की चैट",
+    "providerClaude": "Claude मॉडल के साथ उन्नत तर्क और विश्लेषण",
+    "providerOpenai": "OpenAI के GPT-4o और GPT-4 Turbo मॉडल",
+    "providerGemini": "Google के Gemini Pro और Flash मॉडल",
+    "providerDeepseek": "DeepSeek के किफ़ायती तर्क मॉडल",
+    "providerGroq": "Groq LPU हार्डवेयर से तेज़ अनुमान",
+    "providerOllama": "Ollama से मॉडल स्थानीय रूप से चलाएँ — API कुंजी नहीं चाहिए",
+    "providerCompatible": "OpenAI-संगत API वाला कोई भी प्रदाता"
+  },
+  "fallbackLabels": {
+    "noAdminEmail": "व्यवस्थापक ईमेल नहीं",
+    "preparingAnswer": "उत्तर तैयार हो रहा है…",
+    "deleteEmployeeFailed": "कर्मचारी हटाया नहीं जा सका",
+    "noDepartment": "कोई विभाग नहीं"
+  },
+  "contextText": {
+    "cancelInvitation": "{{email}} का आमंत्रण रद्द करें?",
+    "fiscalYearDescription": "वित्त वर्ष {{year}} — सेटिंग, प्रकार, नीतियाँ और कर्मचारी शेष प्रबंधित करें।",
+    "balancesInitialized": "बनाए गए शेष रिकॉर्ड: {{count}}",
+    "applyEmployees": "कर्मचारियों पर लागू करें: {{count}}",
+    "step": "चरण {{step}}"
+  },
+  "demoSso": {
+    "title": "EmpCloud डेमो",
+    "invalid": "यह डेमो लिंक अमान्य है। कृपया डेमो फिर से शुरू करें।",
+    "expired": "इस डेमो लिंक की अवधि समाप्त हो गई है या यह पहले उपयोग हो चुका है। डेमो फिर शुरू करें।",
+    "signIn": "साइन इन पर जाएँ",
+    "switchAccount": "आप {{email}} के रूप में साइन इन हैं। साझा डेमो खाते में बदलना जारी रखें?",
+    "continue": "डेमो में आगे बढ़ें",
+    "signingIn": "डेमो में साइन इन हो रहा है…"
   }
 }

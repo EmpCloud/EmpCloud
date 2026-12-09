@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -255,9 +256,7 @@ export default function LeaveApplicationsPage() {
                           <button
                             onClick={() => cancelMut.mutate(app.id)}
                             className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-md hover:bg-muted/70"
-                          >
-                            Cancel
-                          </button>
+                          ><LocalizedText translationKey="kb.cancel" /></button>
                         )}
                       </div>
                       {canApprove && actionId === app.id && app.status === "pending" && (

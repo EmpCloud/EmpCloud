@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -579,7 +580,7 @@ function HRPoliciesView() {
                                       </div>
                                     </div>
                                     <span className="text-xs text-muted-foreground">
-                                      {new Date(a.acknowledged_at).toLocaleDateString()}
+                                      {new Date(a.acknowledged_at).toLocaleDateString(getFormattingLocale())}
                                     </span>
                                   </div>
                                 ))}

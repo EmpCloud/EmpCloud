@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 // =============================================================================
 // EMP CLOUD — API Keys settings card
 //
@@ -36,7 +37,7 @@ function fmtDate(v: string | null, t: TFn): string {
   const emptyDate = t("apiKeysCard.emptyDate");
   if (!v) return emptyDate;
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? emptyDate : d.toLocaleDateString();
+  return Number.isNaN(d.getTime()) ? emptyDate : d.toLocaleDateString(getFormattingLocale());
 }
 
 function keyStatus(k: ApiKey, t: TFn): { label: string; cls: string } {

@@ -1,3 +1,6 @@
+import { useLocalizedLabels } from "@/components/ui/LocalizedText";
+import { getFormattingLocale } from "@/lib/formatting-locale";
+import { LocalizedText } from "@/components/ui/LocalizedText";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -243,7 +246,7 @@ function renderInline(text: string, onClickSuggestion?: (text: string) => void):
 
 function MessageBubble({ message, onSend }: { message: Message; onSend?: (text: string) => void }) {
   const isUser = message.role === "user";
-  const time = new Date(message.created_at).toLocaleTimeString("en-US", {
+  const time = new Date(message.created_at).toLocaleTimeString(getFormattingLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -307,6 +310,7 @@ function TypingIndicator() {
 // ---------------------------------------------------------------------------
 
 export default function ChatbotPage() {
+  const translateLabel = useLocalizedLabels();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { i18n } = useTranslation();
@@ -456,9 +460,9 @@ export default function ChatbotPage() {
                 <Sparkles className="h-4 w-4 text-white" />
               </div>
               <div>
-                <h2 className="text-[13px] font-semibold text-foreground">AI Assistant</h2>
+                <h2 className="text-[13px] font-semibold text-foreground"><LocalizedText translationKey="nav.chatbot" /></h2>
                 <p className="text-[10px] text-muted-foreground">
-                  {aiStatus?.engine === "ai" ? "AI-powered" : "Basic mode"}
+                  {aiStatus?.engine === "ai" ? translateLabel("aiBadge.label") : translateLabel("interfaceText.basicMode")}
                 </p>
               </div>
             </div>
@@ -472,9 +476,7 @@ export default function ChatbotPage() {
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Plus className="h-4 w-4" />
-            )}
-            New Conversation
-          </button>
+            )}<LocalizedText translationKey="interfaceText.newConversation" /></button>
         </div>
 
         {/* Conversation list */}
@@ -482,8 +484,8 @@ export default function ChatbotPage() {
           {visibleConversations.length === 0 ? (
             <div className="text-center py-12 px-4">
               <MessageCircle className="h-10 w-10 text-muted-foreground/50 mx-auto mb-3" />
-              <p className="text-[13px] text-muted-foreground">No conversations yet</p>
-              <p className="text-[11px] text-muted-foreground mt-1">Start a new conversation above</p>
+              <p className="text-[13px] text-muted-foreground"><LocalizedText translationKey="messagesPage.list.noConversationsTitle" /></p>
+              <p className="text-[11px] text-muted-foreground mt-1"><LocalizedText translationKey="interfaceText.startANewConversationAbove" /></p>
             </div>
           ) : (
             visibleConversations.map((c) => (
@@ -500,15 +502,14 @@ export default function ChatbotPage() {
                   className="flex-1 text-left px-3 py-2.5 min-w-0"
                 >
                   <p className="text-[13px] font-medium text-foreground truncate">
-                    {c.title || "New conversation"}
+                    {c.title || translateLabel("interfaceText.newConversation")}
                   </p>
                   <p className="text-[10px] tabular-nums text-muted-foreground mt-0.5">
-                    {new Date(c.updated_at).toLocaleDateString("en-US", {
+                    {new Date(c.updated_at).toLocaleDateString(getFormattingLocale(), {
                       month: "short",
                       day: "numeric",
                     })}{" "}
-                    &middot; {c.message_count} messages
-                  </p>
+                    &middot; {c.message_count}{" "}<LocalizedText translationKey="nav.messages" /></p>
                 </button>
                 <button
                   onClick={(e) => {
@@ -533,7 +534,7 @@ export default function ChatbotPage() {
             <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card shrink-0">
               <button
                 onClick={handleBack}
-                title="Back to conversations"
+                title={translateLabel("messageThread.header.backToConversations")}
                 className="p-1.5 text-muted-foreground hover:text-muted-foreground rounded-md hover:bg-muted"
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -543,24 +544,21 @@ export default function ChatbotPage() {
               </div>
               <div>
                 <h3 className="text-[13px] font-medium text-foreground">
-                  {conversations.find((c) => c.id === activeConvoId)?.title || "New Conversation"}
+                  {conversations.find((c) => c.id === activeConvoId)?.title || translateLabel("interfaceText.newConversation")}
                 </h3>
                 <div className="flex items-center gap-1.5">
-                  <p className="text-[10px] text-green-600 dark:text-green-400 font-medium">Online</p>
+                  <p className="text-[10px] text-green-600 dark:text-green-400 font-medium"><LocalizedText translationKey="messageThread.presence.online" /></p>
                   {aiStatus?.engine === "ai" ? (
                     <span className="inline-flex items-center gap-0.5 bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded-md text-[9px] font-medium">
-                      <Sparkles className="h-2.5 w-2.5" /> AI-powered
-                    </span>
+                      <Sparkles className="h-2.5 w-2.5" />{" "}<LocalizedText translationKey="aiBadge.label" /></span>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 bg-muted text-muted-foreground px-1.5 py-0.5 rounded-md text-[9px]">
-                      Basic mode
-                    </span>
+                    <span className="inline-flex items-center gap-0.5 bg-muted text-muted-foreground px-1.5 py-0.5 rounded-md text-[9px]"><LocalizedText translationKey="interfaceText.basicMode" /></span>
                   )}
                 </div>
               </div>
               <button
                 onClick={handleMinimize}
-                title="Minimize assistant"
+                title={translateLabel("interfaceAttributes.minimizeAssistant")}
                 className="ml-auto p-1.5 text-muted-foreground hover:text-violet-700 hover:bg-violet-50 rounded-md transition-colors"
               >
                 <Minimize2 className="h-4 w-4" />
@@ -574,12 +572,8 @@ export default function ChatbotPage() {
                   <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-200">
                     <Sparkles className="h-8 w-8 text-white" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-1">
-                    How can I help you today?
-                  </h3>
-                  <p className="text-[13px] text-muted-foreground mb-6 max-w-md">
-                    I can answer questions about leave, attendance, policies, holidays, and more.
-                  </p>
+                  <h3 className="text-lg font-semibold text-foreground mb-1"><LocalizedText translationKey="interfaceText.howCanIHelpYouToday" /></h3>
+                  <p className="text-[13px] text-muted-foreground mb-6 max-w-md"><LocalizedText translationKey="interfaceText.iCanAnswerQuestionsAboutLeaveAttendancePolicies" /></p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg w-full">
                     {suggestions.slice(0, 6).map((s, i) => (
                       <button
@@ -632,7 +626,7 @@ export default function ChatbotPage() {
                       handleSend();
                     }
                   }}
-                  placeholder="Type your message..."
+                  placeholder={translateLabel("interfaceAttributes.typeYourMessage")}
                   disabled={sendMsg.isPending}
                   className="flex-1 px-4 py-2.5 bg-muted border border-border rounded-md text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent disabled:opacity-50"
                 />
@@ -650,8 +644,8 @@ export default function ChatbotPage() {
               </div>
               <p className="text-[10px] text-muted-foreground text-center mt-2">
                 {aiStatus?.engine === "ai"
-                  ? "AI-powered HR assistant with real-time data access. For complex issues, contact your HR team."
-                  : "Basic HR assistant. For complex issues, contact your HR team."}
+                  ? translateLabel("interfaceMessages.aiPoweredHrAssistantWithRealTimeData")
+                  : translateLabel("interfaceMessages.basicHrAssistantForComplexIssuesContactYour")}
               </p>
             </div>
           </>
@@ -660,7 +654,7 @@ export default function ChatbotPage() {
           <div className="relative flex-1 flex flex-col items-center justify-center bg-muted/50">
             <button
               onClick={handleMinimize}
-              title="Minimize assistant"
+              title={translateLabel("interfaceAttributes.minimizeAssistant")}
               className="absolute top-3 right-3 p-1.5 text-muted-foreground hover:text-violet-700 hover:bg-violet-50 rounded-md transition-colors"
             >
               <Minimize2 className="h-4 w-4" />
@@ -668,10 +662,8 @@ export default function ChatbotPage() {
             <div className="h-20 w-20 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-6 shadow-xl shadow-violet-200">
               <Sparkles className="h-10 w-10 text-white" />
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-foreground mb-2">AI HR Assistant</h2>
-            <p className="text-[13px] text-muted-foreground mb-6 max-w-sm text-center">
-              Get instant answers to your HR questions. Ask about leave, attendance, policies, holidays, and more.
-            </p>
+            <h2 className="text-xl font-semibold tracking-tight text-foreground mb-2"><LocalizedText translationKey="interfaceText.aiHrAssistant" /></h2>
+            <p className="text-[13px] text-muted-foreground mb-6 max-w-sm text-center"><LocalizedText translationKey="interfaceText.getInstantAnswersToYourHrQuestionsAsk" /></p>
             <button
               onClick={handleNewChat}
               disabled={createConvo.isPending}
@@ -681,9 +673,7 @@ export default function ChatbotPage() {
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Plus className="h-4 w-4" />
-              )}
-              Start a Conversation
-            </button>
+              )}<LocalizedText translationKey="interfaceText.startAConversation" /></button>
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg w-full px-4">
               {suggestions.slice(0, 4).map((s, i) => (
                 <div
@@ -703,7 +693,7 @@ export default function ChatbotPage() {
       {/* Delete confirmation */}
       <ConfirmDialog
         open={deleteId !== null}
-        title="Delete conversation?"
+        title={translateLabel("interfaceAttributes.deleteConversation")}
         description="This conversation and all of its messages will be permanently deleted. This action cannot be undone."
         confirmText="Delete"
         variant="danger"

@@ -165,7 +165,27 @@
         "custom": "自定义",
         "onboarding": "入职",
         "exit_survey": "离职调查"
-      }
+      },
+      "upcomingDates": "即将到来",
+      "perPage": "每页 {{count}} 条",
+      "publishSuccess": "问卷发布成功。",
+      "publishError": "无法发布问卷。",
+      "closeSuccess": "问卷关闭成功。",
+      "closeError": "无法关闭问卷。",
+      "deleteSuccess": "问卷删除成功。",
+      "deleteError": "无法删除问卷。",
+      "searchPlaceholder": "按标题或关键词搜索问卷…",
+      "allDates": "所有日期",
+      "currentDates": "正在进行",
+      "endedDates": "已结束",
+      "unscheduledDates": "无日期",
+      "selectAll": "选择此页的所有问卷",
+      "loadError": "无法加载问卷。",
+      "selectSurvey": "选择问卷 {{title}}",
+      "showingRange": "问卷 {{from}}–{{to}}，共 {{total}} 份",
+      "perPageLabel": "每页问卷数",
+      "goToPage": "前往第 {{page}} 页",
+      "deleteDescription": "此问卷草稿将被永久删除。此操作无法撤销。"
     }
   },
   "assets": {
@@ -227,7 +247,21 @@
         "good": "良好",
         "fair": "一般",
         "poor": "较差"
-      }
+      },
+      "reset": "重置",
+      "clear": "清除",
+      "selected": "已选 {{count}} 项",
+      "selectAsset": "选择 {{name}}",
+      "viewAsset": "查看 {{name}}",
+      "filters": "资产筛选",
+      "statusFilter": "按状态筛选",
+      "categoryFilter": "按类别筛选",
+      "assigneeFilter": "已按领用人筛选",
+      "loadFailed": "无法加载资产。",
+      "tableCaption": "组织资产",
+      "selectAll": "选择此页的所有资产",
+      "range": "资产 {{first}}–{{last}}，共 {{total}} 个",
+      "rowsPerPage": "每页行数"
     }
   },
   "feedback": {
@@ -386,7 +420,13 @@
       "communication": "沟通",
       "people_and_hr": "人员与人力资源",
       "workplace_and_community": "工作场所与社区"
-    }
+    },
+    "assetCategories": "资产类别",
+    "whistleblowingDashboard": "举报仪表板",
+    "rolesPermissions": "角色与权限",
+    "manageSubscriptions": "管理订阅",
+    "invoices": "发票",
+    "pricing": "定价"
   },
   "common": {
     "save": "保存",
@@ -441,7 +481,15 @@
     "noNotifications": "暂无通知",
     "viewAll": "查看全部",
     "review": "查看",
-    "cancelInvitationTooltip": "取消此邀请并移除未激活的用户"
+    "cancelInvitationTooltip": "取消此邀请并移除未激活的用户",
+    "showLess": "收起",
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "remove": "删除",
+    "add": "添加",
+    "deactivate": "停用",
+    "resetFilters": "重置筛选",
+    "goToPage": "前往第 {{page}} 页"
   },
   "auth": {
     "signIn": "登录",
@@ -537,7 +585,8 @@
       "announcements": "公告",
       "policies": "政策"
     },
-    "opensInNewTab": "在新标签页中打开"
+    "opensInNewTab": "在新标签页中打开",
+    "mainNavigation": "主导航"
   },
   "plans": {
     "basic": "基础版",
@@ -888,7 +937,14 @@
       "next": "下一页",
       "downloadFailed": "文档下载失败。",
       "deleteTitle": "删除此文档？",
-      "deleteDesc": "此文档将被永久删除。此操作无法撤销。"
+      "deleteDesc": "此文档将被永久删除。此操作无法撤销。",
+      "moreFilters": "更多筛选",
+      "select": "请选择",
+      "perPage": "每页",
+      "quickViews": "快捷视图",
+      "selectAll": "选择所有文档",
+      "selected": "已选择",
+      "deleteSelectedDesc": "删除选中的文档（{{count}} 个）？此操作无法撤销。"
     }
   },
   "policies": {
@@ -1187,11 +1243,42 @@
       "maxOvertimeHelp": "班次结束后，未签退记录保持活动状态的时长。设置为 0 将使用系统默认的 12 小时。",
       "shiftOptions": "班次选项",
       "duplicateName": "{{name}} 副本",
-      "stats": { "total": "班次总数", "active": "活动班次", "day": "白班", "night": "夜班", "createdThisMonth": "↑ 本月 {{count}} 个", "allConfigured": "所有已配置班次", "percentOfTotal": "占总数的 {{percent}}%" },
-      "filters": { "searchLabel": "按班次名称搜索", "searchPlaceholder": "按班次名称搜索…", "type": "班次类型", "allTypes": "所有类型", "day": "白班", "night": "夜班", "apply": "应用筛选" },
-      "list": { "title": "班次列表（{{count}}）", "show": "显示", "perPage": "每页", "range": "第 {{start}}–{{end}} 个，共 {{total}} 个", "emptyRange": "0 / 0", "caption": "已配置的工作班次" },
-      "actions": { "closeForm": "关闭班次表单", "edit": "编辑 {{name}}", "duplicate": "复制", "duplicateNamed": "复制 {{name}}", "deactivate": "停用 {{name}}" },
-      "errors": { "deactivate": "无法停用班次。" },
+      "stats": {
+        "total": "班次总数",
+        "active": "活动班次",
+        "day": "白班",
+        "night": "夜班",
+        "createdThisMonth": "↑ 本月 {{count}} 个",
+        "allConfigured": "所有已配置班次",
+        "percentOfTotal": "占总数的 {{percent}}%"
+      },
+      "filters": {
+        "searchLabel": "按班次名称搜索",
+        "searchPlaceholder": "按班次名称搜索…",
+        "type": "班次类型",
+        "allTypes": "所有类型",
+        "day": "白班",
+        "night": "夜班",
+        "apply": "应用筛选"
+      },
+      "list": {
+        "title": "班次列表（{{count}}）",
+        "show": "显示",
+        "perPage": "每页",
+        "range": "第 {{start}}–{{end}} 个，共 {{total}} 个",
+        "emptyRange": "0 / 0",
+        "caption": "已配置的工作班次"
+      },
+      "actions": {
+        "closeForm": "关闭班次表单",
+        "edit": "编辑 {{name}}",
+        "duplicate": "复制",
+        "duplicateNamed": "复制 {{name}}",
+        "deactivate": "停用 {{name}}"
+      },
+      "errors": {
+        "deactivate": "无法停用班次。"
+      },
       "table": {
         "name": "名称",
         "timing": "时间",
@@ -1250,7 +1337,35 @@
         "status": "状态",
         "actions": "操作"
       },
-      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records"
+      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records",
+      "pendingRequests": "待审批申请",
+      "approvedRequests": "已批准申请",
+      "rejectedRequests": "已拒绝申请",
+      "totalRequests": "申请总数",
+      "awaitingApproval": "等待审批",
+      "allTime": "所有时间",
+      "allRequests": "所有申请",
+      "myRequests": "我的申请",
+      "location": "地点",
+      "allLocations": "所有地点",
+      "department": "部门",
+      "allDepartments": "所有部门",
+      "dateRange": "日期范围",
+      "reset": "重置",
+      "applyFilters": "应用筛选",
+      "sortBy": "排序方式",
+      "dateNewest": "日期（从新到旧）",
+      "dateOldest": "日期（从旧到新）",
+      "view": "视图",
+      "tableView": "表格视图",
+      "gridView": "网格视图",
+      "searchEmployee": "搜索员工",
+      "searchPlaceholder": "按员工姓名、邮箱或编号搜索…",
+      "selectAll": "选择所有可见申请",
+      "selectRequest": "选择申请 {{id}}",
+      "request": "考勤补正申请",
+      "requestDate": "申请日期",
+      "ofTotal": "占总数的 {{percent}}"
     },
     "shiftSchedule": {
       "title": "班次安排",
@@ -1268,7 +1383,9 @@
         "editTooltip": "编辑分配",
         "removeTooltip": "移除分配",
         "assignTooltip": "分配班次",
-        "removeConfirm": "要移除此班次分配吗？"
+        "removeConfirm": "要移除此班次分配吗？",
+        "off": "休",
+        "offTooltip": "{{shift}} 在这一天休息"
       },
       "bulk": {
         "title": "批量分配班次",
@@ -1284,7 +1401,8 @@
       "quick": {
         "title": "分配班次",
         "dateLabel": "日期",
-        "assign": "分配"
+        "assign": "分配",
+        "offDayWarning": "该班次在所选日期休息。更改班次工作日之前，单元格将显示“休息”。"
       },
       "edit": {
         "title": "编辑分配",
@@ -1292,7 +1410,10 @@
         "from": "从",
         "toOptional": "至（可选）",
         "saving": "保存中...",
-        "save": "保存"
+        "save": "保存",
+        "weekoffOverrideHint": "所选日期范围将保存为周休。此前和此后的日期仍使用原班次。",
+        "weekoffToggle": "标记为周休",
+        "weekoffHint": "将所选日期范围设为休息，保留周边的班次日期。"
       },
       "my": {
         "loading": "正在加载您的排班...",
@@ -1320,7 +1441,8 @@
         "entries": "条",
         "showingRange": "显示 {{total}} 条中的 {{from}} 至 {{to}} 条",
         "noResults": "没有员工符合您的搜索。"
-      }
+      },
+      "thisMonth": "本月"
     },
     "my": {
       "title": "我的考勤",
@@ -1940,7 +2062,9 @@
         "breached": "已违反",
         "at-risk": "有风险",
         "on-track": "正常"
-      }
+      },
+      "createdDateLabel": "创建日期",
+      "searchPlaceholderDetailed": "按ID、主题或关键词搜索工单…"
     },
     "title": "帮助中心",
     "myTickets": "我的工单",
@@ -2601,6 +2725,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "适应全部",
     "title": "组织结构图",
     "subtitle": "可视化整个组织的汇报结构。",
     "people": "人员",
@@ -2837,7 +2962,27 @@
     "optional": "（可选）",
     "endDateHint": "留空表示无期限覆盖。",
     "notePlaceholder": "例如 在家办公2周、现场项目、休假代班…",
-    "createOverride": "创建覆盖"
+    "createOverride": "创建覆盖",
+    "resetDefault": "重置为默认",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "configure": "配置",
+    "telegramTestSent": "{{date}} 的报告已发送至 {{sent}}/{{chats}} 个聊天：共 {{total}} 人，出勤 {{present}} 人，缺勤 {{absent}} 人。",
+    "telegramTestFailed": "无法发送测试报告。",
+    "telegramInvalidId": "聊天ID必须是数字。向机器人发送 /start 获取ID。",
+    "telegramDuplicateId": "该聊天ID已添加。",
+    "telegramTitle": "每日考勤报告（Telegram）",
+    "telegramDesc": "每天午夜向以下聊天发送前一天的完整报告，包含所有员工的签到、签退及缺勤名单。",
+    "telegramDescShort": "向选定的Telegram聊天发送每日考勤摘要。",
+    "telegramEnable": "启用每日报告",
+    "telegramRecipients": "接收方聊天ID",
+    "telegramHowTo": "私聊或在已加入的群组中向EMP Cloud机器人发送 /start，将返回的ID粘贴到此处。可添加多个ID。",
+    "added": "已添加",
+    "telegramIdPlaceholder": "例如 123456789 或 -1001234567890",
+    "telegramSendTest": "发送测试报告",
+    "telegramSendTestHelp": "向上述所有聊天发送最近一个完整日期的实际报告，即使每日报告已关闭也可发送。",
+    "telegramNeedChatId": "请先添加聊天ID，再发送测试报告。",
+    "geofencesSummary": "为移动签到创建基于位置的边界。"
   },
   "kioskPin": {
     "backToBiometrics": "返回生物识别",
@@ -2895,7 +3040,23 @@
     "errEnterEmail": "输入要关联的邮箱",
     "linkOrganization": "关联组织",
     "errAddOrg": "添加关联组织失败",
-    "errRemoveOrg": "移除关联组织失败"
+    "errRemoveOrg": "移除关联组织失败",
+    "howItWorks": "查看使用方法",
+    "securityGuidelines": "PIN安全指南",
+    "recentActivity": "最近访问活动",
+    "activityUnavailable": "此处暂不提供访问记录。",
+    "whatItDoes": "功能说明",
+    "livenessBenefitOne": "通过眨眼和动作检测区分真实与伪造的人脸",
+    "livenessBenefitTwo": "帮助防止照片或视频欺骗",
+    "livenessBenefitThree": "建议用于高安全性环境",
+    "addOrganization": "添加组织",
+    "noOrgsLinkedHint": "添加组织以允许其员工登录您的自助终端设备。",
+    "pinRuleTitle": "6位PIN码",
+    "pinRuleDescription": "使用安全的6位PIN码",
+    "privateRuleTitle": "保持私密",
+    "privateRuleDescription": "不要与任何人分享您的PIN码",
+    "changeRuleTitle": "定期更改",
+    "changeRuleDescription": "定期更新您的PIN码"
   },
   "holidays": {
     "title": "节假日",
@@ -3045,7 +3206,28 @@
     "yes": "是",
     "no": "否",
     "editArticleTooltip": "编辑文章",
-    "deleteArticleTooltip": "删除文章"
+    "deleteArticleTooltip": "删除文章",
+    "categories": "类别",
+    "sortRecent": "排序：最新",
+    "gridView": "网格视图",
+    "listView": "列表视图",
+    "totalArticles": "文章总数",
+    "publishedKnowledge": "已发布知识",
+    "trendUnavailable": "趋势不可用",
+    "totalViews": "浏览总数",
+    "acrossAllArticles": "涵盖所有文章",
+    "helpfulRate": "有用率",
+    "readerFeedback": "基于读者反馈",
+    "organizedKnowledge": "分类整理的知识",
+    "overview": "知识库概览",
+    "searchLongPlaceholder": "搜索文章、关键词或问题…",
+    "sortArticles": "文章排序",
+    "sortMostViewed": "排序：浏览最多",
+    "sortTitle": "排序：标题",
+    "viewStyle": "文章显示方式",
+    "unknownAuthor": "未知作者",
+    "showingArticles": "文章 {{start}}–{{end}}，共 {{total}} 篇",
+    "goToPage": "前往第 {{page}} 页"
   },
   "surveyRespond": {
     "title": "调查",
@@ -3152,7 +3334,17 @@
       "found": "已找到",
       "damaged": "已损坏",
       "updated": "已更新"
-    }
+    },
+    "allCategories": "所有类别",
+    "errorTitle": "无法加载资产仪表板",
+    "errorDescription": "无法加载最新数据。请检查连接后重试。",
+    "categoryFilter": "筛选资产类别",
+    "categoryShare": "{{category}} 占资产的 {{percentage}}%",
+    "showMoreCategories": "显示更多类别：{{count}}",
+    "noAssetsInCategory": "此类别没有资产",
+    "assigneeSort": "主要领用人排序",
+    "byAssets": "按资产",
+    "byName": "按名称"
   },
   "messageThread": {
     "presence": {
@@ -3942,7 +4134,11 @@
       "active": "活跃",
       "inactive": "未激活",
       "totalEmployees": "员工总数",
-      "mrr": "月度经常性收入"
+      "mrr": "月度经常性收入",
+      "subscribed": "已订阅组织",
+      "licenses": "已使用 / 已购买许可证",
+      "trials": "试用中的组织",
+      "paymentAttention": "需关注的付款"
     },
     "filters": {
       "search": "搜索",
@@ -4266,23 +4462,66 @@
       "seatUtilization": "席位使用率",
       "activeUsers": "活跃用户",
       "inactive_one": "{{count}} 名不活跃",
-      "inactive_other": "{{count}} 名不活跃"
+      "inactive_other": "{{count}} 名不活跃",
+      "needsAttention": "需要处理",
+      "totalSubscriptions": "订阅总数",
+      "currentSubscriptions": "活跃或试用中：{{count}}",
+      "subscriptionHealth": "订阅状态",
+      "activeTrial": "{{active}} 个活跃 · {{trial}} 个试用",
+      "seatUsage": "{{used}} 个已使用 · {{available}} 个可用",
+      "attentionHint": "逾期、待处理或已暂停",
+      "noAttention": "当前没有订阅问题"
     },
     "charts": {
       "planTierDistribution": "套餐等级分布",
       "subscriptionStatus": "订阅状态",
       "billingCycle": "计费周期",
       "seatUtilizationByTier": "按套餐等级划分的席位使用率",
-      "subscriptionChurn": "订阅流失"
+      "subscriptionChurn": "订阅流失",
+      "statusDescription": "按订阅状态显示当前情况。",
+      "statusAria": "{{count}} 个订阅的状态分布",
+      "planCapacity": "套餐分布与席位容量",
+      "planCapacityDescription": "比较各活跃套餐的采用率与许可席位使用情况。",
+      "billingCycleDescription": "活跃和试用订阅的续订频率。",
+      "churnDescription": "过去12个月内取消的订阅。",
+      "churnAria": "按月统计取消的订阅"
     },
     "churn": {
-      "cancelledSeries": "已取消"
+      "cancelledSeries": "已取消",
+      "total": "已取消：{{count}}",
+      "error": "取消历史暂时不可用",
+      "emptyTitle": "没有订阅取消",
+      "emptyDescription": "过去12个月没有取消记录。"
     },
     "seats": "{{used}} / {{total}} 席位",
     "empty": {
       "noData": "暂无数据",
       "noTierData": "暂无等级数据"
-    }
+    },
+    "actions": {
+      "refresh": "刷新",
+      "retry": "重试",
+      "manage": "管理订阅",
+      "review": "审核订阅"
+    },
+    "subscriptionCount": "{{count}} 个订阅",
+    "total": "总计",
+    "current": "当前",
+    "error": {
+      "title": "无法加载订阅分析",
+      "description": "请检查服务器连接后重试。"
+    },
+    "overview": "订阅概览",
+    "insight": {
+      "attentionTitle": "订阅需要跟进",
+      "healthyTitle": "订阅情况良好",
+      "attentionBody": "有 {{count}} 个订阅需要审核。请打开管理页面处理其状态。",
+      "healthyBody": "当前所有订阅均为活跃或试用状态。过去12个月的取消数：{{count}}。"
+    },
+    "planShare": "{{count}} 个订阅 · 占当前的 {{share}}%",
+    "utilized": "已使用",
+    "tierUtilizationAria": "{{tier}} 席位使用情况",
+    "availableSeats": "可用：{{count}}"
   },
   "systemNotifications": {
     "title": "系统通知",
@@ -5320,7 +5559,8 @@
       "categoryPlaceholder": "选择类别",
       "expiryLabel": "到期日期",
       "submit": "上传",
-      "submitting": "上传中..."
+      "submitting": "上传中...",
+      "noCategories": "暂无类别。请让人事管理员添加类别。"
     },
     "list": {
       "loading": "正在加载您的文档...",
@@ -6529,7 +6769,10 @@
       "compliance": "SLA 达成率",
       "compliant": "符合",
       "breached": "已违反",
-      "resolvedWithinSla": "在 SLA 内解决的工单"
+      "resolvedWithinSla": "在 SLA 内解决的工单",
+      "pending": "待处理",
+      "resolved": "已解决",
+      "withinSla": "在SLA期限内"
     },
     "metrics": {
       "avgResolutionTime": "平均解决时长",
@@ -6575,7 +6818,10 @@
       "resolved": "已解决",
       "closed": "已关闭",
       "reopened": "已重新打开"
-    }
+    },
+    "vsLastMonth": "与上月相比",
+    "vsYesterday": "与昨天相比",
+    "dateRangeHelp": "当前报告周期"
   },
   "ticketDetail": {
     "loading": "正在加载工单...",
@@ -6670,7 +6916,9 @@
     "empty": {
       "title": "尚未提交任何反馈",
       "description": "向人力资源部匿名分享您的想法。",
-      "submitCta": "提交反馈"
+      "submitCta": "提交反馈",
+      "filteredTitle": "没有匹配的反馈",
+      "filteredDescription": "请调整搜索或筛选条件。"
     },
     "card": {
       "urgentBadge": "紧急",
@@ -6686,15 +6934,46 @@
       "markUrgent": "标记为紧急",
       "cancel": "取消",
       "save": "保存更改",
-      "saving": "保存中…"
+      "saving": "保存中…",
+      "description": "在人事审核之前更新您的反馈。"
     },
     "error": {
-      "updateFailed": "更新反馈失败"
+      "updateFailed": "更新反馈失败",
+      "loadTitle": "无法加载您的反馈",
+      "loadFailed": "请重试。"
     },
     "pagination": {
       "summary": "第 {{page}} 页，共 {{totalPages}} 页（共 {{total}} 条）",
       "previous": "上一页",
       "next": "下一页"
+    },
+    "stats": {
+      "total": "反馈总数",
+      "responded": "已回复",
+      "inReview": "审核中",
+      "closed": "已关闭"
+    },
+    "filters": {
+      "all": "全部",
+      "responded": "已回复",
+      "inReview": "审核中",
+      "closed": "已关闭"
+    },
+    "filter": {
+      "searchPlaceholder": "按主题或消息搜索反馈...",
+      "allTime": "全部时间",
+      "last30Days": "最近30天",
+      "last90Days": "最近90天",
+      "lastYear": "过去一年",
+      "clear": "清除筛选",
+      "statusLabel": "按状态筛选反馈",
+      "searchLabel": "搜索反馈",
+      "dateLabel": "按日期筛选反馈"
+    },
+    "actions": {
+      "submitFeedback": "提交反馈",
+      "viewDetails": "查看详情",
+      "hideDetails": "隐藏详情"
     }
   },
   "feedbackDashboard": {
@@ -6749,19 +7028,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "我们重视您的反馈",
+      "subtitle": "帮助我们为所有人打造更好的平台。",
+      "anonymous": {
+        "title": "身份受保护",
+        "description": "您的姓名和电子邮件不会显示给人力资源审核人员。"
+      },
+      "improve": {
+        "title": "帮助我们改进",
+        "description": "您的反馈将推动有意义的改进。"
+      },
+      "quick": {
+        "title": "快速又简单",
+        "description": "只需几个步骤即可分享您的想法。"
+      }
+    },
     "page": {
-      "title": "提交反馈"
+      "title": "提交反馈",
+      "subtitle": "分享您的想法、报告问题或提出改进建议。"
     },
     "success": {
       "title": "反馈已提交",
-      "description": "您的反馈已匿名提交。您的身份不会被存储，任何人都无法查看。您可以在\"我的反馈\"页面查看反馈状态。",
+      "description": "您的反馈已提交。您的姓名和电子邮件不会显示给人力资源审核人员，您可以在“我的反馈”页面查看状态。",
       "submitAnother": "再次提交"
     },
     "anonymousBanner": {
-      "title": "您的反馈完全匿名",
-      "description": "您的身份经过哈希处理，无法追溯到您本人。人力资源部门可以看到反馈内容，但绝不会看到您的姓名或电子邮箱。"
+      "title": "您的身份受到保护",
+      "description": "您的姓名和电子邮件不会显示给人力资源审核人员。受保护的内部引用可用于跟踪和编辑您的反馈。"
     },
     "field": {
+      "urgentDescription": "用于需要立即处理的关键问题。",
+      "characterCount": "{{count}} / {{max}}",
       "category": "类别",
       "subject": "主题",
       "message": "内容",
@@ -6770,11 +7068,15 @@
       "markUrgent": "标记为紧急"
     },
     "action": {
-      "submit": "匿名提交",
+      "clear": "清除",
+      "back": "返回",
+      "submit": "提交反馈",
       "submitting": "提交中……"
     },
     "error": {
-      "submitFailed": "反馈提交失败，请重试。"
+      "submitFailed": "反馈提交失败，请重试。",
+      "titleRequired": "必须填写主题。",
+      "messageRequired": "必须填写消息。"
     },
     "category": {
       "workplace": "工作环境",
@@ -6953,16 +7255,30 @@
     "actions": {
       "addCategory": "添加类别",
       "edit": "编辑",
-      "delete": "删除"
+      "delete": "删除",
+      "deactivate": "停用类别"
     },
     "list": {
       "loading": "正在加载类别...",
-      "empty": "暂无类别。创建您的第一个类别。"
+      "empty": "暂无类别。创建您的第一个类别。",
+      "title": "资产类别",
+      "assetsCount": "{{count}} 项资产",
+      "resultCount": "可见类别：{{count}}",
+      "loadError": "无法加载类别",
+      "loadErrorHelp": "请检查连接后重试。",
+      "noFilterMatches": "没有符合筛选条件的类别",
+      "noMatches": "请更改或重置筛选条件。",
+      "emptyHelp": "创建类别以开始管理公司资产。",
+      "noDescription": "未提供描述。",
+      "assetCountUnavailable": "资产数量不可用"
     },
     "table": {
       "name": "名称",
       "description": "描述",
-      "actions": "操作"
+      "actions": "操作",
+      "status": "状态",
+      "caption": "资产类别及其描述、数量、状态和操作",
+      "assetCount": "资产数量"
     },
     "form": {
       "editTitle": "编辑类别",
@@ -6990,6 +7306,55 @@
       "deactivated": "已停用类别",
       "createFailed": "添加类别失败",
       "updateFailed": "更新类别失败"
+    },
+    "stats": {
+      "totalAssets": "资产总数",
+      "totalCategories": "类别总数",
+      "visibleCategories": "可见的活跃类别",
+      "acrossCategories": "涵盖所有类别",
+      "activeCategories": "活跃类别",
+      "activeHelp": "可用于分配",
+      "inactiveCategories": "非活跃类别",
+      "inactiveHelp": "已暂停或不可用",
+      "noInactive": "没有非活跃类别",
+      "statusUnavailable": "状态数据不可用"
+    },
+    "filters": {
+      "allStatuses": "所有状态",
+      "active": "活跃",
+      "inactive": "停用",
+      "reset": "重置",
+      "label": "类别筛选",
+      "searchLabel": "搜索类别",
+      "searchPlaceholder": "按名称或描述搜索类别…",
+      "statusLabel": "按状态筛选",
+      "sortLabel": "类别排序",
+      "sortAscending": "排序：A 到 Z",
+      "sortDescending": "排序：Z 到 A"
+    },
+    "view": {
+      "table": "表格视图",
+      "grid": "网格视图",
+      "label": "视图选项"
+    },
+    "selection": {
+      "selectCategory": "选择 {{name}}",
+      "selectPage": "选择此页的所有类别"
+    },
+    "status": {
+      "active": "活跃",
+      "inactive": "停用",
+      "unavailable": "状态不可用"
+    },
+    "pagination": {
+      "perPage": "每页",
+      "previous": "上一页",
+      "next": "下一页",
+      "summary": "类别 {{start}}–{{end}}，共 {{total}} 个"
+    },
+    "summaryError": {
+      "title": "资产总数暂时不可用",
+      "description": "类别管理仍可使用，但暂时无法显示资产数量。"
     }
   },
   "myAssets": {
@@ -7202,5 +7567,380 @@
     "light": "浅色",
     "dark": "深色",
     "system": "系统"
+  },
+  "interfaceText": {
+    "empAiYourHrAssistant": "EMP AI — 您的人事助手",
+    "hiThere": "您好！",
+    "howCanIHelpYouToday": "今天有什么可以帮您？",
+    "enableDesktopAlertsForNewMessages": "启用新消息桌面提醒",
+    "desktopAlertsAreBlockedEnableThemInYour": "桌面提醒被阻止。请在浏览器的网站设置中启用。",
+    "size": "大小",
+    "recordsAPaymentForTheFullOutstandingAmount": "记录全部未付金额的付款",
+    "against": "对应",
+    "empBillingWillFlipTheStatusToPaid": "。emp-billing会将状态改为已付款，并在配置邮箱后通知客户。",
+    "someOrganizationAnalyticsCouldNotBeLoadedExisting": "部分组织分析无法加载。现有数据可能不完整。",
+    "licenseUtilization": "许可证使用率",
+    "acrossCurrentSubscriptions": "涵盖当前订阅",
+    "assignedOf": "已分配 /",
+    "purchased": "已购买",
+    "monthlySubscriptionValue": "每月订阅价值",
+    "currentPlansSeparatedByBillingCurrency": "按计费货币划分的当前套餐",
+    "unpaid": "未付款",
+    "paymentAnalyticsUnavailable": "付款分析不可用",
+    "withFreePlans": "使用免费套餐",
+    "renewWithin30Days": "30天内续订",
+    "portfolioMix": "订阅组合",
+    "plansAndSubscriptionHealth": "套餐与订阅状态",
+    "plans": "套餐",
+    "allPlans": "所有套餐",
+    "allLifecycleStates": "所有生命周期状态",
+    "needsSubscriptionAttention": "需要关注的订阅",
+    "allPaymentStates": "所有付款状态",
+    "unpaid50cc1": "未付款",
+    "unpaidOrOverdue": "未付款或逾期",
+    "noInvoice": "无发票",
+    "billingNotConfigured": "未配置计费",
+    "billingUnavailable": "计费不可用",
+    "licenses": "许可证",
+    "plansModules": "套餐与模块",
+    "monthlyCharge": "月费",
+    "payment": "付款",
+    "renewal": "续订",
+    "accessActions": "访问与操作",
+    "used": "%已使用",
+    "currentModule": "当前模块",
+    "outstanding": "未付",
+    "nextRenewal": "下次续订",
+    "noRenewal": "无续订",
+    "contact": "联系方式",
+    "billingCurrency": "计费货币",
+    "unpaidInvoices": "未付发票",
+    "latestInvoice": "最新发票",
+    "monthlyCharged2346": "月费",
+    "periodRenewal": "周期 / 续订",
+    "thisOrganizationHasNoSubscriptions": "此组织没有订阅。",
+    "loadingSubscriptionAnalytics": "正在加载订阅分析",
+    "askQuestionsAboutYourLiveHrData": "询问您的实时人事数据",
+    "chatHistory": "聊天记录",
+    "loadingChatHistory": "正在加载聊天记录…",
+    "howCanIHelp": "有什么可以帮您？",
+    "getQuickAnswersFromAttendanceLeavePayrollAnd": "从您有权限查看的考勤、休假、工资和生产力数据中获取答案。",
+    "answersAreLimitedToDataYouReAuthorized": "回答仅限于您有权访问的数据。",
+    "renameConversation": "重命名对话",
+    "chooseAClearTitleForThisChat": "为此聊天选择清晰的标题。",
+    "conversationTitle": "对话标题",
+    "aConversationTitleIsRequired": "必须填写对话标题。",
+    "soFar": "（截至目前）",
+    "clearSelection": "清除选择",
+    "selectAll": "全选（",
+    "visible": "个可见）",
+    "noEmployeesMatch": "没有员工匹配“",
+    "scheduleMonth": "排班月份",
+    "shiftLegend": "班次图例",
+    "organizationAccessIsPaymentRestricted": "组织访问因付款受到限制",
+    "reviewAndPayTheOverdueInvoiceBelowOther": "请查看并支付下方逾期发票。在付款确认前，其他页面仍不可用。",
+    "invoiceNumber": "发票编号",
+    "issueDate": "开票日期",
+    "lineItems": "发票明细",
+    "qty": "数量",
+    "subtotal": "小计",
+    "tax": "税费",
+    "amountDue": "应付金额",
+    "paymentRequired": "需要付款",
+    "accessFor": "访问对象",
+    "isRestrictedBecauseAnInvoiceIsOverdue": "因发票逾期受到限制。",
+    "openBilling": "打开计费",
+    "newConversation": "新对话",
+    "startANewConversationAbove": "在上方开始新对话",
+    "basicMode": "基础模式",
+    "iCanAnswerQuestionsAboutLeaveAttendancePolicies": "我可以回答有关休假、考勤、政策、节假日等问题。",
+    "aiHrAssistant": "AI人事助手",
+    "getInstantAnswersToYourHrQuestionsAsk": "即时获取有关休假、考勤、政策和节假日的人事问题答案。",
+    "startAConversation": "开始对话",
+    "alsoReInviteAlreadyActivatedEmployees": "同时重新邀请已激活员工",
+    "existingUsersWillReceiveAFreshLinkClicking": "现有用户会收到新链接。点击后会重置当前密码。",
+    "headsUp": "请注意：",
+    "everyActiveEmployeeWillReceiveAFreshInvitation": "每位活跃员工会收到新邀请邮件。点击链接后，当前密码将被替换。",
+    "existingEmployeeDetectedNameAndRoleAreLocked": "检测到现有员工：姓名和角色已锁定。提交会重新发送邀请。",
+    "invitation": "邀请",
+    "waitingToBeAccepted": "等待接受",
+    "noPendingInvitations": "没有待处理邀请。",
+    "invited": "已邀请",
+    "resend": "重新发送",
+    "bulkUpdatePreview": "批量更新预览",
+    "rowsParsedFromFile": "从文件读取的行",
+    "unchanged": "未更改，",
+    "editTheExportedCsvChangeValuesAndUpload": "编辑导出的CSV并上传。ID列用于识别每位员工。",
+    "applyUpdates": "应用更新",
+    "emailIsTheUserSLoginChangingIt": "邮箱是登录标识。更改后会结束当前会话并通知新旧两个地址。",
+    "dateOfJoining": "入职日期",
+    "address": "地址",
+    "setANewPasswordForThisEmployeeThey": "为员工下次登录设置新密码，并以安全方式告知。",
+    "thisWillRevokeTheirAccessImmediatelyYouCan": "？这将立即撤销访问权限。您可以稍后从用户管理中重新激活。",
+    "currentAverage": "当前平均值",
+    "day1": "第1天",
+    "day7": "第7天",
+    "day14": "第14天",
+    "day21": "第21天",
+    "day30": "第30天",
+    "creditBalance": "增加余额",
+    "creditDebitCompOffBalance": "增加 / 扣减调休余额",
+    "manuallyGrantDaysToAnEmployeeSComp": "手动增加员工调休天数。输入负数可扣减。",
+    "positiveToCreditNegativeToDebit": "正数增加，负数扣减。",
+    "leaveCalendar": "休假日历",
+    "viewApprovedLeavesAcrossYourOrganization": "查看组织内已批准的休假。",
+    "loadingCalendar": "正在加载日历…",
+    "more": "更多",
+    "extra": "额外",
+    "leaveConfiguration": "休假配置",
+    "fiscalYearStartMonth": "财年开始月份",
+    "sessionsRun": "周期从",
+    "yyyy1DefaultAprilIndianFiscalYear": "下一年。默认：4月（印度财年）。",
+    "currentFiscalYear": "当前财年：",
+    "leaveTypes": "休假类型",
+    "addType": "添加类型",
+    "color": "颜色",
+    "annualQuotaDays": "年度配额（天）",
+    "aDefaultPolicyWillBeCreatedWithThis": "将按此配额创建默认政策。",
+    "encashable": "可折现",
+    "requiresApproval": "需要审批",
+    "allowedDuringProbation": "试用期内可用",
+    "withinFiscalYearCarryForwardAcrossQuartersMonths": "同一财年内跨月或季度结转需在休假政策页按政策配置。",
+    "properties": "属性",
+    "approval": "审批",
+    "leavePolicies": "休假政策",
+    "addPolicy": "添加政策",
+    "policyName": "政策名称",
+    "annualQuota": "年度配额",
+    "accrualType": "累积类型",
+    "annualFullQuotaUpFront": "年度（预先发放全部配额）",
+    "monthly112EachMonth": "每月（每月1/12）",
+    "quarterly14EachQuarter": "每季度（每季1/4）",
+    "applicableAfterMonths": "生效等待期（月）",
+    "minDaysBeforeApplication": "申请前最少天数",
+    "applicableTo": "适用对象",
+    "everyone": "所有人",
+    "femaleOnly": "仅女性",
+    "maleOnly": "仅男性",
+    "otherOnly": "仅其他",
+    "restrictsWhoSeesAndCanApplyForThis": "限制哪些员工可以查看和申请此假期，例如产假仅限女性。",
+    "carryForwardUnusedDaysWithinTheYear": "在年度内结转未用天数",
+    "whenOnUnusedDaysFromOnePeriodQuarter": "开启后，未用天数结转到下一周期；关闭后，每个周期结束时失效。不影响年度发放。",
+    "quota": "配额",
+    "accrual": "累积",
+    "carry": "结转",
+    "applicable": "适用对象",
+    "noPoliciesConfigured": "未配置政策",
+    "cumulative": "累积",
+    "resets": "重置",
+    "employeeLeaves": "员工休假",
+    "bulkGrant": "批量发放",
+    "adjust": "调整",
+    "changesAreAuditLogged": "· 更改记入审计日志",
+    "allocated": "已分配",
+    "used02c0e": "已使用",
+    "storedRowSays": "已存储的值",
+    "effectiveAllocationDerivedFrom": "；实际分配由以下计算",
+    "usedce078": "已使用。",
+    "extraDaysGrantedAddedToAllocation": "额外发放天数（加入分配）",
+    "useAPositiveValueToGrantBonusDays": "输入正数发放额外天数，负数撤销此前发放的额外天数。",
+    "usedSoFarAdvancedUseSparingly": "截至目前已使用（高级功能，谨慎使用）",
+    "resetUsedTo0": "已使用重置为0",
+    "bulkGrantLeaves": "批量发放休假",
+    "applyAPositiveOrNegativeDeltaToSelected": "对选定员工的某种假期增加或减少天数。",
+    "daysDelta": "天数变动",
+    "selectEmployees": "选择员工（",
+    "noEmployeesOnThisPage": "此页没有员工。",
+    "empCloudSetup": "EMP Cloud设置",
+    "step": "步骤",
+    "complete": "%完成",
+    "finishSetup": "完成设置",
+    "companyLogo": "公司标志",
+    "dragDropYourLogoHereOrClickTo": "将标志拖放到此处，或点击选择",
+    "selectTheDepartmentsYouWantToCreateYou": "选择要创建的部门。以后可以添加更多部门。",
+    "inviteYourTeamMembersByEmailTheyWill": "通过邮件邀请团队成员加入组织。",
+    "addAnotherPerson": "添加其他人员",
+    "noModulesAvailableAtTheMoment": "当前没有可用模块。",
+    "youCanSubscribeToModulesLaterFromThe": "您可以稍后从模块页订阅。",
+    "chooseTheModulesYourOrganizationNeedsThenSet": "选择所需模块、套餐级别和许可证数量。",
+    "selectAtLeastOneModuleToContinueThis": "至少选择一个模块才能继续。此步骤不可跳过。",
+    "skipTrialStartPaidSubscriptionImmediately": "跳过试用，立即开始付费订阅",
+    "whenCheckedSubscriptionsAreActivatedRightAwayAnd": "选中后，订阅立即生效并为每个模块生成发票。否则可获得14天免费试用。",
+    "licensesSeats": "许可证（席位）",
+    "defaultLeaveTypes": "默认休假类型",
+    "setUpTheStandardLeaveTypesForYour": "设置组织的标准休假类型。以后可以自定义。",
+    "daysYr": "天/年",
+    "defaultWorkShift": "默认工作班次",
+    "setUpTheDefaultWorkingHoursForYour": "设置团队的默认工作时间。",
+    "workDays": "工作日",
+    "importUsersFromExcelCsv": "从Excel / CSV导入用户",
+    "invalid": "无效",
+    "importingUsersPleaseWait": "正在导入用户… 请稍候。",
+    "importedSuccessfully": "导入成功。",
+    "newDepartmentsCreated": "新建部门（",
+    "newLocationsCreated": "新建地点（",
+    "skipped": "已跳过",
+    "withErrors": "存在错误：",
+    "validUser": "有效用户",
+    "manageYourOrganizationSTeamMembers": "管理组织的团队成员。",
+    "importUsers": "导入用户",
+    "sendInvite": "发送邀请",
+    "selectDepartment": "选择部门",
+    "noManagerTopLevel": "无主管（最高级）",
+    "noUsersFound": "未找到用户"
+  },
+  "interfaceAttributes": {
+    "empAiYourHrAssistantDragToMove": "EMP AI — 您的人事助手（拖动以移动）",
+    "openFullPage": "打开完整页面",
+    "askMeAnything": "随时提问…",
+    "fontSize": "字号",
+    "fontSizeSelectTextFirst": "字号 — 请先选择文本",
+    "openChatHistory": "打开聊天记录",
+    "closeChatHistoryOverlay": "关闭聊天记录遮罩",
+    "closeChatHistory": "关闭聊天记录",
+    "downloadResponseAsPdf": "下载PDF格式回复",
+    "askAboutAttendanceLeavePayrollOrProductivity": "询问考勤、休假、工资或生产力…",
+    "messageHrAssistant": "向人事助手发送消息",
+    "stopResponse": "停止回复",
+    "closeRenameConversation": "关闭对话重命名",
+    "deleteConversation": "删除对话？",
+    "nameEmailCode": "姓名、邮箱、编号",
+    "searchByNameEmployeeCodeOrEmail": "按姓名、员工编号或邮箱搜索",
+    "nameEmployeeCodeOrEmail": "姓名、员工编号或邮箱",
+    "minimizeAssistant": "最小化助手",
+    "typeYourMessage": "输入消息…",
+    "rotateTokenAndReSendInvitationEmail": "更新令牌并重新发送邀请邮件",
+    "directoryActions": "通讯录操作",
+    "reEnterPassword": "再次输入密码",
+    "eGYearEndCarryForward": "例如年末结转",
+    "deactivateThisLeaveType": "停用此休假类型？",
+    "deleteThisLeavePolicy": "删除此休假政策？",
+    "changeFiscalYear": "更改财年？",
+    "ifCheckedEmployeesStillOnProbationCanApply": "选中后，试用期员工也可申请此假期。",
+    "deactivateDataPreserved": "停用（保留数据）",
+    "reactivate": "重新激活",
+    "searchByNameEmailCode": "按姓名、邮箱、编号搜索…",
+    "employeesPerPage": "每页员工数",
+    "eGJoinedMidYearCorrectionPerformanceBonus": "例如年中入职调整、绩效奖金…",
+    "resetUsedTo0ForThisFiscalYear": "将本财年的已使用天数重置为0？",
+    "eGQ3MoraleBumpForEngineering": "例如工程团队第三季度激励",
+    "companyLogoPreview": "公司标志预览",
+    "addCustomDepartment": "添加自定义部门…",
+    "searchByNameEmailOrEmployeeCode": "按姓名、邮箱或员工编号搜索…"
+  },
+  "interfaceMessages": {
+    "enterTheLinkUrlHttps": "输入链接URL（https://…）",
+    "organizationAccessControlsUpdated": "组织访问控制已更新",
+    "trialEnds": "试用结束",
+    "autoRenewOn": "自动续订已开启",
+    "autoRenewOff": "自动续订已关闭",
+    "creatingPdf": "正在创建PDF…",
+    "startsAHandsFreeConversationYourSpeechIs": "开始免提对话。您的语音会被提交，助手回复会被朗读。",
+    "voiceModeRequiresTheLatestChromeOrEdge": "语音模式需要最新版Chrome或Edge。",
+    "couldNotConfirmThePaypalPaymentPleaseContact": "无法确认PayPal付款。请联系支持。",
+    "checkPaymentStatus": "检查付款状态",
+    "couldNotLoadRazorpayCheckYourNetworkAnd": "无法加载Razorpay。请检查网络后重试。",
+    "paymentSuccessfulTheInvoiceHasBeenMarkedPaid": "付款成功，发票已标记为已付款。",
+    "couldNotVerifyPaymentPleaseContactSupport": "无法验证付款。请联系支持。",
+    "thisPaymentMethodIsnTConfiguredYetTry": "尚未配置此付款方式。请尝试其他支付渠道。",
+    "paymentServiceUnavailable": "付款服务不可用",
+    "theOverduePaymentIsStillPending": "逾期付款仍未完成。",
+    "paymentConfirmedOrganizationAccessHasBeenRestored": "付款已确认，组织访问权限已恢复。",
+    "openBillingToReviewTheOverdueInvoiceAnd": "打开计费页面支付逾期发票。确认后将恢复访问权限。",
+    "pleaseContactYourOrganizationAdministratorOnlyAnAuthorized": "请联系组织管理员。只有获授权的计费管理员可以支付此逾期发票。",
+    "aiPoweredHrAssistantWithRealTimeData": "支持实时数据的AI人事助手。复杂问题请联系人事团队。",
+    "basicHrAssistantForComplexIssuesContactYour": "基础人事助手。复杂问题请联系人事团队。",
+    "invitationResent": "邀请已重新发送。",
+    "invitationSent": "邀请已发送。",
+    "inviteAllEmployees": "邀请所有员工",
+    "inviteAllUnactivatedEmployees": "邀请所有未激活员工",
+    "thisSendsAFreshInvitationEmailToEvery": "向所有活跃员工重新发送邀请，包括已设置密码的员工。点击链接后，现有密码将替换为新选择的密码。",
+    "thisSendsAnInvitationEmailToEveryActive": "向未设置密码的活跃员工发送邀请。已有待处理邀请的员工将被跳过。",
+    "inviting": "正在发送邀请…",
+    "sendInvitations": "发送邀请",
+    "resendInvite": "重新发送邀请",
+    "passwordResetAndCopiedToClipboard": "密码已重置并复制",
+    "passwordResetShareSecurely": "密码已重置，请安全分享",
+    "applyAdjustment": "应用调整",
+    "manageSettingsTypesPoliciesAndEmployeeBalances": "管理设置、类型、政策和员工余额。",
+    "initializing": "正在初始化…",
+    "initializeBalances": "初始化余额",
+    "allUsersAlreadyHaveBalanceRowsForEvery": "所有用户已有各活跃政策的余额记录。未创建新记录。",
+    "saveSettings": "保存设置",
+    "applying": "正在应用…",
+    "pleaseSelectAtLeastOneModuleToContinue": "请至少选择一个模块以继续。",
+    "pleaseUploadAnImageFilePngJpgWebp": "请上传图片文件（PNG、JPG、WebP或SVG）。",
+    "logoMustBe2MbOrSmaller": "标志大小不得超过2MB。",
+    "lessOptions": "更少选项",
+    "moreOptions": "更多选项"
+  },
+  "richTextEditor": {
+    "small": "小",
+    "normal": "标准",
+    "medium": "中",
+    "large": "大",
+    "huge": "特大",
+    "bold": "粗体",
+    "italic": "斜体",
+    "underline": "下划线",
+    "headingOne": "标题1",
+    "headingTwo": "标题2",
+    "bulletList": "项目符号列表",
+    "numberedList": "编号列表",
+    "insertLink": "插入链接",
+    "clearFormatting": "清除格式",
+    "editorLabel": "富文本编辑器"
+  },
+  "accessibleActions": {
+    "collapse": "折叠",
+    "expand": "展开",
+    "stopVoice": "停止语音模式",
+    "startVoice": "启动语音模式",
+    "startHandsfree": "开始免提语音对话",
+    "voiceRequires": "语音模式需要最新版Chrome或Edge",
+    "collapseTimeline": "折叠时间线",
+    "expandTimeline": "展开时间线",
+    "hideTimeline": "隐藏时间线",
+    "showTimeline": "显示时间线",
+    "cancelInvitation": "取消邀请？"
+  },
+  "dynamicText": {
+    "openName": "打开 {{name}}",
+    "renameName": "重命名 {{name}}",
+    "deleteName": "删除 {{name}}",
+    "removeConversation": "“{{name}}”及其消息记录将从聊天列表中移除。",
+    "moreActions": "{{name}} 的更多操作",
+    "openChat": "打开与 {{name}} 的聊天",
+    "conversation": "对话",
+    "untitledChat": "无标题聊天",
+    "providerClaude": "使用Claude模型进行高级推理和分析",
+    "providerOpenai": "OpenAI的GPT-4o和GPT-4 Turbo模型",
+    "providerGemini": "Google的Gemini Pro和Flash模型",
+    "providerDeepseek": "DeepSeek的经济型推理模型",
+    "providerGroq": "通过Groq LPU硬件进行快速推理",
+    "providerOllama": "使用Ollama在本地运行，无需API密钥",
+    "providerCompatible": "任何提供OpenAI兼容API端点的服务商"
+  },
+  "fallbackLabels": {
+    "noAdminEmail": "无管理员邮箱",
+    "preparingAnswer": "正在准备回答…",
+    "deleteEmployeeFailed": "无法删除员工",
+    "noDepartment": "无部门"
+  },
+  "contextText": {
+    "cancelInvitation": "取消发送给 {{email}} 的邀请？",
+    "fiscalYearDescription": "财年 {{year}} — 管理设置、类型、政策和员工余额。",
+    "balancesInitialized": "已创建余额记录：{{count}}",
+    "applyEmployees": "应用到员工：{{count}}",
+    "step": "步骤 {{step}}"
+  },
+  "demoSso": {
+    "title": "EmpCloud演示",
+    "invalid": "此演示链接无效。请重新启动演示。",
+    "expired": "此演示链接已过期或已使用。请重新启动演示。",
+    "signIn": "前往登录",
+    "switchAccount": "您已使用 {{email}} 登录。是否切换到共享演示账户？",
+    "continue": "继续演示",
+    "signingIn": "正在登录演示…"
   }
 }

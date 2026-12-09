@@ -215,9 +215,9 @@ export default function KioskBiometricPage() {
               </h3>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {[
-                  { Icon: LockKeyhole, title: "6-digit PIN", text: "Use a secure 6-digit PIN" },
-                  { Icon: Ban, title: "Keep it private", text: "Do not share your PIN with anyone" },
-                  { Icon: RotateCw, title: "Change regularly", text: "Update your PIN periodically" },
+                  { Icon: LockKeyhole, title: t("kioskPin.pinRuleTitle"), text: t("kioskPin.pinRuleDescription") },
+                  { Icon: Ban, title: t("kioskPin.privateRuleTitle"), text: t("kioskPin.privateRuleDescription") },
+                  { Icon: RotateCw, title: t("kioskPin.changeRuleTitle"), text: t("kioskPin.changeRuleDescription") },
                 ].map(({ Icon, title, text }) => (
                   <div key={title} className="flex items-start gap-3">
                     <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100/80 text-brand-600 dark:bg-blue-900/40">

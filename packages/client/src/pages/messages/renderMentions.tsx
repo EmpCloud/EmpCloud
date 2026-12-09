@@ -1,3 +1,4 @@
+import i18n from "i18next";
 // =============================================================================
 // EMP CLOUD — Render message body with highlighted @-mentions (full names)
 // =============================================================================
@@ -87,7 +88,7 @@ export function renderWithMentions(
           key={`m${key++}`}
           role="button"
           tabIndex={0}
-          title={`Open chat with ${text.slice(1)}`}
+          title={i18n.t("dynamicText.openChat", { name: text.slice(1) })}
           onClick={(e) => {
             e.stopPropagation();
             onMentionClick(uid);

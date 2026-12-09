@@ -1,3 +1,4 @@
+import { getFormattingLocale } from "@/lib/formatting-locale";
 import { useState } from "react";
 import { useTranslation, Trans } from "react-i18next";
 import { useParams, Link } from "react-router-dom";
@@ -149,7 +150,7 @@ export default function OrgDetailPage() {
               )}
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Calendar className="h-3.5 w-3.5" />
-                {t("orgDetail.createdOn")} {new Date(org.created_at).toLocaleDateString()}
+                {t("orgDetail.createdOn")} {new Date(org.created_at).toLocaleDateString(getFormattingLocale())}
               </div>
               {org.slug && (
                 <span className="text-xs text-muted-foreground font-mono bg-muted px-2 py-0.5 rounded">
@@ -288,7 +289,7 @@ export default function OrgDetailPage() {
                       </span>
                     </td>
                     <td className="py-3 px-4 text-muted-foreground text-xs">
-                      {new Date(user.created_at).toLocaleDateString()}
+                      {new Date(user.created_at).toLocaleDateString(getFormattingLocale())}
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end gap-1.5">
@@ -406,7 +407,7 @@ export default function OrgDetailPage() {
                     <td className="py-3 px-4 text-muted-foreground capitalize">{sub.billing_cycle}</td>
                     <td className="py-3 px-4 text-muted-foreground text-xs">
                       {sub.current_period_end
-                        ? new Date(sub.current_period_end).toLocaleDateString()
+                        ? new Date(sub.current_period_end).toLocaleDateString(getFormattingLocale())
                         : "-"}
                     </td>
                   </tr>
@@ -460,7 +461,7 @@ export default function OrgDetailPage() {
                       {log.ip_address || "-"}
                     </td>
                     <td className="py-2.5 px-4 text-muted-foreground text-xs">
-                      {new Date(log.created_at).toLocaleString()}
+                      {new Date(log.created_at).toLocaleString(getFormattingLocale())}
                     </td>
                   </tr>
                 ))}

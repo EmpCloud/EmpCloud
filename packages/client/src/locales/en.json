@@ -165,7 +165,27 @@
         "custom": "Custom",
         "onboarding": "Onboarding",
         "exit_survey": "Exit Survey"
-      }
+      },
+      "upcomingDates": "Upcoming",
+      "perPage": "{{count}} per page",
+      "publishSuccess": "Survey published successfully.",
+      "publishError": "Could not publish the survey.",
+      "closeSuccess": "Survey closed successfully.",
+      "closeError": "Could not close the survey.",
+      "deleteSuccess": "Survey deleted successfully.",
+      "deleteError": "Could not delete the survey.",
+      "searchPlaceholder": "Search surveys by title or keyword...",
+      "allDates": "All Dates",
+      "currentDates": "Currently running",
+      "endedDates": "Ended",
+      "unscheduledDates": "No dates",
+      "selectAll": "Select all surveys on this page",
+      "loadError": "Unable to load surveys.",
+      "selectSurvey": "Select survey {{title}}",
+      "showingRange": "Showing {{from}}-{{to}} of {{total}} surveys",
+      "perPageLabel": "Surveys per page",
+      "goToPage": "Go to page {{page}}",
+      "deleteDescription": "This draft survey will be permanently removed. This cannot be undone."
     }
   },
   "assets": {
@@ -227,7 +247,21 @@
         "good": "Good",
         "fair": "Fair",
         "poor": "Poor"
-      }
+      },
+      "reset": "Reset",
+      "clear": "Clear",
+      "selected": "{{count}} selected",
+      "selectAsset": "Select {{name}}",
+      "viewAsset": "View {{name}}",
+      "filters": "Asset filters",
+      "statusFilter": "Filter by status",
+      "categoryFilter": "Filter by category",
+      "assigneeFilter": "Filtered by assignee",
+      "loadFailed": "Unable to load assets.",
+      "tableCaption": "Organization assets",
+      "selectAll": "Select all assets on this page",
+      "range": "Showing {{first}}-{{last}} of {{total}} assets",
+      "rowsPerPage": "Rows per page"
     }
   },
   "feedback": {
@@ -386,7 +420,13 @@
       "communication": "Communication",
       "people_and_hr": "People & HR",
       "workplace_and_community": "Workplace & Community"
-    }
+    },
+    "assetCategories": "Asset Categories",
+    "whistleblowingDashboard": "Whistleblowing Dashboard",
+    "rolesPermissions": "Roles & Permissions",
+    "manageSubscriptions": "Manage Subscriptions",
+    "invoices": "Invoices",
+    "pricing": "Pricing"
   },
   "common": {
     "save": "Save",
@@ -441,7 +481,15 @@
     "noNotifications": "No notifications yet",
     "viewAll": "View all",
     "review": "Review",
-    "cancelInvitationTooltip": "Cancel this invitation and remove the unactivated user"
+    "cancelInvitationTooltip": "Cancel this invitation and remove the unactivated user",
+    "showLess": "Show less",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "remove": "Remove",
+    "add": "Add",
+    "deactivate": "Deactivate",
+    "resetFilters": "Reset filters",
+    "goToPage": "Go to page {{page}}"
   },
   "auth": {
     "signIn": "Sign in",
@@ -537,7 +585,8 @@
       "documents": "Documents",
       "announcements": "Announcements",
       "policies": "Policies"
-    }
+    },
+    "mainNavigation": "Main navigation"
   },
   "plans": {
     "basic": "Basic",
@@ -884,7 +933,14 @@
       "next": "Next",
       "downloadFailed": "Failed to download document.",
       "deleteTitle": "Delete this document?",
-      "deleteDesc": "This document will be permanently removed. This cannot be undone."
+      "deleteDesc": "This document will be permanently removed. This cannot be undone.",
+      "moreFilters": "More Filters",
+      "select": "Select",
+      "perPage": "per page",
+      "quickViews": "Quick views",
+      "selectAll": "Select all documents",
+      "selected": "selected",
+      "deleteSelectedDesc": "Delete {{count}} selected document(s)? This action cannot be undone."
     }
   },
   "policies": {
@@ -1277,7 +1333,35 @@
         "status": "Status",
         "actions": "Actions"
       },
-      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records"
+      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records",
+      "pendingRequests": "Pending Requests",
+      "approvedRequests": "Approved Requests",
+      "rejectedRequests": "Rejected Requests",
+      "totalRequests": "Total Requests",
+      "awaitingApproval": "Awaiting approval",
+      "allTime": "All time",
+      "allRequests": "All Requests",
+      "myRequests": "My Requests",
+      "location": "Location",
+      "allLocations": "All locations",
+      "department": "Department",
+      "allDepartments": "All departments",
+      "dateRange": "Date Range",
+      "reset": "Reset",
+      "applyFilters": "Apply Filters",
+      "sortBy": "Sort by",
+      "dateNewest": "Date (Newest)",
+      "dateOldest": "Date (Oldest)",
+      "view": "View",
+      "tableView": "Table view",
+      "gridView": "Grid view",
+      "searchEmployee": "Search employee",
+      "searchPlaceholder": "Search by employee name, email or code…",
+      "selectAll": "Select all visible requests",
+      "selectRequest": "Select request {{id}}",
+      "request": "Regularization request",
+      "requestDate": "Request Date",
+      "ofTotal": "{{percent}} of total"
     },
     "shiftSchedule": {
       "title": "Shift Schedule",
@@ -1295,7 +1379,9 @@
         "editTooltip": "Edit assignment",
         "removeTooltip": "Remove assignment",
         "assignTooltip": "Assign shift",
-        "removeConfirm": "Remove this shift assignment?"
+        "removeConfirm": "Remove this shift assignment?",
+        "off": "Off",
+        "offTooltip": "{{shift}} is off on this day"
       },
       "bulk": {
         "title": "Bulk Assign Shift",
@@ -1311,7 +1397,8 @@
       "quick": {
         "title": "Assign Shift",
         "dateLabel": "Date",
-        "assign": "Assign"
+        "assign": "Assign",
+        "offDayWarning": "This shift is off on the selected day. The schedule cell will show \"Off\" until you change the shift's working days."
       },
       "edit": {
         "title": "Edit Assignment",
@@ -1319,7 +1406,10 @@
         "from": "From",
         "toOptional": "To (optional)",
         "saving": "Saving...",
-        "save": "Save"
+        "save": "Save",
+        "weekoffOverrideHint": "Selected date range will be saved as Week-off. The shift above stays in effect for the surrounding dates.",
+        "weekoffToggle": "Mark as Week-off",
+        "weekoffHint": "Carves out the selected date range as off. Surrounding shift dates are preserved."
       },
       "my": {
         "loading": "Loading your schedule...",
@@ -1347,7 +1437,8 @@
         "entries": "Entries",
         "showingRange": "Showing {{from}} to {{to}} of {{total}}",
         "noResults": "No employees match your search."
-      }
+      },
+      "thisMonth": "This Month"
     },
     "my": {
       "title": "My Attendance",
@@ -1967,7 +2058,9 @@
         "breached": "Breached",
         "at-risk": "At Risk",
         "on-track": "On Track"
-      }
+      },
+      "createdDateLabel": "Created date",
+      "searchPlaceholderDetailed": "Search tickets by ID, subject, or keyword..."
     },
     "title": "Helpdesk",
     "myTickets": "My Tickets",
@@ -2628,6 +2721,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "Fit all",
     "title": "Organization Chart",
     "subtitle": "Visualize reporting structure across your organization.",
     "people": "People",
@@ -2864,7 +2958,27 @@
     "optional": "(optional)",
     "endDateHint": "Leave blank for an open-ended override.",
     "notePlaceholder": "e.g. WFH for 2 weeks, on-site project, leave coverage…",
-    "createOverride": "Create override"
+    "createOverride": "Create override",
+    "resetDefault": "Reset to default",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "configure": "Configure",
+    "telegramTestSent": "Report for {{date}} sent to {{sent}}/{{chats}} chats: {{present}} present, {{absent}} absent of {{total}}.",
+    "telegramTestFailed": "Could not send the test report.",
+    "telegramInvalidId": "Chat ID must be a number — send /start to the bot to get it.",
+    "telegramDuplicateId": "That chat ID is already added.",
+    "telegramTitle": "Daily Attendance Report (Telegram)",
+    "telegramDesc": "Sends a full attendance report — every employee's check-in/check-out plus an absentee list — to the chats below, every day at midnight for the day that just ended.",
+    "telegramDescShort": "Send daily attendance summary to selected Telegram chats.",
+    "telegramEnable": "Enable daily report",
+    "telegramRecipients": "Recipient chat IDs",
+    "telegramHowTo": "Send /start to the EMP Cloud bot (in a direct message, or a group it has been added to) and it replies with the chat ID. Paste it here — you can add multiple.",
+    "added": "added",
+    "telegramIdPlaceholder": "e.g. 123456789 or -1001234567890",
+    "telegramSendTest": "Send test report",
+    "telegramSendTestHelp": "Sends the real report for the last completed day to every chat ID above — the same message the midnight job delivers. Works even while the daily report is disabled.",
+    "telegramNeedChatId": "Add a chat ID first, then send a test report.",
+    "geofencesSummary": "Create location-based boundaries for mobile check-in."
   },
   "kioskPin": {
     "backToBiometrics": "Back to Biometrics",
@@ -2922,7 +3036,23 @@
     "errEnterEmail": "Enter an email to link",
     "linkOrganization": "Link organization",
     "errAddOrg": "Failed to add linked organization",
-    "errRemoveOrg": "Failed to remove linked organization"
+    "errRemoveOrg": "Failed to remove linked organization",
+    "howItWorks": "View How It Works",
+    "securityGuidelines": "PIN Security Guidelines",
+    "recentActivity": "Recent Access Activity",
+    "activityUnavailable": "Access history is not available here.",
+    "whatItDoes": "What it does",
+    "livenessBenefitOne": "Detects real vs. fake face using blink and movement detection",
+    "livenessBenefitTwo": "Helps prevent photo or video spoofing",
+    "livenessBenefitThree": "Recommended for high-security environments",
+    "addOrganization": "Add an organization",
+    "noOrgsLinkedHint": "Add an organization to allow their employees to sign in at your kiosk devices.",
+    "pinRuleTitle": "6-digit PIN",
+    "pinRuleDescription": "Use a secure 6-digit PIN",
+    "privateRuleTitle": "Keep it private",
+    "privateRuleDescription": "Do not share your PIN with anyone",
+    "changeRuleTitle": "Change regularly",
+    "changeRuleDescription": "Update your PIN periodically"
   },
   "holidays": {
     "title": "Holidays",
@@ -3072,7 +3202,28 @@
     "yes": "Yes",
     "no": "No",
     "editArticleTooltip": "Edit article",
-    "deleteArticleTooltip": "Delete article"
+    "deleteArticleTooltip": "Delete article",
+    "categories": "Categories",
+    "sortRecent": "Sort: Recent",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "totalArticles": "Total Articles",
+    "publishedKnowledge": "Published knowledge",
+    "trendUnavailable": "Trend unavailable",
+    "totalViews": "Total Views",
+    "acrossAllArticles": "Across all articles",
+    "helpfulRate": "Helpful Rate",
+    "readerFeedback": "Based on reader feedback",
+    "organizedKnowledge": "Organized knowledge",
+    "overview": "Knowledge base overview",
+    "searchLongPlaceholder": "Search articles, keywords, or questions...",
+    "sortArticles": "Sort articles",
+    "sortMostViewed": "Sort: Most Viewed",
+    "sortTitle": "Sort: Title",
+    "viewStyle": "Article view style",
+    "unknownAuthor": "Unknown author",
+    "showingArticles": "Showing {{start}}–{{end}} of {{total}} articles",
+    "goToPage": "Go to page {{page}}"
   },
   "surveyRespond": {
     "title": "Surveys",
@@ -3179,7 +3330,17 @@
       "found": "Found",
       "damaged": "Damaged",
       "updated": "Updated"
-    }
+    },
+    "allCategories": "All Categories",
+    "errorTitle": "Unable to load the asset dashboard",
+    "errorDescription": "We couldn't load the latest asset data. Check your connection and try again.",
+    "categoryFilter": "Filter asset categories",
+    "categoryShare": "{{category}} represents {{percentage}}% of assets",
+    "showMoreCategories": "Show {{count}} more categories",
+    "noAssetsInCategory": "No assets in this category",
+    "assigneeSort": "Sort top assignees",
+    "byAssets": "By Assets",
+    "byName": "By Name"
   },
   "messageThread": {
     "presence": {
@@ -3969,7 +4130,11 @@
       "active": "Active",
       "inactive": "Inactive",
       "totalEmployees": "Total Employees",
-      "mrr": "Monthly Recurring Revenue"
+      "mrr": "Monthly Recurring Revenue",
+      "subscribed": "Subscribed Organizations",
+      "licenses": "Licenses Used / Purchased",
+      "trials": "Organizations on Trial",
+      "paymentAttention": "Payment Attention"
     },
     "filters": {
       "search": "Search",
@@ -4293,23 +4458,66 @@
       "seatUtilization": "Seat Utilization",
       "activeUsers": "Active Users",
       "inactive_one": "{{count}} inactive",
-      "inactive_other": "{{count}} inactive"
+      "inactive_other": "{{count}} inactive",
+      "needsAttention": "Needs attention",
+      "totalSubscriptions": "Total subscriptions",
+      "currentSubscriptions": "{{count}} currently active or trial",
+      "subscriptionHealth": "Subscription health",
+      "activeTrial": "{{active}} active · {{trial}} trial",
+      "seatUsage": "{{used}} used · {{available}} available",
+      "attentionHint": "Past due, pending, or suspended",
+      "noAttention": "No current subscription issues"
     },
     "charts": {
       "planTierDistribution": "Plan Tier Distribution",
       "subscriptionStatus": "Subscription Status",
       "billingCycle": "Billing Cycle",
       "seatUtilizationByTier": "Seat Utilization by Plan Tier",
-      "subscriptionChurn": "Subscription Churn"
+      "subscriptionChurn": "Subscription Churn",
+      "statusDescription": "Current portfolio health across every subscription status.",
+      "statusAria": "Subscription status distribution for {{count}} subscriptions",
+      "planCapacity": "Plan mix and seat capacity",
+      "planCapacityDescription": "Compare adoption and licensed-seat usage across active plan tiers.",
+      "billingCycleDescription": "Renewal cadence across active and trial subscriptions.",
+      "churnDescription": "Cancelled subscriptions recorded during the last 12 months.",
+      "churnAria": "Cancelled subscriptions by month"
     },
     "churn": {
-      "cancelledSeries": "Cancelled"
+      "cancelledSeries": "Cancelled",
+      "total": "{{count}} cancelled",
+      "error": "Churn history is temporarily unavailable",
+      "emptyTitle": "No subscription churn",
+      "emptyDescription": "No cancellations were recorded during the last 12 months."
     },
     "seats": "{{used}} / {{total}} seats",
     "empty": {
       "noData": "No data",
       "noTierData": "No tier data"
-    }
+    },
+    "actions": {
+      "refresh": "Refresh",
+      "retry": "Try again",
+      "manage": "Manage subscriptions",
+      "review": "Review subscriptions"
+    },
+    "subscriptionCount": "{{count}} subscriptions",
+    "total": "Total",
+    "current": "Current",
+    "error": {
+      "title": "Subscription analytics could not be loaded",
+      "description": "Check the server connection and try again."
+    },
+    "overview": "Subscription overview",
+    "insight": {
+      "attentionTitle": "Subscription follow-up required",
+      "healthyTitle": "Subscription portfolio is healthy",
+      "attentionBody": "{{count}} subscriptions require review. Open management to resolve their status.",
+      "healthyBody": "All current subscriptions are active or in trial. {{count}} cancellations were recorded in the last 12 months."
+    },
+    "planShare": "{{count}} subscriptions · {{share}}% of current",
+    "utilized": "utilized",
+    "tierUtilizationAria": "{{tier}} seat utilization",
+    "availableSeats": "{{count}} available"
   },
   "systemNotifications": {
     "title": "System Notifications",
@@ -5347,7 +5555,8 @@
       "categoryPlaceholder": "Select category",
       "expiryLabel": "Expiry Date",
       "submit": "Upload",
-      "submitting": "Uploading..."
+      "submitting": "Uploading...",
+      "noCategories": "No categories available yet — please ask your HR admin to add one."
     },
     "list": {
       "loading": "Loading your documents...",
@@ -6556,7 +6765,10 @@
       "compliance": "SLA Compliance",
       "compliant": "Compliant",
       "breached": "Breached",
-      "resolvedWithinSla": "Tickets resolved within SLA"
+      "resolvedWithinSla": "Tickets resolved within SLA",
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "withinSla": "Within SLA"
     },
     "metrics": {
       "avgResolutionTime": "Average Resolution Time",
@@ -6602,7 +6814,10 @@
       "resolved": "Resolved",
       "closed": "Closed",
       "reopened": "Reopened"
-    }
+    },
+    "vsLastMonth": "vs last month",
+    "vsYesterday": "vs yesterday",
+    "dateRangeHelp": "Current reporting period"
   },
   "ticketDetail": {
     "loading": "Loading ticket...",
@@ -6697,7 +6912,9 @@
     "empty": {
       "title": "No feedback submitted yet",
       "description": "Share your thoughts anonymously with HR.",
-      "submitCta": "Submit Feedback"
+      "submitCta": "Submit Feedback",
+      "filteredTitle": "No matching feedback",
+      "filteredDescription": "Try adjusting your search or filters."
     },
     "card": {
       "urgentBadge": "Urgent",
@@ -6713,15 +6930,46 @@
       "markUrgent": "Mark as urgent",
       "cancel": "Cancel",
       "save": "Save Changes",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "description": "Update your feedback before it is reviewed by HR."
     },
     "error": {
-      "updateFailed": "Failed to update feedback"
+      "updateFailed": "Failed to update feedback",
+      "loadTitle": "Unable to load your feedback",
+      "loadFailed": "Please try again."
     },
     "pagination": {
       "summary": "Page {{page}} of {{totalPages}} ({{total}} total)",
       "previous": "Previous",
       "next": "Next"
+    },
+    "stats": {
+      "total": "Total Feedback",
+      "responded": "Responded",
+      "inReview": "In Review",
+      "closed": "Closed"
+    },
+    "filters": {
+      "all": "All",
+      "responded": "Responded",
+      "inReview": "In Review",
+      "closed": "Closed"
+    },
+    "filter": {
+      "searchPlaceholder": "Search feedback by subject or message...",
+      "allTime": "All Time",
+      "last30Days": "Last 30 Days",
+      "last90Days": "Last 90 Days",
+      "lastYear": "Last Year",
+      "clear": "Clear filters",
+      "statusLabel": "Filter feedback by status",
+      "searchLabel": "Search feedback",
+      "dateLabel": "Filter feedback by date"
+    },
+    "actions": {
+      "submitFeedback": "Submit Feedback",
+      "viewDetails": "View Details",
+      "hideDetails": "Hide Details"
     }
   },
   "feedbackDashboard": {
@@ -6776,19 +7024,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "We value your feedback",
+      "subtitle": "Help us make the platform better for everyone.",
+      "anonymous": {
+        "title": "Identity protected",
+        "description": "Your name and email are hidden from HR reviewers. A protected internal reference lets you track and edit your feedback."
+      },
+      "improve": {
+        "title": "Helps Us Improve",
+        "description": "Your feedback drives meaningful enhancements."
+      },
+      "quick": {
+        "title": "Quick & Easy",
+        "description": "Share your thoughts in just a few steps."
+      }
+    },
     "page": {
+      "subtitle": "Share your thoughts, report an issue, or suggest an improvement.",
       "title": "Submit Feedback"
     },
     "success": {
       "title": "Feedback Submitted",
-      "description": "Your feedback has been submitted anonymously. Your identity is not stored or visible to anyone. You can check the status of your feedback on the \"My Feedback\" page.",
+      "description": "Your feedback has been submitted. Your name and email are hidden from HR reviewers. A protected internal reference lets you track and edit it on the \"My Feedback\" page.",
       "submitAnother": "Submit Another"
     },
     "anonymousBanner": {
-      "title": "Your feedback is completely anonymous",
-      "description": "Your identity is hashed and cannot be traced back to you. HR will see the feedback content but never your name or email."
+      "title": "Your identity is protected",
+      "description": "Your name and email are hidden from HR reviewers. A protected internal reference lets you track and edit your feedback."
     },
     "field": {
+      "urgentDescription": "Use this for critical issues that need immediate attention.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Category",
       "subject": "Subject",
       "message": "Message",
@@ -6797,11 +7064,15 @@
       "markUrgent": "Mark as urgent"
     },
     "action": {
-      "submit": "Submit Anonymously",
+      "clear": "Clear",
+      "back": "Back",
+      "submit": "Submit Feedback",
       "submitting": "Submitting..."
     },
     "error": {
-      "submitFailed": "Failed to submit feedback. Please try again."
+      "submitFailed": "Failed to submit feedback. Please try again.",
+      "titleRequired": "Subject is required.",
+      "messageRequired": "Message is required."
     },
     "category": {
       "workplace": "Workplace",
@@ -6980,16 +7251,30 @@
     "actions": {
       "addCategory": "Add Category",
       "edit": "Edit",
-      "delete": "Delete"
+      "delete": "Delete",
+      "deactivate": "Deactivate category"
     },
     "list": {
       "loading": "Loading categories...",
-      "empty": "No categories yet. Create your first one."
+      "empty": "No categories yet. Create your first one.",
+      "title": "Asset Categories",
+      "assetsCount": "{{count}} assets",
+      "resultCount": "{{count}} visible categories",
+      "loadError": "Categories could not be loaded",
+      "loadErrorHelp": "Check your connection and try again.",
+      "noFilterMatches": "No categories match your filters",
+      "noMatches": "Try changing or resetting the current filters.",
+      "emptyHelp": "Create a category to start organizing company assets.",
+      "noDescription": "No description provided.",
+      "assetCountUnavailable": "Asset count unavailable"
     },
     "table": {
       "name": "Name",
       "description": "Description",
-      "actions": "Actions"
+      "actions": "Actions",
+      "status": "Status",
+      "caption": "Asset categories with descriptions, asset counts, status, and actions",
+      "assetCount": "Asset Count"
     },
     "form": {
       "editTitle": "Edit Category",
@@ -7017,6 +7302,55 @@
       "deactivated": "Category deactivated",
       "createFailed": "Failed to add category",
       "updateFailed": "Failed to update category"
+    },
+    "stats": {
+      "totalAssets": "Total Assets",
+      "totalCategories": "Total Categories",
+      "visibleCategories": "Visible active categories",
+      "acrossCategories": "Across all categories",
+      "activeCategories": "Active Categories",
+      "activeHelp": "Available for assignment",
+      "inactiveCategories": "Inactive Categories",
+      "inactiveHelp": "Paused or unavailable",
+      "noInactive": "No inactive categories",
+      "statusUnavailable": "Status data unavailable"
+    },
+    "filters": {
+      "allStatuses": "All Statuses",
+      "active": "Active",
+      "inactive": "Inactive",
+      "reset": "Reset",
+      "label": "Category filters",
+      "searchLabel": "Search categories",
+      "searchPlaceholder": "Search categories by name or description...",
+      "statusLabel": "Filter by status",
+      "sortLabel": "Sort categories",
+      "sortAscending": "Sort: A to Z",
+      "sortDescending": "Sort: Z to A"
+    },
+    "view": {
+      "table": "Table View",
+      "grid": "Grid view",
+      "label": "View options"
+    },
+    "selection": {
+      "selectCategory": "Select {{name}}",
+      "selectPage": "Select all categories on this page"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "unavailable": "Status unavailable"
+    },
+    "pagination": {
+      "perPage": "per page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "summary": "Showing {{start}}–{{end}} of {{total}} categories"
+    },
+    "summaryError": {
+      "title": "Asset totals are temporarily unavailable",
+      "description": "Category management is still available, but asset counts cannot be shown right now."
     }
   },
   "myAssets": {
@@ -7229,5 +7563,380 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "interfaceText": {
+    "empAiYourHrAssistant": "EMP AI — Your HR Assistant",
+    "hiThere": "Hi there!",
+    "howCanIHelpYouToday": "How can I help you today?",
+    "enableDesktopAlertsForNewMessages": "Enable desktop alerts for new messages",
+    "desktopAlertsAreBlockedEnableThemInYour": "Desktop alerts are blocked. Enable them in your browser's site settings.",
+    "size": "Size",
+    "recordsAPaymentForTheFullOutstandingAmount": "Records a payment for the full outstanding amount",
+    "against": "against",
+    "empBillingWillFlipTheStatusToPaid": ". emp-billing will flip the status to paid and notify the customer (if email is configured).",
+    "someOrganizationAnalyticsCouldNotBeLoadedExisting": "Some organization analytics could not be loaded. Existing data may be incomplete.",
+    "licenseUtilization": "License utilization",
+    "acrossCurrentSubscriptions": "Across current subscriptions",
+    "assignedOf": "assigned of",
+    "purchased": "purchased",
+    "monthlySubscriptionValue": "Monthly subscription value",
+    "currentPlansSeparatedByBillingCurrency": "Current plans, separated by billing currency",
+    "unpaid": "unpaid",
+    "paymentAnalyticsUnavailable": "Payment analytics unavailable",
+    "withFreePlans": "with free plans",
+    "renewWithin30Days": "renew within 30 days",
+    "portfolioMix": "Portfolio mix",
+    "plansAndSubscriptionHealth": "Plans and subscription health",
+    "plans": "Plans",
+    "allPlans": "All plans",
+    "allLifecycleStates": "All lifecycle states",
+    "needsSubscriptionAttention": "Needs subscription attention",
+    "allPaymentStates": "All payment states",
+    "unpaid50cc1": "Unpaid",
+    "unpaidOrOverdue": "Unpaid or overdue",
+    "noInvoice": "No invoice",
+    "billingNotConfigured": "Billing not configured",
+    "billingUnavailable": "Billing unavailable",
+    "licenses": "Licenses",
+    "plansModules": "Plans & Modules",
+    "monthlyCharge": "Monthly Charge",
+    "payment": "Payment",
+    "renewal": "Renewal",
+    "accessActions": "Access & Actions",
+    "used": "% used",
+    "currentModule": "current module",
+    "outstanding": "outstanding",
+    "nextRenewal": "Next renewal",
+    "noRenewal": "No renewal",
+    "contact": "Contact",
+    "billingCurrency": "Billing currency",
+    "unpaidInvoices": "Unpaid invoices",
+    "latestInvoice": "Latest invoice",
+    "monthlyCharged2346": "Monthly charge",
+    "periodRenewal": "Period / renewal",
+    "thisOrganizationHasNoSubscriptions": "This organization has no subscriptions.",
+    "loadingSubscriptionAnalytics": "Loading subscription analytics",
+    "askQuestionsAboutYourLiveHrData": "Ask questions about your live HR data",
+    "chatHistory": "Chat history",
+    "loadingChatHistory": "Loading chat history…",
+    "howCanIHelp": "How can I help?",
+    "getQuickAnswersFromAttendanceLeavePayrollAnd": "Get quick answers from attendance, leave, payroll, and productivity data you have permission to view.",
+    "answersAreLimitedToDataYouReAuthorized": "Answers are limited to data you’re authorized to access.",
+    "renameConversation": "Rename conversation",
+    "chooseAClearTitleForThisChat": "Choose a clear title for this chat.",
+    "conversationTitle": "Conversation title",
+    "aConversationTitleIsRequired": "A conversation title is required.",
+    "soFar": "(so far)",
+    "clearSelection": "Clear selection",
+    "selectAll": "Select all (",
+    "visible": "visible)",
+    "noEmployeesMatch": "No employees match “",
+    "scheduleMonth": "Schedule month",
+    "shiftLegend": "Shift legend",
+    "organizationAccessIsPaymentRestricted": "Organization access is payment-restricted",
+    "reviewAndPayTheOverdueInvoiceBelowOther": "Review and pay the overdue invoice below. Other EmpCloud pages remain unavailable until payment is confirmed.",
+    "invoiceNumber": "Invoice Number",
+    "issueDate": "Issue Date",
+    "lineItems": "Line Items",
+    "qty": "Qty",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "amountDue": "Amount Due",
+    "paymentRequired": "Payment required",
+    "accessFor": "Access for",
+    "isRestrictedBecauseAnInvoiceIsOverdue": "is restricted because an invoice is overdue.",
+    "openBilling": "Open Billing",
+    "newConversation": "New Conversation",
+    "startANewConversationAbove": "Start a new conversation above",
+    "basicMode": "Basic mode",
+    "iCanAnswerQuestionsAboutLeaveAttendancePolicies": "I can answer questions about leave, attendance, policies, holidays, and more.",
+    "aiHrAssistant": "AI HR Assistant",
+    "getInstantAnswersToYourHrQuestionsAsk": "Get instant answers to your HR questions. Ask about leave, attendance, policies, holidays, and more.",
+    "startAConversation": "Start a Conversation",
+    "alsoReInviteAlreadyActivatedEmployees": "Also re-invite already-activated employees",
+    "existingUsersWillReceiveAFreshLinkClicking": "Existing users will receive a fresh link. Clicking it resets their current password.",
+    "headsUp": "Heads-up:",
+    "everyActiveEmployeeWillReceiveAFreshInvitation": "every active employee will receive a fresh invitation email. Their current password will be overwritten when they click the link.",
+    "existingEmployeeDetectedNameAndRoleAreLocked": "Existing employee detected — name and role are locked. Submitting will resend their invitation.",
+    "invitation": "invitation",
+    "waitingToBeAccepted": "waiting to be accepted",
+    "noPendingInvitations": "No pending invitations.",
+    "invited": "Invited",
+    "resend": "Resend",
+    "bulkUpdatePreview": "Bulk Update Preview",
+    "rowsParsedFromFile": "rows parsed from file",
+    "unchanged": "unchanged,",
+    "editTheExportedCsvChangeValuesAndUpload": "Edit the exported CSV, change values, and upload. The ID column identifies each employee.",
+    "applyUpdates": "Apply Updates",
+    "emailIsTheUserSLoginChangingIt": "Email is the user's login. Changing it ends their current session and notifies both the old and new addresses.",
+    "dateOfJoining": "Date of Joining",
+    "address": "Address",
+    "setANewPasswordForThisEmployeeThey": "Set a new password for this employee. They will need to use the new password on their next sign-in. Share it with them securely.",
+    "thisWillRevokeTheirAccessImmediatelyYouCan": "? This will revoke their access immediately. You can reactivate them later from user management.",
+    "currentAverage": "current average",
+    "day1": "Day 1",
+    "day7": "Day 7",
+    "day14": "Day 14",
+    "day21": "Day 21",
+    "day30": "Day 30",
+    "creditBalance": "Credit Balance",
+    "creditDebitCompOffBalance": "Credit / Debit Comp-Off Balance",
+    "manuallyGrantDaysToAnEmployeeSComp": "Manually grant days to an employee's comp-off balance. Use a negative number to debit.",
+    "positiveToCreditNegativeToDebit": "Positive to credit, negative to debit.",
+    "leaveCalendar": "Leave Calendar",
+    "viewApprovedLeavesAcrossYourOrganization": "View approved leaves across your organization.",
+    "loadingCalendar": "Loading calendar...",
+    "more": "more",
+    "extra": "extra",
+    "leaveConfiguration": "Leave Configuration",
+    "fiscalYearStartMonth": "Fiscal Year Start Month",
+    "sessionsRun": "Sessions run",
+    "yyyy1DefaultAprilIndianFiscalYear": "YYYY+1. Default: April (Indian fiscal year).",
+    "currentFiscalYear": "Current fiscal year:",
+    "leaveTypes": "Leave Types",
+    "addType": "Add Type",
+    "color": "Color",
+    "annualQuotaDays": "Annual Quota (days)",
+    "aDefaultPolicyWillBeCreatedWithThis": "A default policy will be created with this quota.",
+    "encashable": "Encashable",
+    "requiresApproval": "Requires Approval",
+    "allowedDuringProbation": "Allowed during probation",
+    "withinFiscalYearCarryForwardAcrossQuartersMonths": "Within-fiscal-year carry-forward (across quarters / months) is configured per policy in the Leave Policies tab.",
+    "properties": "Properties",
+    "approval": "Approval",
+    "leavePolicies": "Leave Policies",
+    "addPolicy": "Add Policy",
+    "policyName": "Policy Name",
+    "annualQuota": "Annual Quota",
+    "accrualType": "Accrual Type",
+    "annualFullQuotaUpFront": "Annual (full quota up front)",
+    "monthly112EachMonth": "Monthly (1/12 each month)",
+    "quarterly14EachQuarter": "Quarterly (1/4 each quarter)",
+    "applicableAfterMonths": "Applicable After (months)",
+    "minDaysBeforeApplication": "Min Days Before Application",
+    "applicableTo": "Applicable To",
+    "everyone": "Everyone",
+    "femaleOnly": "Female only",
+    "maleOnly": "Male only",
+    "otherOnly": "Other only",
+    "restrictsWhoSeesAndCanApplyForThis": "Restricts who sees and can apply for this leave (e.g. Maternity → Female only).",
+    "carryForwardUnusedDaysWithinTheYear": "Carry forward unused days within the year",
+    "whenOnUnusedDaysFromOnePeriodQuarter": "When ON, unused days from one period (quarter/month) roll into the next. When OFF, each period resets and unused days are forfeited at the boundary. Has no effect for \"Annual\" accrual.",
+    "quota": "Quota",
+    "accrual": "Accrual",
+    "carry": "Carry",
+    "applicable": "Applicable",
+    "noPoliciesConfigured": "No policies configured",
+    "cumulative": "Cumulative",
+    "resets": "Resets",
+    "employeeLeaves": "Employee Leaves",
+    "bulkGrant": "Bulk Grant",
+    "adjust": "Adjust",
+    "changesAreAuditLogged": "· changes are audit-logged",
+    "allocated": "Allocated",
+    "used02c0e": "Used",
+    "storedRowSays": "Stored row says",
+    "effectiveAllocationDerivedFrom": "; effective allocation derived from",
+    "usedce078": "used.",
+    "extraDaysGrantedAddedToAllocation": "Extra days granted (added to allocation)",
+    "useAPositiveValueToGrantBonusDays": "Use a positive value to grant bonus days, negative to revoke previously granted bonus.",
+    "usedSoFarAdvancedUseSparingly": "Used so far (advanced — use sparingly)",
+    "resetUsedTo0": "Reset Used to 0",
+    "bulkGrantLeaves": "Bulk Grant Leaves",
+    "applyAPositiveOrNegativeDeltaToSelected": "Apply a positive or negative delta to selected employees on one leave type.",
+    "daysDelta": "Days delta",
+    "selectEmployees": "Select Employees (",
+    "noEmployeesOnThisPage": "No employees on this page.",
+    "empCloudSetup": "EMP Cloud Setup",
+    "step": "Step",
+    "complete": "% complete",
+    "finishSetup": "Finish Setup",
+    "companyLogo": "Company Logo",
+    "dragDropYourLogoHereOrClickTo": "Drag & drop your logo here, or click to browse",
+    "selectTheDepartmentsYouWantToCreateYou": "Select the departments you want to create. You can always add more later.",
+    "inviteYourTeamMembersByEmailTheyWill": "Invite your team members by email. They will receive an invitation to join your organization.",
+    "addAnotherPerson": "Add another person",
+    "noModulesAvailableAtTheMoment": "No modules available at the moment.",
+    "youCanSubscribeToModulesLaterFromThe": "You can subscribe to modules later from the Modules page.",
+    "chooseTheModulesYourOrganizationNeedsThenSet": "Choose the modules your organization needs, then set the plan tier and number of licenses for each.",
+    "selectAtLeastOneModuleToContinueThis": "Select at least one module to continue — this step can't be skipped.",
+    "skipTrialStartPaidSubscriptionImmediately": "Skip trial — start paid subscription immediately",
+    "whenCheckedSubscriptionsAreActivatedRightAwayAnd": "When checked, subscriptions are activated right away and an invoice is generated for each module. Leave unchecked to get a 14-day free trial.",
+    "licensesSeats": "Licenses (seats)",
+    "defaultLeaveTypes": "Default Leave Types",
+    "setUpTheStandardLeaveTypesForYour": "Set up the standard leave types for your organization. You can customize these later.",
+    "daysYr": "days/yr",
+    "defaultWorkShift": "Default Work Shift",
+    "setUpTheDefaultWorkingHoursForYour": "Set up the default working hours for your team.",
+    "workDays": "Work Days",
+    "importUsersFromExcelCsv": "Import Users from Excel / CSV",
+    "invalid": "invalid",
+    "importingUsersPleaseWait": "Importing users... please wait.",
+    "importedSuccessfully": "imported successfully.",
+    "newDepartmentsCreated": "New departments created (",
+    "newLocationsCreated": "New locations created (",
+    "skipped": "Skipped",
+    "withErrors": "with errors:",
+    "validUser": "valid user",
+    "manageYourOrganizationSTeamMembers": "Manage your organization's team members.",
+    "importUsers": "Import Users",
+    "sendInvite": "Send Invite",
+    "selectDepartment": "Select department",
+    "noManagerTopLevel": "No manager (top level)",
+    "noUsersFound": "No users found"
+  },
+  "interfaceAttributes": {
+    "empAiYourHrAssistantDragToMove": "EMP AI — Your HR Assistant (drag to move)",
+    "openFullPage": "Open full page",
+    "askMeAnything": "Ask me anything...",
+    "fontSize": "Font size",
+    "fontSizeSelectTextFirst": "Font size — select text first",
+    "openChatHistory": "Open chat history",
+    "closeChatHistoryOverlay": "Close chat history overlay",
+    "closeChatHistory": "Close chat history",
+    "downloadResponseAsPdf": "Download response as PDF",
+    "askAboutAttendanceLeavePayrollOrProductivity": "Ask about attendance, leave, payroll, or productivity…",
+    "messageHrAssistant": "Message HR Assistant",
+    "stopResponse": "Stop response",
+    "closeRenameConversation": "Close rename conversation",
+    "deleteConversation": "Delete conversation?",
+    "nameEmailCode": "Name, email, code",
+    "searchByNameEmployeeCodeOrEmail": "Search by name, employee code, or email",
+    "nameEmployeeCodeOrEmail": "Name, employee code, or email",
+    "minimizeAssistant": "Minimize assistant",
+    "typeYourMessage": "Type your message...",
+    "rotateTokenAndReSendInvitationEmail": "Rotate token and re-send invitation email",
+    "directoryActions": "Directory actions",
+    "reEnterPassword": "Re-enter password",
+    "eGYearEndCarryForward": "e.g. Year-end carry forward",
+    "deactivateThisLeaveType": "Deactivate this leave type?",
+    "deleteThisLeavePolicy": "Delete this leave policy?",
+    "changeFiscalYear": "Change fiscal year?",
+    "ifCheckedEmployeesStillOnProbationCanApply": "If checked, employees still on probation can apply for this leave type.",
+    "deactivateDataPreserved": "Deactivate (data preserved)",
+    "reactivate": "Reactivate",
+    "searchByNameEmailCode": "Search by name, email, code...",
+    "employeesPerPage": "Employees per page",
+    "eGJoinedMidYearCorrectionPerformanceBonus": "e.g. Joined mid-year correction; performance bonus; ...",
+    "resetUsedTo0ForThisFiscalYear": "Reset Used to 0 for this fiscal year?",
+    "eGQ3MoraleBumpForEngineering": "e.g. Q3 morale bump for engineering",
+    "companyLogoPreview": "Company logo preview",
+    "addCustomDepartment": "Add custom department...",
+    "searchByNameEmailOrEmployeeCode": "Search by name, email, or employee code..."
+  },
+  "interfaceMessages": {
+    "enterTheLinkUrlHttps": "Enter the link URL (https://…)",
+    "organizationAccessControlsUpdated": "Organization access controls updated",
+    "trialEnds": "Trial ends",
+    "autoRenewOn": "Auto-renew on",
+    "autoRenewOff": "Auto-renew off",
+    "creatingPdf": "Creating PDF…",
+    "startsAHandsFreeConversationYourSpeechIs": "Starts a hands-free conversation. Your speech is submitted and the assistant reply is read aloud.",
+    "voiceModeRequiresTheLatestChromeOrEdge": "Voice mode requires the latest Chrome or Edge browser.",
+    "couldNotConfirmThePaypalPaymentPleaseContact": "Could not confirm the PayPal payment. Please contact support.",
+    "checkPaymentStatus": "Check payment status",
+    "couldNotLoadRazorpayCheckYourNetworkAnd": "Could not load Razorpay. Check your network and try again.",
+    "paymentSuccessfulTheInvoiceHasBeenMarkedPaid": "Payment successful — the invoice has been marked paid.",
+    "couldNotVerifyPaymentPleaseContactSupport": "Could not verify payment. Please contact support.",
+    "thisPaymentMethodIsnTConfiguredYetTry": "This payment method isn't configured yet. Try a different gateway.",
+    "paymentServiceUnavailable": "Payment service unavailable",
+    "theOverduePaymentIsStillPending": "The overdue payment is still pending.",
+    "paymentConfirmedOrganizationAccessHasBeenRestored": "Payment confirmed. Organization access has been restored.",
+    "openBillingToReviewTheOverdueInvoiceAnd": "Open Billing to review the overdue invoice and complete payment. Access will be restored after payment is confirmed.",
+    "pleaseContactYourOrganizationAdministratorOnlyAnAuthorized": "Please contact your organization administrator. Only an authorized billing administrator can settle the overdue invoice.",
+    "aiPoweredHrAssistantWithRealTimeData": "AI-powered HR assistant with real-time data access. For complex issues, contact your HR team.",
+    "basicHrAssistantForComplexIssuesContactYour": "Basic HR assistant. For complex issues, contact your HR team.",
+    "invitationResent": "Invitation resent.",
+    "invitationSent": "Invitation sent.",
+    "inviteAllEmployees": "Invite all employees",
+    "inviteAllUnactivatedEmployees": "Invite all unactivated employees",
+    "thisSendsAFreshInvitationEmailToEvery": "This sends a fresh invitation email to every active employee in the directory — including users who have already set a password. When they click the link, their existing password will be overwritten with the new one they pick.",
+    "thisSendsAnInvitationEmailToEveryActive": "This sends an invitation email to every active employee in the directory who hasn't set a password yet. Anyone with a pending invitation is skipped.",
+    "inviting": "Inviting...",
+    "sendInvitations": "Send Invitations",
+    "resendInvite": "Resend Invite",
+    "passwordResetAndCopiedToClipboard": "Password reset and copied to clipboard",
+    "passwordResetShareSecurely": "Password reset — share securely",
+    "applyAdjustment": "Apply Adjustment",
+    "manageSettingsTypesPoliciesAndEmployeeBalances": "Manage settings, types, policies, and employee balances.",
+    "initializing": "Initializing...",
+    "initializeBalances": "Initialize Balances",
+    "allUsersAlreadyHaveBalanceRowsForEvery": "All users already have balance rows for every active policy. No new records were created.",
+    "saveSettings": "Save Settings",
+    "applying": "Applying...",
+    "pleaseSelectAtLeastOneModuleToContinue": "Please select at least one module to continue.",
+    "pleaseUploadAnImageFilePngJpgWebp": "Please upload an image file (PNG, JPG, WebP, or SVG).",
+    "logoMustBe2MbOrSmaller": "Logo must be 2MB or smaller.",
+    "lessOptions": "Less options",
+    "moreOptions": "More options"
+  },
+  "richTextEditor": {
+    "small": "Small",
+    "normal": "Normal",
+    "medium": "Medium",
+    "large": "Large",
+    "huge": "Huge",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "headingOne": "Heading 1",
+    "headingTwo": "Heading 2",
+    "bulletList": "Bullet list",
+    "numberedList": "Numbered list",
+    "insertLink": "Insert link",
+    "clearFormatting": "Clear formatting",
+    "editorLabel": "Rich text editor"
+  },
+  "accessibleActions": {
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "stopVoice": "Stop voice mode",
+    "startVoice": "Start voice mode",
+    "startHandsfree": "Start a hands-free voice conversation",
+    "voiceRequires": "Voice mode requires the latest Chrome or Edge",
+    "collapseTimeline": "Collapse timeline",
+    "expandTimeline": "Expand timeline",
+    "hideTimeline": "Hide timeline",
+    "showTimeline": "Show timeline",
+    "cancelInvitation": "Cancel invitation?"
+  },
+  "dynamicText": {
+    "openName": "Open {{name}}",
+    "renameName": "Rename {{name}}",
+    "deleteName": "Delete {{name}}",
+    "removeConversation": "“{{name}}” and its message history will be removed from your chat list.",
+    "moreActions": "More actions for {{name}}",
+    "openChat": "Open chat with {{name}}",
+    "conversation": "conversation",
+    "untitledChat": "Untitled chat",
+    "providerClaude": "Advanced reasoning and analysis with Claude models",
+    "providerOpenai": "GPT-4o and GPT-4 Turbo models from OpenAI",
+    "providerGemini": "Gemini Pro and Flash models from Google",
+    "providerDeepseek": "Cost-effective reasoning models from DeepSeek",
+    "providerGroq": "Ultra-fast inference with Groq LPU hardware",
+    "providerOllama": "Run models locally with Ollama — no API key needed",
+    "providerCompatible": "Any provider with an OpenAI-compatible API endpoint"
+  },
+  "fallbackLabels": {
+    "noAdminEmail": "No admin email",
+    "preparingAnswer": "Preparing your answer…",
+    "deleteEmployeeFailed": "Failed to delete employee",
+    "noDepartment": "No department"
+  },
+  "contextText": {
+    "cancelInvitation": "Cancel the invitation to {{email}}?",
+    "fiscalYearDescription": "Fiscal year {{year}} — manage settings, types, policies, and employee balances.",
+    "balancesInitialized": "Balance records created: {{count}}",
+    "applyEmployees": "Apply to employees: {{count}}",
+    "step": "Step {{step}}"
+  },
+  "demoSso": {
+    "title": "EmpCloud demo",
+    "invalid": "This demo link is invalid. Please launch the demo again.",
+    "expired": "This demo link has expired or was already used. Please launch the demo again.",
+    "signIn": "Go to sign in",
+    "switchAccount": "You are signed in as {{email}}. Continue to switch to the shared demo account?",
+    "continue": "Continue to demo",
+    "signingIn": "Signing in to the demo…"
   }
 }

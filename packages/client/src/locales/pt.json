@@ -165,7 +165,27 @@
         "custom": "Personalizada",
         "onboarding": "Integração",
         "exit_survey": "Pesquisa de saída"
-      }
+      },
+      "upcomingDates": "Próximos",
+      "perPage": "{{count}} por página",
+      "publishSuccess": "Pesquisa publicada com sucesso.",
+      "publishError": "Não foi possível publicar a pesquisa.",
+      "closeSuccess": "Pesquisa encerrada com sucesso.",
+      "closeError": "Não foi possível encerrar a pesquisa.",
+      "deleteSuccess": "Pesquisa excluída com sucesso.",
+      "deleteError": "Não foi possível excluir a pesquisa.",
+      "searchPlaceholder": "Buscar pesquisas por título ou palavra-chave…",
+      "allDates": "Todas as datas",
+      "currentDates": "Em andamento",
+      "endedDates": "Encerradas",
+      "unscheduledDates": "Sem datas",
+      "selectAll": "Selecionar todas as pesquisas desta página",
+      "loadError": "Não foi possível carregar as pesquisas.",
+      "selectSurvey": "Selecionar pesquisa {{title}}",
+      "showingRange": "Pesquisas {{from}}–{{to}} de {{total}}",
+      "perPageLabel": "Pesquisas por página",
+      "goToPage": "Ir para a página {{page}}",
+      "deleteDescription": "Este rascunho de pesquisa será removido permanentemente. Esta ação não pode ser desfeita."
     }
   },
   "assets": {
@@ -227,7 +247,21 @@
         "good": "Bom",
         "fair": "Regular",
         "poor": "Ruim"
-      }
+      },
+      "reset": "Redefinir",
+      "clear": "Limpar",
+      "selected": "{{count}} selecionadas",
+      "selectAsset": "Selecionar {{name}}",
+      "viewAsset": "Ver {{name}}",
+      "filters": "Filtros de ativos",
+      "statusFilter": "Filtrar por status",
+      "categoryFilter": "Filtrar por categoria",
+      "assigneeFilter": "Filtrado por responsável",
+      "loadFailed": "Não foi possível carregar os ativos.",
+      "tableCaption": "Ativos da organização",
+      "selectAll": "Selecionar todos os ativos desta página",
+      "range": "Ativos {{first}}–{{last}} de {{total}}",
+      "rowsPerPage": "Linhas por página"
     }
   },
   "feedback": {
@@ -386,7 +420,13 @@
       "communication": "Comunicação",
       "people_and_hr": "Pessoas e RH",
       "workplace_and_community": "Local de trabalho e comunidade"
-    }
+    },
+    "assetCategories": "Categorias de ativos",
+    "whistleblowingDashboard": "Painel de denúncias",
+    "rolesPermissions": "Funções e permissões",
+    "manageSubscriptions": "Gerenciar assinaturas",
+    "invoices": "Faturas",
+    "pricing": "Preços"
   },
   "common": {
     "save": "Salvar",
@@ -441,7 +481,15 @@
     "noNotifications": "Nenhuma notificação ainda",
     "viewAll": "Ver tudo",
     "review": "Revisar",
-    "cancelInvitationTooltip": "Cancelar este convite e remover o usuário não ativado"
+    "cancelInvitationTooltip": "Cancelar este convite e remover o usuário não ativado",
+    "showLess": "Mostrar menos",
+    "previousPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "remove": "Remover",
+    "add": "Adicionar",
+    "deactivate": "Desativar",
+    "resetFilters": "Redefinir filtros",
+    "goToPage": "Ir para a página {{page}}"
   },
   "auth": {
     "signIn": "Entrar",
@@ -537,7 +585,8 @@
       "announcements": "Avisos",
       "policies": "Políticas"
     },
-    "opensInNewTab": "abre em uma nova aba"
+    "opensInNewTab": "abre em uma nova aba",
+    "mainNavigation": "Navegação principal"
   },
   "plans": {
     "basic": "Básico",
@@ -888,7 +937,14 @@
       "next": "Próximo",
       "downloadFailed": "Falha ao baixar o documento.",
       "deleteTitle": "Excluir este documento?",
-      "deleteDesc": "Este documento será removido permanentemente. Isso não pode ser desfeito."
+      "deleteDesc": "Este documento será removido permanentemente. Isso não pode ser desfeito.",
+      "moreFilters": "Mais filtros",
+      "select": "Selecionar",
+      "perPage": "por página",
+      "quickViews": "Visualizações rápidas",
+      "selectAll": "Selecionar todos os documentos",
+      "selected": "selecionados",
+      "deleteSelectedDesc": "Excluir os documentos selecionados ({{count}})? Esta ação não pode ser desfeita."
     }
   },
   "policies": {
@@ -1183,11 +1239,42 @@
       "maxOvertimeHelp": "Tempo que um registro aberto permanece ativo após o fim do turno. Use 0 para o padrão do sistema de 12 horas.",
       "shiftOptions": "Opções do turno",
       "duplicateName": "Cópia de {{name}}",
-      "stats": { "total": "Total de turnos", "active": "Turnos ativos", "day": "Turnos diurnos", "night": "Turnos noturnos", "createdThisMonth": "↑ {{count}} neste mês", "allConfigured": "Todos os turnos configurados", "percentOfTotal": "{{percent}}% do total" },
-      "filters": { "searchLabel": "Pesquisar por nome do turno", "searchPlaceholder": "Pesquisar por nome do turno…", "type": "Tipo de turno", "allTypes": "Todos os tipos", "day": "Turno diurno", "night": "Turno noturno", "apply": "Aplicar filtros" },
-      "list": { "title": "Lista de turnos ({{count}})", "show": "Mostrar", "perPage": "por página", "range": "{{start}}–{{end}} de {{total}}", "emptyRange": "0 de 0", "caption": "Turnos de trabalho configurados" },
-      "actions": { "closeForm": "Fechar formulário de turno", "edit": "Editar {{name}}", "duplicate": "Duplicar", "duplicateNamed": "Duplicar {{name}}", "deactivate": "Desativar {{name}}" },
-      "errors": { "deactivate": "Não foi possível desativar o turno." },
+      "stats": {
+        "total": "Total de turnos",
+        "active": "Turnos ativos",
+        "day": "Turnos diurnos",
+        "night": "Turnos noturnos",
+        "createdThisMonth": "↑ {{count}} neste mês",
+        "allConfigured": "Todos os turnos configurados",
+        "percentOfTotal": "{{percent}}% do total"
+      },
+      "filters": {
+        "searchLabel": "Pesquisar por nome do turno",
+        "searchPlaceholder": "Pesquisar por nome do turno…",
+        "type": "Tipo de turno",
+        "allTypes": "Todos os tipos",
+        "day": "Turno diurno",
+        "night": "Turno noturno",
+        "apply": "Aplicar filtros"
+      },
+      "list": {
+        "title": "Lista de turnos ({{count}})",
+        "show": "Mostrar",
+        "perPage": "por página",
+        "range": "{{start}}–{{end}} de {{total}}",
+        "emptyRange": "0 de 0",
+        "caption": "Turnos de trabalho configurados"
+      },
+      "actions": {
+        "closeForm": "Fechar formulário de turno",
+        "edit": "Editar {{name}}",
+        "duplicate": "Duplicar",
+        "duplicateNamed": "Duplicar {{name}}",
+        "deactivate": "Desativar {{name}}"
+      },
+      "errors": {
+        "deactivate": "Não foi possível desativar o turno."
+      },
       "table": {
         "name": "Nome",
         "timing": "Horário",
@@ -1246,7 +1333,35 @@
         "status": "Status",
         "actions": "Ações"
       },
-      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records"
+      "rejectionPlaceholder": "e.g. Insufficient justification, dates do not match records",
+      "pendingRequests": "Solicitações pendentes",
+      "approvedRequests": "Solicitações aprovadas",
+      "rejectedRequests": "Solicitações rejeitadas",
+      "totalRequests": "Total de solicitações",
+      "awaitingApproval": "Aguardando aprovação",
+      "allTime": "Todo o período",
+      "allRequests": "Todas as solicitações",
+      "myRequests": "Minhas solicitações",
+      "location": "Local",
+      "allLocations": "Todos os locais",
+      "department": "Departamento",
+      "allDepartments": "Todos os departamentos",
+      "dateRange": "Período",
+      "reset": "Redefinir",
+      "applyFilters": "Aplicar filtros",
+      "sortBy": "Ordenar por",
+      "dateNewest": "Data (mais recente)",
+      "dateOldest": "Data (mais antiga)",
+      "view": "Visualização",
+      "tableView": "Visualização em tabela",
+      "gridView": "Visualização em grade",
+      "searchEmployee": "Buscar funcionário",
+      "searchPlaceholder": "Buscar por nome, e-mail ou código…",
+      "selectAll": "Selecionar todas as solicitações visíveis",
+      "selectRequest": "Selecionar solicitação {{id}}",
+      "request": "Solicitação de regularização",
+      "requestDate": "Data da solicitação",
+      "ofTotal": "{{percent}} do total"
     },
     "shiftSchedule": {
       "title": "Escala de turnos",
@@ -1264,7 +1379,9 @@
         "editTooltip": "Editar atribuição",
         "removeTooltip": "Remover atribuição",
         "assignTooltip": "Atribuir turno",
-        "removeConfirm": "Remover esta atribuição de turno?"
+        "removeConfirm": "Remover esta atribuição de turno?",
+        "off": "Folga",
+        "offTooltip": "{{shift}} está de folga neste dia"
       },
       "bulk": {
         "title": "Atribuição em massa de turno",
@@ -1280,7 +1397,8 @@
       "quick": {
         "title": "Atribuir turno",
         "dateLabel": "Data",
-        "assign": "Atribuir"
+        "assign": "Atribuir",
+        "offDayWarning": "Este turno está de folga no dia selecionado. A célula exibirá “Folga” até os dias úteis serem alterados."
       },
       "edit": {
         "title": "Editar atribuição",
@@ -1288,7 +1406,10 @@
         "from": "De",
         "toOptional": "Até (opcional)",
         "saving": "Salvando...",
-        "save": "Salvar"
+        "save": "Salvar",
+        "weekoffOverrideHint": "O intervalo será salvo como folga semanal. O turno permanece nas datas próximas.",
+        "weekoffToggle": "Marcar como folga semanal",
+        "weekoffHint": "Marca o intervalo como folga. Preserva as datas próximas do turno."
       },
       "my": {
         "loading": "Carregando sua escala...",
@@ -1316,7 +1437,8 @@
         "entries": "Entradas",
         "showingRange": "Mostrando {{from}} a {{to}} de {{total}}",
         "noResults": "Nenhum colaborador corresponde à sua busca."
-      }
+      },
+      "thisMonth": "Este mês"
     },
     "my": {
       "title": "Minha Presença",
@@ -1940,7 +2062,9 @@
         "breached": "Violado",
         "at-risk": "Em risco",
         "on-track": "No prazo"
-      }
+      },
+      "createdDateLabel": "Data de criação",
+      "searchPlaceholderDetailed": "Buscar chamados por ID, assunto ou palavra-chave…"
     },
     "title": "Suporte",
     "myTickets": "Meus Chamados",
@@ -2601,6 +2725,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "Ajustar tudo",
     "title": "Organograma",
     "subtitle": "Visualize a estrutura hierárquica de toda a sua organização.",
     "people": "Pessoas",
@@ -2837,7 +2962,27 @@
     "optional": "(opcional)",
     "endDateHint": "Deixe em branco para uma substituição sem prazo.",
     "notePlaceholder": "ex.: home office por 2 semanas, projeto presencial, cobertura de licença…",
-    "createOverride": "Criar substituição"
+    "createOverride": "Criar substituição",
+    "resetDefault": "Redefinir para o padrão",
+    "enabled": "Ativado",
+    "disabled": "Desativado",
+    "configure": "Configurar",
+    "telegramTestSent": "Relatório de {{date}} enviado a {{sent}}/{{chats}} conversas: {{present}} presentes, {{absent}} ausentes de {{total}}.",
+    "telegramTestFailed": "Não foi possível enviar o relatório de teste.",
+    "telegramInvalidId": "O ID da conversa deve ser um número. Envie /start ao bot para obtê-lo.",
+    "telegramDuplicateId": "Esse ID de conversa já foi adicionado.",
+    "telegramTitle": "Relatório diário de presença (Telegram)",
+    "telegramDesc": "Envia diariamente à meia-noite o relatório completo do dia anterior, com entradas, saídas e ausências, às conversas abaixo.",
+    "telegramDescShort": "Enviar o resumo diário às conversas selecionadas do Telegram.",
+    "telegramEnable": "Ativar relatório diário",
+    "telegramRecipients": "IDs das conversas destinatárias",
+    "telegramHowTo": "Envie /start ao bot EMP Cloud em particular ou em um grupo. Cole aqui o ID recebido. É possível adicionar vários.",
+    "added": "adicionado",
+    "telegramIdPlaceholder": "ex.: 123456789 ou -1001234567890",
+    "telegramSendTest": "Enviar relatório de teste",
+    "telegramSendTestHelp": "Envia o relatório real do último dia completo a todas as conversas acima, mesmo com o relatório diário desativado.",
+    "telegramNeedChatId": "Adicione um ID de conversa primeiro e envie um relatório de teste.",
+    "geofencesSummary": "Crie limites geográficos para o registro móvel."
   },
   "kioskPin": {
     "backToBiometrics": "Voltar para Biometria",
@@ -2895,7 +3040,23 @@
     "errEnterEmail": "Digite um e-mail para vincular",
     "linkOrganization": "Vincular organização",
     "errAddOrg": "Falha ao adicionar organização vinculada",
-    "errRemoveOrg": "Falha ao remover organização vinculada"
+    "errRemoveOrg": "Falha ao remover organização vinculada",
+    "howItWorks": "Veja como funciona",
+    "securityGuidelines": "Orientações de segurança do PIN",
+    "recentActivity": "Atividade de acesso recente",
+    "activityUnavailable": "O histórico de acesso não está disponível aqui.",
+    "whatItDoes": "O que faz",
+    "livenessBenefitOne": "Distingue rostos reais de falsos por meio de piscadas e movimentos",
+    "livenessBenefitTwo": "Ajuda a evitar falsificações com fotos ou vídeos",
+    "livenessBenefitThree": "Recomendado para ambientes de alta segurança",
+    "addOrganization": "Adicionar organização",
+    "noOrgsLinkedHint": "Adicione uma organização para permitir que seus funcionários acessem seus quiosques.",
+    "pinRuleTitle": "PIN de 6 dígitos",
+    "pinRuleDescription": "Use um PIN seguro de 6 dígitos",
+    "privateRuleTitle": "Mantenha-o privado",
+    "privateRuleDescription": "Não compartilhe seu PIN com ninguém",
+    "changeRuleTitle": "Altere regularmente",
+    "changeRuleDescription": "Atualize seu PIN periodicamente"
   },
   "holidays": {
     "title": "Feriados",
@@ -3045,7 +3206,28 @@
     "yes": "Sim",
     "no": "Não",
     "editArticleTooltip": "Editar artigo",
-    "deleteArticleTooltip": "Excluir artigo"
+    "deleteArticleTooltip": "Excluir artigo",
+    "categories": "Categorias",
+    "sortRecent": "Ordenar: mais recentes",
+    "gridView": "Visualização em grade",
+    "listView": "Visualização em lista",
+    "totalArticles": "Total de artigos",
+    "publishedKnowledge": "Conhecimento publicado",
+    "trendUnavailable": "Tendência indisponível",
+    "totalViews": "Total de visualizações",
+    "acrossAllArticles": "Em todos os artigos",
+    "helpfulRate": "Taxa de utilidade",
+    "readerFeedback": "Com base nas avaliações dos leitores",
+    "organizedKnowledge": "Conhecimento organizado",
+    "overview": "Visão geral da base de conhecimento",
+    "searchLongPlaceholder": "Buscar artigos, palavras-chave ou perguntas…",
+    "sortArticles": "Ordenar artigos",
+    "sortMostViewed": "Ordem: mais vistos",
+    "sortTitle": "Ordem: título",
+    "viewStyle": "Visualização de artigos",
+    "unknownAuthor": "Autor desconhecido",
+    "showingArticles": "Artigos {{start}}–{{end}} de {{total}}",
+    "goToPage": "Ir para a página {{page}}"
   },
   "surveyRespond": {
     "title": "Pesquisas",
@@ -3152,7 +3334,17 @@
       "found": "Encontrado",
       "damaged": "Danificado",
       "updated": "Atualizado"
-    }
+    },
+    "allCategories": "Todas as categorias",
+    "errorTitle": "Não foi possível carregar o painel de ativos",
+    "errorDescription": "Não foi possível carregar os dados recentes. Verifique a conexão e tente novamente.",
+    "categoryFilter": "Filtrar categorias de ativos",
+    "categoryShare": "{{category}} representa {{percentage}}% dos ativos",
+    "showMoreCategories": "Mostrar mais categorias: {{count}}",
+    "noAssetsInCategory": "Nenhum ativo nesta categoria",
+    "assigneeSort": "Ordenar principais responsáveis",
+    "byAssets": "Por ativos",
+    "byName": "Por nome"
   },
   "messageThread": {
     "presence": {
@@ -3942,7 +4134,11 @@
       "active": "Ativas",
       "inactive": "Inativas",
       "totalEmployees": "Total de colaboradores",
-      "mrr": "Receita recorrente mensal"
+      "mrr": "Receita recorrente mensal",
+      "subscribed": "Organizações assinantes",
+      "licenses": "Licenças usadas / compradas",
+      "trials": "Organizações em teste",
+      "paymentAttention": "Pagamentos a verificar"
     },
     "filters": {
       "search": "Pesquisar",
@@ -4266,23 +4462,66 @@
       "seatUtilization": "Utilização de Licenças",
       "activeUsers": "Utilizadores Ativos",
       "inactive_one": "{{count}} inativo",
-      "inactive_other": "{{count}} inativos"
+      "inactive_other": "{{count}} inativos",
+      "needsAttention": "Requer atenção",
+      "totalSubscriptions": "Total de assinaturas",
+      "currentSubscriptions": "Ativas ou em teste: {{count}}",
+      "subscriptionHealth": "Situação das assinaturas",
+      "activeTrial": "{{active}} ativas · {{trial}} em teste",
+      "seatUsage": "{{used}} usadas · {{available}} disponíveis",
+      "attentionHint": "Vencidas, pendentes ou suspensas",
+      "noAttention": "Nenhum problema atual de assinatura"
     },
     "charts": {
       "planTierDistribution": "Distribuição por Nível de Plano",
       "subscriptionStatus": "Estado da Assinatura",
       "billingCycle": "Ciclo de Faturação",
       "seatUtilizationByTier": "Utilização de Licenças por Nível de Plano",
-      "subscriptionChurn": "Rotatividade de Assinaturas"
+      "subscriptionChurn": "Rotatividade de Assinaturas",
+      "statusDescription": "Situação atual da carteira por status da assinatura.",
+      "statusAria": "Distribuição de status de {{count}} assinaturas",
+      "planCapacity": "Distribuição de planos e capacidade",
+      "planCapacityDescription": "Compare a adoção e o uso de vagas licenciadas por plano ativo.",
+      "billingCycleDescription": "Frequência de renovação de assinaturas ativas e em teste.",
+      "churnDescription": "Assinaturas canceladas nos últimos 12 meses.",
+      "churnAria": "Assinaturas canceladas por mês"
     },
     "churn": {
-      "cancelledSeries": "Canceladas"
+      "cancelledSeries": "Canceladas",
+      "total": "Canceladas: {{count}}",
+      "error": "Histórico de cancelamentos temporariamente indisponível",
+      "emptyTitle": "Nenhum cancelamento de assinatura",
+      "emptyDescription": "Nenhum cancelamento registrado nos últimos 12 meses."
     },
     "seats": "{{used}} / {{total}} licenças",
     "empty": {
       "noData": "Sem dados",
       "noTierData": "Sem dados de nível"
-    }
+    },
+    "actions": {
+      "refresh": "Atualizar",
+      "retry": "Tentar novamente",
+      "manage": "Gerenciar assinaturas",
+      "review": "Revisar assinaturas"
+    },
+    "subscriptionCount": "{{count}} subscrições",
+    "total": "Total",
+    "current": "Atual",
+    "error": {
+      "title": "Não foi possível carregar a análise de assinaturas",
+      "description": "Verifique a conexão com o servidor e tente novamente."
+    },
+    "overview": "Visão geral das assinaturas",
+    "insight": {
+      "attentionTitle": "Acompanhamento de assinaturas necessário",
+      "healthyTitle": "As assinaturas estão em boas condições",
+      "attentionBody": "{{count}} assinaturas precisam de revisão. Abra o gerenciamento para resolver o status.",
+      "healthyBody": "Todas as assinaturas atuais estão ativas ou em teste. Cancelamentos nos últimos 12 meses: {{count}}."
+    },
+    "planShare": "{{count}} assinaturas · {{share}}% das atuais",
+    "utilized": "utilizadas",
+    "tierUtilizationAria": "Uso de vagas de {{tier}}",
+    "availableSeats": "Disponíveis: {{count}}"
   },
   "systemNotifications": {
     "title": "Notificações do sistema",
@@ -5320,7 +5559,8 @@
       "categoryPlaceholder": "Selecione a categoria",
       "expiryLabel": "Data de Validade",
       "submit": "Enviar",
-      "submitting": "Enviando..."
+      "submitting": "Enviando...",
+      "noCategories": "Nenhuma categoria disponível. Peça à administração de RH para adicionar uma."
     },
     "list": {
       "loading": "Carregando seus documentos...",
@@ -6529,7 +6769,10 @@
       "compliance": "Conformidade com SLA",
       "compliant": "Em conformidade",
       "breached": "Violado",
-      "resolvedWithinSla": "Chamados resolvidos dentro do SLA"
+      "resolvedWithinSla": "Chamados resolvidos dentro do SLA",
+      "pending": "Pendente",
+      "resolved": "Resolvido",
+      "withinSla": "Dentro do SLA"
     },
     "metrics": {
       "avgResolutionTime": "Tempo médio de resolução",
@@ -6575,7 +6818,10 @@
       "resolved": "Resolvido",
       "closed": "Fechado",
       "reopened": "Reaberto"
-    }
+    },
+    "vsLastMonth": "em relação ao mês passado",
+    "vsYesterday": "em relação a ontem",
+    "dateRangeHelp": "Período do relatório atual"
   },
   "ticketDetail": {
     "loading": "Carregando chamado...",
@@ -6670,7 +6916,9 @@
     "empty": {
       "title": "Nenhum feedback enviado ainda",
       "description": "Compartilhe suas opiniões anonimamente com o RH.",
-      "submitCta": "Enviar feedback"
+      "submitCta": "Enviar feedback",
+      "filteredTitle": "Nenhum feedback correspondente",
+      "filteredDescription": "Ajuste sua pesquisa ou os filtros."
     },
     "card": {
       "urgentBadge": "Urgente",
@@ -6686,15 +6934,46 @@
       "markUrgent": "Marcar como urgente",
       "cancel": "Cancelar",
       "save": "Salvar alterações",
-      "saving": "Salvando..."
+      "saving": "Salvando...",
+      "description": "Atualize seu feedback antes da revisão pelo RH."
     },
     "error": {
-      "updateFailed": "Falha ao atualizar o feedback"
+      "updateFailed": "Falha ao atualizar o feedback",
+      "loadTitle": "Não foi possível carregar seu feedback",
+      "loadFailed": "Tente novamente."
     },
     "pagination": {
       "summary": "Página {{page}} de {{totalPages}} ({{total}} no total)",
       "previous": "Anterior",
       "next": "Próxima"
+    },
+    "stats": {
+      "total": "Total de feedbacks",
+      "responded": "Respondidos",
+      "inReview": "Em análise",
+      "closed": "Fechados"
+    },
+    "filters": {
+      "all": "Todos",
+      "responded": "Respondidos",
+      "inReview": "Em análise",
+      "closed": "Fechados"
+    },
+    "filter": {
+      "searchPlaceholder": "Pesquisar feedback por assunto ou mensagem...",
+      "allTime": "Todo o período",
+      "last30Days": "Últimos 30 dias",
+      "last90Days": "Últimos 90 dias",
+      "lastYear": "Último ano",
+      "clear": "Limpar filtros",
+      "statusLabel": "Filtrar feedback por status",
+      "searchLabel": "Buscar feedback",
+      "dateLabel": "Filtrar feedback por data"
+    },
+    "actions": {
+      "submitFeedback": "Enviar feedback",
+      "viewDetails": "Ver detalhes",
+      "hideDetails": "Ocultar detalhes"
     }
   },
   "feedbackDashboard": {
@@ -6749,19 +7028,38 @@
     }
   },
   "submitFeedback": {
+    "benefits": {
+      "title": "Valorizamos seu feedback",
+      "subtitle": "Ajude-nos a tornar a plataforma melhor para todos.",
+      "anonymous": {
+        "title": "Identidade protegida",
+        "description": "Seu nome e e-mail não são exibidos aos responsáveis pela análise no RH. Uma referência interna protegida permite acompanhar e editar seu feedback."
+      },
+      "improve": {
+        "title": "Ajuda-nos a melhorar",
+        "description": "Seu feedback impulsiona melhorias significativas."
+      },
+      "quick": {
+        "title": "Rápido e fácil",
+        "description": "Compartilhe suas ideias em apenas alguns passos."
+      }
+    },
     "page": {
-      "title": "Enviar feedback"
+      "title": "Enviar feedback",
+      "subtitle": "Compartilhe suas ideias, informe um problema ou sugira uma melhoria."
     },
     "success": {
       "title": "Feedback enviado",
-      "description": "Seu feedback foi enviado anonimamente. Sua identidade não é armazenada nem visível para ninguém. Você pode verificar o status do seu feedback na página \"Meus feedbacks\".",
+      "description": "Seu feedback foi enviado. Seu nome e e-mail não são exibidos aos responsáveis pela análise no RH. Uma referência interna protegida permite acompanhar e editar seu feedback na página \"Meus feedbacks\".",
       "submitAnother": "Enviar outro"
     },
     "anonymousBanner": {
-      "title": "Seu feedback é totalmente anônimo",
-      "description": "Sua identidade é convertida em hash e não pode ser rastreada até você."
+      "title": "Sua identidade está protegida",
+      "description": "Seu nome e e-mail não são exibidos aos responsáveis pela análise no RH. Uma referência interna protegida permite acompanhar e editar seu feedback."
     },
     "field": {
+      "urgentDescription": "Use para problemas críticos que exigem atenção imediata.",
+      "characterCount": "{{count}} / {{max}}",
       "category": "Categoria",
       "subject": "Assunto",
       "message": "Mensagem",
@@ -6770,11 +7068,15 @@
       "markUrgent": "Marcar como urgente"
     },
     "action": {
-      "submit": "Enviar anonimamente",
+      "clear": "Limpar",
+      "back": "Voltar",
+      "submit": "Enviar feedback",
       "submitting": "Enviando..."
     },
     "error": {
-      "submitFailed": "Falha ao enviar o feedback. Tente novamente."
+      "submitFailed": "Falha ao enviar o feedback. Tente novamente.",
+      "titleRequired": "O assunto é obrigatório.",
+      "messageRequired": "A mensagem é obrigatória."
     },
     "category": {
       "workplace": "Ambiente de trabalho",
@@ -6953,16 +7255,30 @@
     "actions": {
       "addCategory": "Adicionar categoria",
       "edit": "Editar",
-      "delete": "Excluir"
+      "delete": "Excluir",
+      "deactivate": "Desativar categoria"
     },
     "list": {
       "loading": "Carregando categorias...",
-      "empty": "Nenhuma categoria ainda. Crie a primeira."
+      "empty": "Nenhuma categoria ainda. Crie a primeira.",
+      "title": "Categorias de ativos",
+      "assetsCount": "{{count}} ativos",
+      "resultCount": "Categorias visíveis: {{count}}",
+      "loadError": "Não foi possível carregar as categorias",
+      "loadErrorHelp": "Verifique sua conexão e tente novamente.",
+      "noFilterMatches": "Nenhuma categoria corresponde aos filtros",
+      "noMatches": "Altere ou redefina os filtros.",
+      "emptyHelp": "Crie uma categoria para organizar os ativos da empresa.",
+      "noDescription": "Nenhuma descrição fornecida.",
+      "assetCountUnavailable": "Quantidade de ativos indisponível"
     },
     "table": {
       "name": "Nome",
       "description": "Descrição",
-      "actions": "Ações"
+      "actions": "Ações",
+      "status": "Status",
+      "caption": "Categorias de ativos com descrições, contagens, status e ações",
+      "assetCount": "Quantidade de ativos"
     },
     "form": {
       "editTitle": "Editar categoria",
@@ -6990,6 +7306,55 @@
       "deactivated": "Categoria desativada",
       "createFailed": "Falha ao adicionar categoria",
       "updateFailed": "Falha ao atualizar categoria"
+    },
+    "stats": {
+      "totalAssets": "Total de Ativos",
+      "totalCategories": "Total de categorias",
+      "visibleCategories": "Categorias ativas visíveis",
+      "acrossCategories": "Em todas as categorias",
+      "activeCategories": "Categorias ativas",
+      "activeHelp": "Disponíveis para atribuição",
+      "inactiveCategories": "Categorias inativas",
+      "inactiveHelp": "Pausadas ou indisponíveis",
+      "noInactive": "Nenhuma categoria inativa",
+      "statusUnavailable": "Dados de status indisponíveis"
+    },
+    "filters": {
+      "allStatuses": "Todos os status",
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "reset": "Redefinir",
+      "label": "Filtros de categorias",
+      "searchLabel": "Buscar categorias",
+      "searchPlaceholder": "Buscar categorias por nome ou descrição…",
+      "statusLabel": "Filtrar por status",
+      "sortLabel": "Ordenar categorias",
+      "sortAscending": "Ordem: de A a Z",
+      "sortDescending": "Ordem: de Z a A"
+    },
+    "view": {
+      "table": "Visualização em tabela",
+      "grid": "Visualização em grade",
+      "label": "Opções de visualização"
+    },
+    "selection": {
+      "selectCategory": "Selecionar {{name}}",
+      "selectPage": "Selecionar todas as categorias desta página"
+    },
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "unavailable": "Status indisponível"
+    },
+    "pagination": {
+      "perPage": "por página",
+      "previous": "Página anterior",
+      "next": "Próxima página",
+      "summary": "Categorias {{start}}–{{end}} de {{total}}"
+    },
+    "summaryError": {
+      "title": "Totais de ativos temporariamente indisponíveis",
+      "description": "O gerenciamento de categorias continua disponível, mas as contagens de ativos não."
     }
   },
   "myAssets": {
@@ -7202,5 +7567,380 @@
     "light": "Claro",
     "dark": "Escuro",
     "system": "Sistema"
+  },
+  "interfaceText": {
+    "empAiYourHrAssistant": "EMP AI — Seu assistente de RH",
+    "hiThere": "Olá!",
+    "howCanIHelpYouToday": "Como posso ajudar hoje?",
+    "enableDesktopAlertsForNewMessages": "Ativar alertas na área de trabalho para novas mensagens",
+    "desktopAlertsAreBlockedEnableThemInYour": "Os alertas estão bloqueados. Ative-os nas configurações do site no navegador.",
+    "size": "Tamanho",
+    "recordsAPaymentForTheFullOutstandingAmount": "Registra um pagamento do valor total pendente",
+    "against": "para",
+    "empBillingWillFlipTheStatusToPaid": ". emp-billing marcará como pago e avisará o cliente se o e-mail estiver configurado.",
+    "someOrganizationAnalyticsCouldNotBeLoadedExisting": "Algumas análises das organizações não foram carregadas. Os dados podem estar incompletos.",
+    "licenseUtilization": "Uso de licenças",
+    "acrossCurrentSubscriptions": "Nas assinaturas atuais",
+    "assignedOf": "atribuídas de",
+    "purchased": "compradas",
+    "monthlySubscriptionValue": "Valor mensal das assinaturas",
+    "currentPlansSeparatedByBillingCurrency": "Planos atuais por moeda de cobrança",
+    "unpaid": "não pago",
+    "paymentAnalyticsUnavailable": "Análise de pagamentos indisponível",
+    "withFreePlans": "com planos gratuitos",
+    "renewWithin30Days": "renovação em até 30 dias",
+    "portfolioMix": "Distribuição da carteira",
+    "plansAndSubscriptionHealth": "Planos e situação das assinaturas",
+    "plans": "Planos",
+    "allPlans": "Todos os planos",
+    "allLifecycleStates": "Todos os estados do ciclo de vida",
+    "needsSubscriptionAttention": "Assinaturas que precisam de atenção",
+    "allPaymentStates": "Todos os estados de pagamento",
+    "unpaid50cc1": "Não pago",
+    "unpaidOrOverdue": "Não pago ou vencido",
+    "noInvoice": "Sem fatura",
+    "billingNotConfigured": "Cobrança não configurada",
+    "billingUnavailable": "Cobrança indisponível",
+    "licenses": "Licenças",
+    "plansModules": "Planos e módulos",
+    "monthlyCharge": "Cobrança mensal",
+    "payment": "Pagamento",
+    "renewal": "Renovação",
+    "accessActions": "Acesso e ações",
+    "used": "% usado",
+    "currentModule": "módulo atual",
+    "outstanding": "pendente",
+    "nextRenewal": "Próxima renovação",
+    "noRenewal": "Sem renovação",
+    "contact": "Contato",
+    "billingCurrency": "Moeda de cobrança",
+    "unpaidInvoices": "Faturas não pagas",
+    "latestInvoice": "Última fatura",
+    "monthlyCharged2346": "Cobrança mensal",
+    "periodRenewal": "Período / renovação",
+    "thisOrganizationHasNoSubscriptions": "Esta organização não tem assinaturas.",
+    "loadingSubscriptionAnalytics": "Carregando análise de assinaturas",
+    "askQuestionsAboutYourLiveHrData": "Faça perguntas sobre seus dados atuais de RH",
+    "chatHistory": "Histórico de conversas",
+    "loadingChatHistory": "Carregando histórico…",
+    "howCanIHelp": "Como posso ajudar?",
+    "getQuickAnswersFromAttendanceLeavePayrollAnd": "Obtenha respostas sobre presença, férias, folha e produtividade conforme suas permissões.",
+    "answersAreLimitedToDataYouReAuthorized": "As respostas se limitam aos dados que você pode acessar.",
+    "renameConversation": "Renomear conversa",
+    "chooseAClearTitleForThisChat": "Escolha um título claro para esta conversa.",
+    "conversationTitle": "Título da conversa",
+    "aConversationTitleIsRequired": "O título da conversa é obrigatório.",
+    "soFar": "(até agora)",
+    "clearSelection": "Limpar seleção",
+    "selectAll": "Selecionar todos (",
+    "visible": "visíveis)",
+    "noEmployeesMatch": "Nenhum funcionário corresponde a “",
+    "scheduleMonth": "Mês do planejamento",
+    "shiftLegend": "Legenda dos turnos",
+    "organizationAccessIsPaymentRestricted": "Acesso à organização restrito por pagamento",
+    "reviewAndPayTheOverdueInvoiceBelowOther": "Revise e pague a fatura vencida abaixo. Outras páginas ficam indisponíveis até a confirmação do pagamento.",
+    "invoiceNumber": "Número da fatura",
+    "issueDate": "Data de emissão",
+    "lineItems": "Itens da fatura",
+    "qty": "Qtd.",
+    "subtotal": "Subtotal",
+    "tax": "Imposto",
+    "amountDue": "Valor devido",
+    "paymentRequired": "Pagamento necessário",
+    "accessFor": "O acesso de",
+    "isRestrictedBecauseAnInvoiceIsOverdue": "está restrito devido a uma fatura vencida.",
+    "openBilling": "Abrir cobrança",
+    "newConversation": "Nova conversa",
+    "startANewConversationAbove": "Inicie uma nova conversa acima",
+    "basicMode": "Modo básico",
+    "iCanAnswerQuestionsAboutLeaveAttendancePolicies": "Posso responder sobre férias, presença, políticas, feriados e mais.",
+    "aiHrAssistant": "Assistente de RH com IA",
+    "getInstantAnswersToYourHrQuestionsAsk": "Obtenha respostas imediatas sobre férias, presença, políticas e feriados.",
+    "startAConversation": "Iniciar conversa",
+    "alsoReInviteAlreadyActivatedEmployees": "Reenviar convites também aos funcionários já ativados",
+    "existingUsersWillReceiveAFreshLinkClicking": "Usuários existentes receberão um novo link. Ao clicar, a senha atual será redefinida.",
+    "headsUp": "Atenção:",
+    "everyActiveEmployeeWillReceiveAFreshInvitation": "cada funcionário ativo receberá um novo convite. A senha atual será substituída ao clicar no link.",
+    "existingEmployeeDetectedNameAndRoleAreLocked": "Funcionário existente detectado: nome e função bloqueados. O envio reenviará o convite.",
+    "invitation": "convite",
+    "waitingToBeAccepted": "aguardando aceitação",
+    "noPendingInvitations": "Nenhum convite pendente.",
+    "invited": "Convidado",
+    "resend": "Reenviar",
+    "bulkUpdatePreview": "Prévia da atualização em massa",
+    "rowsParsedFromFile": "linhas lidas do arquivo",
+    "unchanged": "sem alterações,",
+    "editTheExportedCsvChangeValuesAndUpload": "Edite o CSV exportado e envie-o. A coluna ID identifica cada funcionário.",
+    "applyUpdates": "Aplicar atualizações",
+    "emailIsTheUserSLoginChangingIt": "O e-mail é o login. Alterá-lo encerra a sessão atual e notifica os endereços antigo e novo.",
+    "dateOfJoining": "Data de admissão",
+    "address": "Endereço",
+    "setANewPasswordForThisEmployeeThey": "Defina uma nova senha para o próximo acesso. Compartilhe-a com segurança.",
+    "thisWillRevokeTheirAccessImmediatelyYouCan": "? O acesso será revogado imediatamente. Você poderá reativá-lo na gestão de usuários.",
+    "currentAverage": "média atual",
+    "day1": "Dia 1",
+    "day7": "Dia 7",
+    "day14": "Dia 14",
+    "day21": "Dia 21",
+    "day30": "Dia 30",
+    "creditBalance": "Creditar saldo",
+    "creditDebitCompOffBalance": "Creditar / debitar folga compensatória",
+    "manuallyGrantDaysToAnEmployeeSComp": "Conceda dias de folga compensatória. Use um número negativo para debitar.",
+    "positiveToCreditNegativeToDebit": "Positivo para creditar, negativo para debitar.",
+    "leaveCalendar": "Calendário de licenças",
+    "viewApprovedLeavesAcrossYourOrganization": "Ver licenças aprovadas em sua organização.",
+    "loadingCalendar": "Carregando calendário…",
+    "more": "mais",
+    "extra": "extras",
+    "leaveConfiguration": "Configuração de licenças",
+    "fiscalYearStartMonth": "Mês de início do ano fiscal",
+    "sessionsRun": "Os períodos vão de",
+    "yyyy1DefaultAprilIndianFiscalYear": "AAAA+1. Padrão: abril (ano fiscal indiano).",
+    "currentFiscalYear": "Ano fiscal atual:",
+    "leaveTypes": "Tipos de licença",
+    "addType": "Adicionar tipo",
+    "color": "Cor",
+    "annualQuotaDays": "Cota anual (dias)",
+    "aDefaultPolicyWillBeCreatedWithThis": "Uma política padrão será criada com esta cota.",
+    "encashable": "Conversível em dinheiro",
+    "requiresApproval": "Requer aprovação",
+    "allowedDuringProbation": "Permitido no período de experiência",
+    "withinFiscalYearCarryForwardAcrossQuartersMonths": "O transporte entre trimestres ou meses do mesmo ano é configurado por política na aba de políticas de licenças.",
+    "properties": "Propriedades",
+    "approval": "Aprovação",
+    "leavePolicies": "Políticas de licenças",
+    "addPolicy": "Adicionar política",
+    "policyName": "Nome da política",
+    "annualQuota": "Cota anual",
+    "accrualType": "Tipo de aquisição",
+    "annualFullQuotaUpFront": "Anual (cota completa antecipada)",
+    "monthly112EachMonth": "Mensal (1/12 por mês)",
+    "quarterly14EachQuarter": "Trimestral (1/4 por trimestre)",
+    "applicableAfterMonths": "Aplicável após (meses)",
+    "minDaysBeforeApplication": "Dias mínimos antes da solicitação",
+    "applicableTo": "Aplicável a",
+    "everyone": "Todos",
+    "femaleOnly": "Apenas mulheres",
+    "maleOnly": "Apenas homens",
+    "otherOnly": "Apenas outro",
+    "restrictsWhoSeesAndCanApplyForThis": "Restringe quem vê e solicita esta licença, por exemplo maternidade apenas para mulheres.",
+    "carryForwardUnusedDaysWithinTheYear": "Transportar dias não usados dentro do ano",
+    "whenOnUnusedDaysFromOnePeriodQuarter": "Quando ativado, dias restantes passam ao período seguinte. Caso contrário, expiram no fim do período. Não afeta a aquisição anual.",
+    "quota": "Cota",
+    "accrual": "Aquisição",
+    "carry": "Transporte",
+    "applicable": "Aplicável",
+    "noPoliciesConfigured": "Nenhuma política configurada",
+    "cumulative": "Cumulativo",
+    "resets": "Redefinido",
+    "employeeLeaves": "Licenças dos funcionários",
+    "bulkGrant": "Concessão em massa",
+    "adjust": "Ajustar",
+    "changesAreAuditLogged": "· alterações registradas em auditoria",
+    "allocated": "Alocados",
+    "used02c0e": "Usados",
+    "storedRowSays": "Valor armazenado",
+    "effectiveAllocationDerivedFrom": "; alocação efetiva calculada a partir de",
+    "usedce078": "usados.",
+    "extraDaysGrantedAddedToAllocation": "Dias extras concedidos (adicionados à alocação)",
+    "useAPositiveValueToGrantBonusDays": "Use um valor positivo para conceder dias e negativo para revogar dias extras concedidos.",
+    "usedSoFarAdvancedUseSparingly": "Usados até agora (avançado — use com cautela)",
+    "resetUsedTo0": "Redefinir usados para 0",
+    "bulkGrantLeaves": "Conceder licenças em massa",
+    "applyAPositiveOrNegativeDeltaToSelected": "Aplique uma alteração positiva ou negativa aos funcionários selecionados em um tipo de licença.",
+    "daysDelta": "Variação de dias",
+    "selectEmployees": "Selecionar funcionários (",
+    "noEmployeesOnThisPage": "Nenhum funcionário nesta página.",
+    "empCloudSetup": "Configuração do EMP Cloud",
+    "step": "Etapa",
+    "complete": "% concluído",
+    "finishSetup": "Concluir configuração",
+    "companyLogo": "Logo da empresa",
+    "dragDropYourLogoHereOrClickTo": "Arraste seu logo aqui ou clique para selecionar",
+    "selectTheDepartmentsYouWantToCreateYou": "Selecione os departamentos a criar. Você poderá adicionar mais depois.",
+    "inviteYourTeamMembersByEmailTheyWill": "Convide sua equipe por e-mail para entrar na organização.",
+    "addAnotherPerson": "Adicionar outra pessoa",
+    "noModulesAvailableAtTheMoment": "Nenhum módulo disponível no momento.",
+    "youCanSubscribeToModulesLaterFromThe": "Você poderá assinar depois na página de módulos.",
+    "chooseTheModulesYourOrganizationNeedsThenSet": "Escolha os módulos necessários, o nível do plano e as licenças.",
+    "selectAtLeastOneModuleToContinueThis": "Selecione pelo menos um módulo. Esta etapa não pode ser ignorada.",
+    "skipTrialStartPaidSubscriptionImmediately": "Pular teste — iniciar assinatura paga imediatamente",
+    "whenCheckedSubscriptionsAreActivatedRightAwayAnd": "Quando marcado, ativa as assinaturas e gera uma fatura por módulo. Caso contrário, você recebe 14 dias de teste gratuito.",
+    "licensesSeats": "Licenças (vagas)",
+    "defaultLeaveTypes": "Tipos de licença padrão",
+    "setUpTheStandardLeaveTypesForYour": "Configure os tipos de licença padrão. Você poderá personalizá-los depois.",
+    "daysYr": "dias/ano",
+    "defaultWorkShift": "Turno de trabalho padrão",
+    "setUpTheDefaultWorkingHoursForYour": "Configure o horário de trabalho padrão da equipe.",
+    "workDays": "Dias úteis",
+    "importUsersFromExcelCsv": "Importar usuários de Excel / CSV",
+    "invalid": "inválidos",
+    "importingUsersPleaseWait": "Importando usuários… Aguarde.",
+    "importedSuccessfully": "importados com sucesso.",
+    "newDepartmentsCreated": "Novos departamentos criados (",
+    "newLocationsCreated": "Novos locais criados (",
+    "skipped": "Ignorados",
+    "withErrors": "com erros:",
+    "validUser": "usuários válidos",
+    "manageYourOrganizationSTeamMembers": "Gerencie os membros da sua organização.",
+    "importUsers": "Importar usuários",
+    "sendInvite": "Enviar convite",
+    "selectDepartment": "Selecionar departamento",
+    "noManagerTopLevel": "Sem gestor (nível superior)",
+    "noUsersFound": "Nenhum usuário encontrado"
+  },
+  "interfaceAttributes": {
+    "empAiYourHrAssistantDragToMove": "EMP AI — Seu assistente de RH (arraste para mover)",
+    "openFullPage": "Abrir página completa",
+    "askMeAnything": "Pergunte o que quiser…",
+    "fontSize": "Tamanho da fonte",
+    "fontSizeSelectTextFirst": "Tamanho da fonte — selecione o texto primeiro",
+    "openChatHistory": "Abrir histórico",
+    "closeChatHistoryOverlay": "Fechar sobreposição do histórico",
+    "closeChatHistory": "Fechar histórico",
+    "downloadResponseAsPdf": "Baixar resposta em PDF",
+    "askAboutAttendanceLeavePayrollOrProductivity": "Pergunte sobre presença, férias, folha ou produtividade…",
+    "messageHrAssistant": "Enviar mensagem ao assistente de RH",
+    "stopResponse": "Parar resposta",
+    "closeRenameConversation": "Fechar renomeação",
+    "deleteConversation": "Excluir conversa?",
+    "nameEmailCode": "Nome, e-mail, código",
+    "searchByNameEmployeeCodeOrEmail": "Buscar por nome, código ou e-mail",
+    "nameEmployeeCodeOrEmail": "Nome, código ou e-mail",
+    "minimizeAssistant": "Minimizar assistente",
+    "typeYourMessage": "Digite sua mensagem…",
+    "rotateTokenAndReSendInvitationEmail": "Renovar token e reenviar convite",
+    "directoryActions": "Ações do diretório",
+    "reEnterPassword": "Digite a senha novamente",
+    "eGYearEndCarryForward": "ex.: transporte de fim de ano",
+    "deactivateThisLeaveType": "Desativar este tipo de licença?",
+    "deleteThisLeavePolicy": "Excluir esta política de licença?",
+    "changeFiscalYear": "Alterar ano fiscal?",
+    "ifCheckedEmployeesStillOnProbationCanApply": "Quando marcado, funcionários em experiência podem solicitar esta licença.",
+    "deactivateDataPreserved": "Desativar (dados preservados)",
+    "reactivate": "Reativar",
+    "searchByNameEmailCode": "Buscar por nome, e-mail, código…",
+    "employeesPerPage": "Funcionários por página",
+    "eGJoinedMidYearCorrectionPerformanceBonus": "ex.: correção de admissão no meio do ano, bônus de desempenho…",
+    "resetUsedTo0ForThisFiscalYear": "Redefinir usados para 0 neste ano fiscal?",
+    "eGQ3MoraleBumpForEngineering": "ex.: incentivo do terceiro trimestre para engenharia",
+    "companyLogoPreview": "Prévia do logo da empresa",
+    "addCustomDepartment": "Adicionar departamento personalizado…",
+    "searchByNameEmailOrEmployeeCode": "Buscar por nome, e-mail ou código do funcionário…"
+  },
+  "interfaceMessages": {
+    "enterTheLinkUrlHttps": "Digite a URL do link (https://…)",
+    "organizationAccessControlsUpdated": "Controles de acesso atualizados",
+    "trialEnds": "Fim do teste",
+    "autoRenewOn": "Renovação automática ativada",
+    "autoRenewOff": "Renovação automática desativada",
+    "creatingPdf": "Criando PDF…",
+    "startsAHandsFreeConversationYourSpeechIs": "Inicia uma conversa por voz. Sua fala é enviada e a resposta é lida em voz alta.",
+    "voiceModeRequiresTheLatestChromeOrEdge": "O modo de voz requer a versão mais recente do Chrome ou Edge.",
+    "couldNotConfirmThePaypalPaymentPleaseContact": "Não foi possível confirmar o pagamento PayPal. Contate o suporte.",
+    "checkPaymentStatus": "Verificar pagamento",
+    "couldNotLoadRazorpayCheckYourNetworkAnd": "Não foi possível carregar Razorpay. Verifique a conexão e tente novamente.",
+    "paymentSuccessfulTheInvoiceHasBeenMarkedPaid": "Pagamento concluído. A fatura foi marcada como paga.",
+    "couldNotVerifyPaymentPleaseContactSupport": "Não foi possível verificar o pagamento. Contate o suporte.",
+    "thisPaymentMethodIsnTConfiguredYetTry": "Esta forma de pagamento não está configurada. Tente outro provedor.",
+    "paymentServiceUnavailable": "Serviço de pagamento indisponível",
+    "theOverduePaymentIsStillPending": "O pagamento vencido ainda está pendente.",
+    "paymentConfirmedOrganizationAccessHasBeenRestored": "Pagamento confirmado. O acesso foi restaurado.",
+    "openBillingToReviewTheOverdueInvoiceAnd": "Abra a cobrança e pague a fatura vencida. O acesso será restaurado após a confirmação.",
+    "pleaseContactYourOrganizationAdministratorOnlyAnAuthorized": "Contate a administração. Apenas um administrador de cobrança autorizado pode quitar a fatura.",
+    "aiPoweredHrAssistantWithRealTimeData": "Assistente de RH com IA e dados em tempo real. Para assuntos complexos, contate o RH.",
+    "basicHrAssistantForComplexIssuesContactYour": "Assistente básico de RH. Para assuntos complexos, contate o RH.",
+    "invitationResent": "Convite reenviado.",
+    "invitationSent": "Convite enviado.",
+    "inviteAllEmployees": "Convidar todos os funcionários",
+    "inviteAllUnactivatedEmployees": "Convidar todos os funcionários não ativados",
+    "thisSendsAFreshInvitationEmailToEvery": "Envia novo convite a todos os funcionários ativos, inclusive os que têm senha. Ao abrir o link, a senha será substituída pela nova.",
+    "thisSendsAnInvitationEmailToEveryActive": "Convida funcionários ativos sem senha. Convites já pendentes são ignorados.",
+    "inviting": "Enviando convites…",
+    "sendInvitations": "Enviar convites",
+    "resendInvite": "Reenviar convite",
+    "passwordResetAndCopiedToClipboard": "Senha redefinida e copiada",
+    "passwordResetShareSecurely": "Senha redefinida — compartilhe com segurança",
+    "applyAdjustment": "Aplicar ajuste",
+    "manageSettingsTypesPoliciesAndEmployeeBalances": "Gerencie configurações, tipos, políticas e saldos dos funcionários.",
+    "initializing": "Inicializando…",
+    "initializeBalances": "Inicializar saldos",
+    "allUsersAlreadyHaveBalanceRowsForEvery": "Todos os usuários já têm saldos para cada política ativa. Nenhum registro criado.",
+    "saveSettings": "Salvar configurações",
+    "applying": "Aplicando…",
+    "pleaseSelectAtLeastOneModuleToContinue": "Selecione pelo menos um módulo para continuar.",
+    "pleaseUploadAnImageFilePngJpgWebp": "Envie uma imagem (PNG, JPG, WebP ou SVG).",
+    "logoMustBe2MbOrSmaller": "O logo deve ter no máximo 2 MB.",
+    "lessOptions": "Menos opções",
+    "moreOptions": "Mais opções"
+  },
+  "richTextEditor": {
+    "small": "Pequeno",
+    "normal": "Normal",
+    "medium": "Médio",
+    "large": "Grande",
+    "huge": "Muito grande",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "underline": "Sublinhado",
+    "headingOne": "Título 1",
+    "headingTwo": "Título 2",
+    "bulletList": "Lista com marcadores",
+    "numberedList": "Lista numerada",
+    "insertLink": "Inserir link",
+    "clearFormatting": "Limpar formatação",
+    "editorLabel": "Editor de texto rico"
+  },
+  "accessibleActions": {
+    "collapse": "Recolher",
+    "expand": "Expandir",
+    "stopVoice": "Parar modo de voz",
+    "startVoice": "Iniciar modo de voz",
+    "startHandsfree": "Iniciar conversa por voz",
+    "voiceRequires": "O modo de voz requer Chrome ou Edge atualizado",
+    "collapseTimeline": "Recolher linha do tempo",
+    "expandTimeline": "Expandir linha do tempo",
+    "hideTimeline": "Ocultar linha do tempo",
+    "showTimeline": "Mostrar linha do tempo",
+    "cancelInvitation": "Cancelar convite?"
+  },
+  "dynamicText": {
+    "openName": "Abrir {{name}}",
+    "renameName": "Renomear {{name}}",
+    "deleteName": "Excluir {{name}}",
+    "removeConversation": "“{{name}}” e seu histórico serão removidos da lista de conversas.",
+    "moreActions": "Mais ações para {{name}}",
+    "openChat": "Abrir conversa com {{name}}",
+    "conversation": "conversa",
+    "untitledChat": "Conversa sem título",
+    "providerClaude": "Raciocínio e análise avançados com Claude",
+    "providerOpenai": "Modelos GPT-4o e GPT-4 Turbo da OpenAI",
+    "providerGemini": "Modelos Gemini Pro e Flash do Google",
+    "providerDeepseek": "Modelos de raciocínio econômicos da DeepSeek",
+    "providerGroq": "Inferência rápida com hardware Groq LPU",
+    "providerOllama": "Execute modelos localmente com Ollama, sem chave API",
+    "providerCompatible": "Provedor com endpoint compatível com OpenAI"
+  },
+  "fallbackLabels": {
+    "noAdminEmail": "Sem e-mail de administrador",
+    "preparingAnswer": "Preparando sua resposta…",
+    "deleteEmployeeFailed": "Não foi possível excluir o funcionário",
+    "noDepartment": "Sem departamento"
+  },
+  "contextText": {
+    "cancelInvitation": "Cancelar o convite para {{email}}?",
+    "fiscalYearDescription": "Ano fiscal {{year}} — gerencie configurações, tipos, políticas e saldos.",
+    "balancesInitialized": "Registros de saldo criados: {{count}}",
+    "applyEmployees": "Aplicar aos funcionários: {{count}}",
+    "step": "Etapa {{step}}"
+  },
+  "demoSso": {
+    "title": "Demonstração do EmpCloud",
+    "invalid": "Este link de demonstração é inválido. Inicie a demonstração novamente.",
+    "expired": "Este link expirou ou já foi usado. Inicie a demonstração novamente.",
+    "signIn": "Ir para entrar",
+    "switchAccount": "Você está conectado como {{email}}. Mudar para a conta de demonstração compartilhada?",
+    "continue": "Continuar para a demonstração",
+    "signingIn": "Entrando na demonstração…"
   }
 }
