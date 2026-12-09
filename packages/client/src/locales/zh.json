@@ -2725,6 +2725,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "适应全部",
     "title": "组织结构图",
     "subtitle": "可视化整个组织的汇报结构。",
     "people": "人员",

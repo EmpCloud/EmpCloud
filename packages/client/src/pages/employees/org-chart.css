@@ -31,3 +31,11 @@
 @media (prefers-reduced-motion: reduce) {
   .org-chart-page button { transition: none; }
 }
+
+.org-person-card p + p { color: hsl(var(--foreground) / .76); }
+.org-person-card .min-w-0 > span { color: hsl(var(--foreground) / .8); font-size: 12px; max-width: 100%; }
+
+.org-chart-toolbar { padding: 10px 12px; border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); }
+.org-chart-toolbar .org-controls { border: 0; padding: 0; box-shadow: none; flex-shrink: 0; }
+.org-chart-toolbar .org-fit-all { width: auto; padding-inline: 14px; font-size: 13px; font-weight: 600; border: 1px solid hsl(var(--border)); }
+.org-chart-toolbar .org-controls > div { min-width: 48px; }

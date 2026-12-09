@@ -23,6 +23,27 @@ test("organization chart has readable connectors and working controls", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(zoom).toHaveText("100%");
+  const canvas = await page.locator(".org-canvas").boundingBox();
+  const root = await page.locator(".org-person-card").first().boundingBox();
+  expect(root!.y - canvas!.y).toBeLessThan(100);
+  // A wider team remains navigable rather than shrinking text to fit.
+  const beforePan = root!.x;
+  await page.mouse.move(canvas!.x + 100, canvas!.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(canvas!.x + 220, canvas!.y + 40);
+  await page.mouse.up();
+  expect((await page.locator(".org-person-card").first().boundingBox())!.x).toBeGreaterThan(beforePan + 100);
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.getByRole("button", { name: "Fit all", exact: true }).click();
+  const bounds = await page.locator(".org-canvas").boundingBox();
+  for (const card of await page.locator(".org-person-card").all()) {
+    const cardBounds = await card.boundingBox();
+    expect(cardBounds!.x).toBeGreaterThanOrEqual(bounds!.x);
+    expect(cardBounds!.x + cardBounds!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+  }
+  const toolbar = await page.locator(".org-chart-toolbar").boundingBox();
+  expect(toolbar!.y).toBeGreaterThanOrEqual(bounds!.y + bounds!.height);
   await page.screenshot({ path: "e2e/screenshots/org-chart-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".org-summary")).toBeVisible();

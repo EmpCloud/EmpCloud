@@ -2725,6 +2725,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "Ver todo",
     "title": "Organigrama",
     "subtitle": "Visualiza la estructura jerárquica de toda tu organización.",
     "people": "Personas",

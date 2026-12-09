@@ -2721,6 +2721,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "Fit all",
     "title": "Organization Chart",
     "subtitle": "Visualize reporting structure across your organization.",
     "people": "People",

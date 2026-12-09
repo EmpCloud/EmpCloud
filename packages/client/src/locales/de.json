@@ -2725,6 +2725,7 @@
     }
   },
   "orgChart": {
+    "fitAll": "Alles einpassen",
     "title": "Organigramm",
     "subtitle": "Visualisieren Sie die Berichtsstruktur Ihrer gesamten Organisation.",
     "people": "Personen",

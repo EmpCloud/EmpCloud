@@ -204,19 +204,18 @@ function ChartNode({
 
           {/* Horizontal connector bar + children */}
           <div className="relative flex gap-10">
-            {/* Horizontal bar across all children */}
-            {node.children.length > 1 && (
-              <div
-                className="org-connector absolute top-0 h-0.5 bg-muted"
-                style={{
-                  left: `calc(50% / ${node.children.length})`,
-                  right: `calc(50% / ${node.children.length})`,
-                }}
-              />
-            )}
-
-            {node.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
+            {node.children.map((child, index) => (
+              <div key={child.id} className="relative flex flex-col items-center">
+                {node.children.length > 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="org-connector absolute top-0 h-0.5"
+                    style={{
+                      left: index === 0 ? "50%" : "-20px",
+                      right: index === node.children.length - 1 ? "50%" : "-20px",
+                    }}
+                  />
+                )}
                 {/* Vertical stub into child */}
                 <div className="org-connector h-5 w-0.5 bg-muted" />
                 <ChartNode
@@ -497,7 +496,7 @@ export default function OrgChartPage() {
 
   // Fit-to-screen: measure content, compute ideal scale & offset.
   // Extracted to a ref-stable inner so toggleFullscreen can call it.
-  const fitToScreenInternal = () => {
+  const fitToScreenInternal = (fitAll = false) => {
     if (!containerRef.current || !contentRef.current) return;
     const container = containerRef.current.getBoundingClientRect();
     const content = contentRef.current.getBoundingClientRect();
@@ -507,19 +506,19 @@ export default function OrgChartPage() {
     const contentH = content.height / scale;
 
     const padding = 60; // px breathing room
-    const fitScale = Math.min(
+    const fitted = Math.min(
       (container.width - padding) / contentW,
       (container.height - padding) / contentH,
-      1.2, // don't zoom in too much
+      1,
     );
+    const fitScale = fitAll ? Math.max(0.15, fitted) : 1;
 
     const scaledW = contentW * fitScale;
-    const scaledH = contentH * fitScale;
 
     setScale(fitScale);
     setTranslate({
       x: (container.width - scaledW) / 2,
-      y: (container.height - scaledH) / 2,
+      y: 20,
     });
   };
 
@@ -798,8 +797,29 @@ export default function OrgChartPage() {
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
           >
-            {/* Zoom controls */}
-            <div className="org-controls absolute top-4 right-4 z-20 flex flex-col gap-1.5">
+            {/* Transformable content layer */}
+            <div
+              ref={contentRef}
+              style={{
+                transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
+                transformOrigin: "0 0",
+              }}
+              className="inline-flex flex-col items-center gap-4 p-12 select-none"
+            >
+              {nodes.map((root) => (
+                <ChartNode
+                  key={root.id}
+                  node={root}
+                  onNavigate={handleNavigate}
+                  highlightedId={highlightedId}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="org-chart-toolbar hidden lg:flex items-center justify-between gap-4">
+            <p className="text-xs text-muted-foreground">{t("orgChart.panHint")}</p>
+            <div className="org-controls flex items-center gap-1.5">
               <button
                 onClick={() =>
                   setScale((s) => Math.min(2.5, s + 0.15))
@@ -823,12 +843,15 @@ export default function OrgChartPage() {
               </button>
               <button
                 type="button"
-                onClick={fitToScreenInternal}
+                onClick={() => fitToScreenInternal()}
                 className="h-9 w-9 rounded-md bg-card border border-border flex items-center justify-center text-muted-foreground hover:bg-muted"
                 title={t("common.reset")}
                 aria-label={t("common.reset")}
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button type="button" className="org-fit-all" onClick={() => fitToScreenInternal(true)}>
+                {t("orgChart.fitAll")}
               </button>
               <button
                 onClick={toggleFullscreen}
@@ -839,29 +862,6 @@ export default function OrgChartPage() {
               </button>
             </div>
 
-            {/* Hint text */}
-            <div className="org-pan-hint absolute bottom-3 left-3 z-20 text-[11px] text-muted-foreground select-none pointer-events-none">
-              {t("orgChart.panHint")}
-            </div>
-
-            {/* Transformable content layer */}
-            <div
-              ref={contentRef}
-              style={{
-                transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
-                transformOrigin: "0 0",
-              }}
-              className="inline-flex flex-col items-center gap-4 p-12 select-none"
-            >
-              {nodes.map((root) => (
-                <ChartNode
-                  key={root.id}
-                  node={root}
-                  onNavigate={handleNavigate}
-                  highlightedId={highlightedId}
-                />
-              ))}
-            </div>
           </div>
 
           {/* ====== Mobile / Tablet: vertical list tree ====== */}
