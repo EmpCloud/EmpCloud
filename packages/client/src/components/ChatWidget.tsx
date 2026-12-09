@@ -167,9 +167,11 @@ export default function ChatWidget() {
   // launcher. The assistant remains available from the persistent sidebar.
   const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
   const onDenseDashboard = [
+    "/org-chart",
     "/leave",
     "/helpdesk/dashboard",
     "/feedback/dashboard",
+    "/surveys/dashboard",
     "/feedback",
     "/feedback/submit",
     "/helpdesk/tickets",
