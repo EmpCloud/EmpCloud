@@ -10,6 +10,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Monitor,
 } from "lucide-react";
 import ChatWidget from "@/components/ChatWidget";
 import { EmployeeAvatar } from "@/components/EmployeeAvatar";
@@ -28,6 +29,7 @@ import {
   type NavItem,
 } from "./navigation.config";
 import { usePermissions } from "@/lib/use-permissions";
+import { canSeeServiceTerminals, terminalAdminApi } from "@/lib/service-terminal-access";
 import { useViewModeStore, hasAnyAdminPermission } from "@/lib/use-view-mode";
 import { ViewModeToggle } from "./ViewModeToggle";
 import { ThemeToggle } from "./ThemeToggle";
@@ -103,6 +105,17 @@ export default function DashboardLayout() {
 
   const isHR = !!(user && HR_ROLES.includes(user.role));
   const isOrgAdmin = user?.role === "org_admin";
+  const listedTerminalAdmin = canSeeServiceTerminals(user);
+  const { data: terminalStatus } = useQuery({
+    queryKey: ["service-terminal-status", user?.org_id, user?.id],
+    queryFn: () => api.get<{ data: { enabled: boolean } }>("/status", terminalAdminApi)
+      .then(({ data }) => data.data),
+    enabled: listedTerminalAdmin,
+    staleTime: 60_000,
+  });
+  const terminalNavItems = listedTerminalAdmin && terminalStatus?.enabled
+    ? [{ path: "/terminals", label: "Service Terminals", i18nKey: "serviceTerminals.title", icon: Monitor }]
+    : [];
   const userRoleLabel = user?.role
     ? t(`roles.${user.role}`, {
         defaultValue: user.role
@@ -137,6 +150,7 @@ export default function DashboardLayout() {
         ...sidebarItems,
         ...(isHR ? positionNavItems : []),
         ...(hasBiometrics ? biometricsNavItems : []),
+        ...terminalNavItems,
         ...(isOrgAdmin ? orgAdminOnlyNavItems : []),
       ];
 
@@ -234,6 +248,9 @@ export default function DashboardLayout() {
           )}
           {isOrgAdmin && (
             <NavSection label="" items={orgAdminOnlyNavItems} location={location} t={t} />
+          )}
+          {terminalNavItems.length > 0 && (
+            <NavSection label="" items={terminalNavItems} location={location} t={t} />
           )}
         </>}
 
