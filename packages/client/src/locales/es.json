@@ -1,5 +1,10 @@
 {
   "serviceTerminals": {
+    "enableMealSlots": "Activar turnos de comida",
+    "mealSlotHelp": "Los horarios usan la hora local de la organización y no pueden solaparse.",
+    "mealName": "Comida",
+    "removeSlot": "Quitar turno",
+    "addSlot": "Añadir turno de comida",
     "title": "Terminales de servicio",
     "activity": "Actividad de terminales",
     "manage": "Gestionar terminales",

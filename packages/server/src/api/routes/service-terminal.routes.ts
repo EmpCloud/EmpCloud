@@ -7,6 +7,7 @@ import { getDB } from "../../db/connection.js";
 import { AppError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
 import { sendSuccess } from "../../utils/response.js";
+import { activeMealSlot, readMealRules, readTerminalJson, updateMealRules } from "../../services/service-terminal-meals.js";
 import {
   createDeviceToken, deviceTokenHash, notifyTerminalMapping, publishTerminalPunch,
   resolveTerminalDevice, terminalDefaults, terminalLocalDate, terminalsEnabled,
@@ -25,7 +26,15 @@ const settingsSchema = z.object({
   daily_cap: z.number().int().min(1).max(1000),
   cooldown_enabled: z.boolean(),
   cooldown_minutes: z.number().int().min(1).max(1440),
+  meal_slots_enabled: z.boolean().optional(),
+  meal_slots: z.array(z.object({
+    id: id.optional(), name,
+    start: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+    end: z.string().regex(/^(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)$/),
+  })).max(48).optional(),
 });
+
+type MealContext = { meal: { id: number; name: string } | null; meals_today: number; daily_cap: number | null };
 
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const result = schema.safeParse(input);
@@ -53,22 +62,32 @@ admin.get("/configuration", async (req, res) => {
       .select("id", "name", "role", "terminal_id").orderBy("name"),
     db("service_terminal_settings").where({ organization_id }).first(),
   ]);
-  return response(res, { terminals, devices, settings: stored ? {
+  const meals = readMealRules(stored?.meal_configuration);
+  const settings = stored ? {
     cap_enabled: Boolean(stored.cap_enabled),
     daily_cap: stored.daily_cap,
     cooldown_enabled: Boolean(stored.cooldown_enabled),
     cooldown_minutes: stored.cooldown_minutes,
-  } : terminalDefaults });
+  } : terminalDefaults;
+  return response(res, { terminals, devices, settings: {
+    ...settings, meal_slots_enabled: meals.enabled, meal_slots: meals.slots,
+  } });
 });
 
 admin.put("/settings", async (req, res) => {
   const organization_id = req.user!.org_id;
-  const settings = parse(settingsSchema, req.body);
-  await getDB().transaction(async (trx) => {
+  const { meal_slots_enabled, meal_slots, ...settings } = parse(settingsSchema, req.body);
+  const meals = await getDB().transaction(async (trx) => {
     await trx("organizations").where({ id: organization_id }).forUpdate().first("id");
-    await trx("service_terminal_settings").insert({ organization_id, ...settings }).onConflict("organization_id").merge();
+    const stored = await trx("service_terminal_settings").where({ organization_id }).first("meal_configuration");
+    const current = readMealRules(stored?.meal_configuration);
+    const updated = updateMealRules(current, meal_slots_enabled ?? current.enabled, meal_slots ?? current.slots);
+    await trx("service_terminal_settings").insert({
+      organization_id, ...settings, meal_configuration: JSON.stringify(updated),
+    }).onConflict("organization_id").merge();
+    return updated;
   });
-  return response(res, settings);
+  return response(res, { ...settings, meal_slots_enabled: meals.enabled, meal_slots: meals.slots });
 });
 
 admin.post("/terminals", async (req, res) => {
@@ -160,7 +179,7 @@ admin.get("/activity", async (req, res) => {
     .where("p.organization_id", req.user!.org_id)
     .orderBy("p.id", "desc").limit(101)
     .select("p.id", "p.user_id", "p.local_date", "p.verified_at_ms",
-      "t.name as terminal_name", "u.first_name", "u.last_name", "u.email");
+      "t.name as terminal_name", "u.first_name", "u.last_name", "u.email", "p.meal_context");
   if (filters.from) query.where("p.local_date", ">=", filters.from);
   if (filters.to) query.where("p.local_date", "<=", filters.to);
   if (filters.terminal_id) query.where("p.terminal_id", filters.terminal_id);
@@ -172,7 +191,9 @@ admin.get("/activity", async (req, res) => {
   if (filters.before) query.where("p.id", "<", filters.before);
   const rows = await query;
   return response(res, {
-    punches: rows.slice(0, 100),
+    punches: rows.slice(0, 100).map(({ meal_context, ...row }) => ({
+      ...row, meal: readTerminalJson<MealContext>(meal_context)?.meal ?? null,
+    })),
     next: rows.length > 100 ? rows[99].id : null,
     timezone: organization?.timezone || "UTC",
   });
@@ -184,6 +205,29 @@ async function authenticatedDevice(header: string | undefined) {
   const device = await resolveTerminalDevice(header?.startsWith("Bearer ") ? header.slice(7) : null);
   if (!device) throw new UnauthorizedError("Invalid terminal device credential");
   return device;
+}
+
+async function pairedDevice(header: string | undefined) {
+  const device = await authenticatedDevice(header);
+  if (!device.terminal_id) throw new ForbiddenError("Device is not assigned to a terminal");
+  return device;
+}
+
+async function terminalDay(organizationId: number) {
+  const db = getDB();
+  const [{ timezone }, stored] = await Promise.all([
+    db("organizations").where({ id: organizationId }).first("timezone"),
+    db("service_terminal_settings").where({ organization_id: organizationId }).first(),
+  ]);
+  const now = Date.now();
+  const settings = stored ?? terminalDefaults;
+  const rules = readMealRules(stored?.meal_configuration);
+  return {
+    date: terminalLocalDate(now, timezone),
+    rules,
+    current: activeMealSlot(rules, now, timezone),
+    daily_cap: settings.cap_enabled ? Number(settings.daily_cap) : null,
+  };
 }
 
 router.get("/device", async (req, res) => {
@@ -218,6 +262,68 @@ router.get("/device/faces", async (req, res) => {
   });
 });
 
+router.get("/device/meals", async (req, res) => {
+  const device = await pairedDevice(req.headers.authorization);
+  const { date, rules, current } = await terminalDay(Number(device.organization_id));
+  res.set("Cache-Control", "no-store");
+  return response(res, { date, enabled: rules.enabled, slots: rules.enabled ? rules.slots : [], current });
+});
+
+router.get("/device/summary", async (req, res) => {
+  const device = await pairedDevice(req.headers.authorization);
+  const organization_id = Number(device.organization_id);
+  const { after } = parse(z.object({ after: id.optional() }), req.query);
+  const { date, rules, daily_cap } = await terminalDay(organization_id);
+  const db = getDB();
+  const rows = await db("users as u").leftJoin("biometric_legacy_credentials as b", function () {
+    this.on("b.user_id", "u.id").andOn("b.organization_id", "u.organization_id");
+  }).where({ "u.organization_id": organization_id, "u.status": 1 })
+    .where("u.id", ">", after ?? 0).orderBy("u.id", "asc").limit(201)
+    .select("u.id", "u.first_name", "u.last_name", "b.face_url");
+  const page = rows.slice(0, 200);
+  const counts = await db("service_terminal_punches").where({ organization_id, local_date: date })
+    .whereIn("user_id", page.map(({ id }) => id)).groupBy("user_id", "meal_slot_id")
+    .select("user_id", "meal_slot_id")
+    .count<{ user_id: number | string; meal_slot_id: number | null; count: number | string }[]>({ count: "*" });
+  const byUser = new Map<number, { meals_today: number; slots_taken: number[] }>();
+  for (const row of counts) {
+    const key = Number(row.user_id);
+    const totals = byUser.get(key) ?? { meals_today: 0, slots_taken: [] };
+    totals.meals_today += Number(row.count);
+    if (row.meal_slot_id !== null) totals.slots_taken.push(Number(row.meal_slot_id));
+    byUser.set(key, totals);
+  }
+  res.set("Cache-Control", "no-store");
+  return response(res, {
+    date, daily_cap, slots: rules.enabled ? rules.slots : [],
+    employees: page.map(({ face_url, ...employee }) => {
+      const totals = byUser.get(Number(employee.id)) ?? { meals_today: 0, slots_taken: [] };
+      return { ...employee, ...totals,
+        photo_url: face_url ? `/api/v3/biometric/face/${employee.id}.jpg` : null,
+        remaining: daily_cap === null ? null : Math.max(0, daily_cap - totals.meals_today),
+      };
+    }),
+    next: rows.length > 200 ? page[199].id : null,
+  });
+});
+
+router.post("/device/punches/rejections", async (req, res) => {
+  const device = await pairedDevice(req.headers.authorization);
+  if (device.role !== "primary") throw new ForbiddenError("Only primary devices may report unmatched faces");
+  const { request_id, reason } = parse(z.object({
+    request_id: z.string().uuid(), reason: z.literal("UNKNOWN_PERSON"),
+  }), req.body);
+  const current = await getDB()("service_terminal_devices")
+    .where({ id: device.id, organization_id: device.organization_id }).whereNull("revoked_at").first("terminal_id");
+  if (!current?.terminal_id) throw new ForbiddenError("Device is not assigned to a terminal");
+  const terminalId = Number(current.terminal_id);
+  await publishTerminalPunch(Number(device.organization_id), terminalId, "punch:rejected", {
+    request_id, terminal_id: terminalId, code: reason, message: "Face not recognized",
+    rejected_at_ms: Date.now(), employee: null, meal: null, meals_today: null, daily_cap: null,
+  });
+  return response(res.status(202), null);
+});
+
 router.post("/device/punches", async (req, res) => {
   const device = await authenticatedDevice(req.headers.authorization);
   if (device.role !== "primary") throw new ForbiddenError("Only primary devices may submit scans");
@@ -245,28 +351,61 @@ router.post("/device/punches", async (req, res) => {
       .first("u.id", "u.first_name", "u.last_name", "u.email");
     if (!employee) throw new NotFoundError("Active employee with an enrolled face");
     const display = { ...employee, photo_url: `/api/v3/biometric/face/${employee.id}.jpg` };
-    if (previous) return { punch: { ...previous, employee: display }, replay: true };
-    const settings = await trx("service_terminal_settings").where({ organization_id }).first() ?? terminalDefaults;
+    if (previous) {
+      const { meal_context, meal_slot_id: _slotId, ...row } = previous;
+      const snapshot = readTerminalJson<MealContext>(meal_context);
+      const historical = snapshot ? null : await punchQuery.clone().where({ local_date: row.local_date })
+        .where("id", "<=", row.id).count({ count: "*" }).first();
+      return { status: "replay" as const, punch: { ...row, employee: display,
+        ...(snapshot ?? { meal: null, meals_today: Number(historical?.count ?? 0), daily_cap: null }),
+      } };
+    }
+    const stored = await trx("service_terminal_settings").where({ organization_id }).first();
+    const settings = stored ?? terminalDefaults;
+    const rules = readMealRules(stored?.meal_configuration);
     const verified_at_ms = Date.now();
     const local_date = terminalLocalDate(verified_at_ms, org.timezone);
-    if (settings.cap_enabled) {
-      const total = await punchQuery.clone().where({ local_date }).count({ count: "*" }).first();
-      if (Number(total?.count) >= settings.daily_cap) {
-        throw new AppError("Daily terminal scan limit reached", 409, "TERMINAL_DAILY_CAP");
-      }
+    const slot = activeMealSlot(rules, verified_at_ms, org.timezone);
+    const meal = slot && { id: slot.id, name: slot.name };
+    const daily_cap = settings.cap_enabled ? Number(settings.daily_cap) : null;
+    const dayQuery = punchQuery.clone().where({ local_date });
+    const total = await dayQuery.clone().count({ count: "*" }).first();
+    const meals_today = Number(total?.count ?? 0);
+    function reject(code: string, message: string) {
+      return { status: "rejected" as const, rejection: {
+        request_id, terminal_id, code, message, rejected_at_ms: verified_at_ms,
+        employee: display, meal, meals_today, daily_cap,
+      } };
+    }
+    if (rules.enabled && !meal) return reject("TERMINAL_NO_ACTIVE_SLOT", "No meal is being served now");
+    if (meal && await dayQuery.clone().where("meal_slot_id", meal.id).first("id")) {
+      return reject("TERMINAL_SLOT_TAKEN", `${meal.name} already taken`);
     }
     if (settings.cooldown_enabled) {
       const since = verified_at_ms - settings.cooldown_minutes * 60_000;
       const recent = await punchQuery.clone().where("verified_at_ms", ">", since).first("id");
-      if (recent) throw new AppError("Please wait before scanning again", 409, "TERMINAL_COOLDOWN");
+      if (recent) return reject("TERMINAL_COOLDOWN", "Please wait before scanning again");
     }
+    if (daily_cap !== null && meals_today >= daily_cap) {
+      return reject("TERMINAL_DAILY_CAP", "Daily terminal scan limit reached");
+    }
+    const context: MealContext = { meal, meals_today: meals_today + 1, daily_cap };
     const row = { organization_id, terminal_id, device_id: device.id, request_id,
       user_id: face, local_date, verified_at_ms };
-    const [punchId] = await trx("service_terminal_punches").insert(row);
-    return { punch: { id: punchId, ...row, employee: display }, replay: false };
+    const [punchId] = await trx("service_terminal_punches").insert({
+      ...row, meal_slot_id: meal?.id ?? null, meal_context: JSON.stringify(context),
+    });
+    return { status: "accepted" as const, punch: { id: punchId, ...row, employee: display, ...context } };
   });
-  if (!result.replay) {
-    void publishTerminalPunch(organization_id, Number(result.punch.terminal_id), result.punch)
+  if (result.status === "rejected") {
+    const { rejection } = result;
+    void publishTerminalPunch(organization_id, rejection.terminal_id, "punch:rejected", rejection)
+      .catch((error) => logger.error("Terminal rejection notification failed", error));
+    const { code, message, ...details } = rejection;
+    throw new AppError(message, 409, code, details);
+  }
+  if (result.status === "accepted") {
+    void publishTerminalPunch(organization_id, Number(result.punch.terminal_id), "punch:verified", result.punch)
       .catch((error) => logger.error("Terminal punch notification failed", error));
   }
   return response(res, result.punch);

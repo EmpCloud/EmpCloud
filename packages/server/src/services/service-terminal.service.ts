@@ -73,12 +73,17 @@ export function notifyTerminalMapping(device: { id: number; terminal_id: number 
   gateway?.to(deviceRoom(device.id, device.terminal_id)).emit("assignment:changed");
 }
 
-export async function publishTerminalPunch(organizationId: number, terminalId: number, punch: unknown): Promise<void> {
+export async function publishTerminalPunch(
+  organizationId: number,
+  terminalId: number,
+  event: "punch:verified" | "punch:rejected",
+  punch: unknown,
+): Promise<void> {
   if (!gateway) return;
   const devices = await getDB()("service_terminal_devices")
     .where({ organization_id: organizationId, terminal_id: terminalId })
     .whereNull("revoked_at")
     .select("id");
   const rooms = devices.map(({ id }) => deviceRoom(id, terminalId));
-  if (rooms.length) gateway.to(rooms).emit("punch:verified", punch);
+  if (rooms.length) gateway.to(rooms).emit(event, punch);
 }

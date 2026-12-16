@@ -1,5 +1,10 @@
 {
   "serviceTerminals": {
+    "enableMealSlots": "Ativar horários de refeição",
+    "mealSlotHelp": "Os horários seguem a hora local da organização e não podem se sobrepor.",
+    "mealName": "Refeição",
+    "removeSlot": "Remover horário",
+    "addSlot": "Adicionar horário",
     "title": "Terminais de serviço",
     "activity": "Atividade dos terminais",
     "manage": "Gerenciar terminais",

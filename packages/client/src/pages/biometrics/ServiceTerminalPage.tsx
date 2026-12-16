@@ -19,11 +19,16 @@ const secondaryButton = `inline-flex min-h-10 items-center justify-center gap-2 
 
 type Device = { id: number; name: string; role: "primary" | "secondary"; terminal_id: number | null };
 type Terminal = { id: number; name: string };
-type Settings = { cap_enabled: boolean; daily_cap: number; cooldown_enabled: boolean; cooldown_minutes: number };
+type MealSlot = { id?: number; name: string; start: string; end: string };
+type Settings = {
+  cap_enabled: boolean; daily_cap: number; cooldown_enabled: boolean; cooldown_minutes: number;
+  meal_slots_enabled: boolean; meal_slots: MealSlot[];
+};
 type Configuration = { terminals: Terminal[]; devices: Device[]; settings: Settings };
 type Punch = {
   id: number; user_id: number; local_date: string; verified_at_ms: number;
   terminal_name: string; first_name: string | null; last_name: string | null; email: string | null;
+  meal?: { id: number; name: string } | null;
 };
 
 function assignment(devices: Device[], terminalId: number) {
@@ -96,6 +101,11 @@ function TerminalSettings({ initial, save, pending }: {
 }) {
   const { t } = useTranslation();
   const [settings, setSettings] = useState(initial);
+  function editSlot(index: number, update: Partial<MealSlot>) {
+    setSettings((previous) => ({ ...previous,
+      meal_slots: previous.meal_slots.map((slot, position) => position === index ? { ...slot, ...update } : slot),
+    }));
+  }
   return (
     <form className={panel} onSubmit={(event) => { event.preventDefault(); save(settings); }}>
       <h2 className="flex items-center gap-2 border-b border-border px-5 py-4 font-semibold"><SlidersHorizontal aria-hidden className="size-4 text-muted-foreground" />{t("serviceTerminals.rules")}</h2>
@@ -121,6 +131,42 @@ function TerminalSettings({ initial, save, pending }: {
             <input className={field} type="number" required min={1} max={1440} value={settings.cooldown_minutes}
               onChange={(e) => setSettings({ ...settings, cooldown_minutes: Number(e.target.value) })} />
           </label>
+        </div>
+        <div className="space-y-3 p-5">
+          <label className="flex items-center justify-between gap-3 text-sm font-medium">
+            {t("serviceTerminals.enableMealSlots")}
+            <input type="checkbox" className={`size-4 shrink-0 accent-brand-600 ${focus}`}
+              checked={settings.meal_slots_enabled}
+              onChange={(event) => setSettings({ ...settings, meal_slots_enabled: event.target.checked })} />
+          </label>
+          <p className="text-xs text-muted-foreground">{t("serviceTerminals.mealSlotHelp")}</p>
+          {settings.meal_slots.map((slot, index) => (
+            <fieldset key={slot.id ?? `new-${index}`} className="grid grid-cols-2 gap-2 rounded-lg border p-3">
+              <label className="col-span-2 grid gap-1 text-xs">
+                {t("serviceTerminals.mealName")}
+                <input className={field} required maxLength={100} value={slot.name}
+                  onChange={(event) => editSlot(index, { name: event.target.value })} />
+              </label>
+              <label className="grid gap-1 text-xs">
+                {t("serviceTerminals.from")}
+                <input type="time" className={field} required value={slot.start}
+                  onChange={(event) => editSlot(index, { start: event.target.value })} />
+              </label>
+              <label className="grid gap-1 text-xs">
+                {t("serviceTerminals.to")}
+                <input type="time" className={field} required value={slot.end === "24:00" ? "00:00" : slot.end}
+                  onChange={(event) => editSlot(index, { end: event.target.value === "00:00" ? "24:00" : event.target.value })} />
+              </label>
+              <button type="button" className={`${secondaryButton} col-span-2 justify-self-end`}
+                onClick={() => setSettings({ ...settings, meal_slots: settings.meal_slots.filter((_, position) => position !== index) })}>
+                <Trash2 aria-hidden className="size-4" />{t("serviceTerminals.removeSlot")}
+              </button>
+            </fieldset>
+          ))}
+          <button type="button" className={secondaryButton} disabled={settings.meal_slots.length >= 48}
+            onClick={() => setSettings({ ...settings, meal_slots: [...settings.meal_slots, { name: "", start: "", end: "" }] })}>
+            <Plus aria-hidden className="size-4" />{t("serviceTerminals.addSlot")}
+          </button>
         </div>
       </div>
       <footer className="flex justify-end border-t border-border px-5 py-3">
@@ -198,6 +244,7 @@ function Activity({ terminals }: { terminals: Terminal[] }) {
             <thead className="bg-muted/60 text-muted-foreground"><tr>
               <th scope="col" className="px-4 py-3 text-start font-medium">{t("serviceTerminals.employee")}</th>
               <th scope="col" className="px-4 py-3 text-start font-medium">{t("serviceTerminals.terminal")}</th>
+              <th scope="col" className="px-4 py-3 text-start font-medium">{t("serviceTerminals.mealName")}</th>
               <th scope="col" className="px-4 py-3 text-start font-medium">{t("serviceTerminals.date")}</th>
               <th scope="col" className="px-4 py-3 text-start font-medium">{t("serviceTerminals.time")}</th>
             </tr></thead>
@@ -207,6 +254,7 @@ function Activity({ terminals }: { terminals: Terminal[] }) {
                   <td className="px-4 py-3 font-medium">{[punch.first_name, punch.last_name].filter(Boolean).join(" ") || `#${punch.user_id}`}
                     {punch.email && <span className="block break-all text-xs font-normal text-muted-foreground">{punch.email}</span>}</td>
                   <td className="px-4 py-3">{punch.terminal_name}</td>
+                  <td className="px-4 py-3">{punch.meal?.name ?? "—"}</td>
                   <td className="whitespace-nowrap px-4 py-3 tabular-nums">{punch.local_date}</td>
                   <td className="whitespace-nowrap px-4 py-3 tabular-nums">{new Date(Number(punch.verified_at_ms)).toLocaleTimeString(undefined, {
                     timeZone: activity.data?.timezone,

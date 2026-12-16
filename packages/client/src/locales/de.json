@@ -1,5 +1,10 @@
 {
   "serviceTerminals": {
+    "enableMealSlots": "Essenszeiten aktivieren",
+    "mealSlotHelp": "Essenszeiten gelten in der Zeitzone der Organisation und dürfen sich nicht überschneiden.",
+    "mealName": "Mahlzeit",
+    "removeSlot": "Zeitfenster entfernen",
+    "addSlot": "Essenszeit hinzufügen",
     "title": "Serviceterminals",
     "activity": "Terminalaktivität",
     "manage": "Terminals verwalten",
