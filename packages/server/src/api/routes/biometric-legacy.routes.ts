@@ -27,8 +27,10 @@ import { sendEmail } from "../../services/email/email.service.js";
 import { forgotPasswordBiometricEmail } from "../../services/biometric-legacy/biometric-legacy.email.js";
 import { getDB } from "../../db/connection.js";
 import { config } from "../../config/index.js";
+import serviceTerminalRoutes from "./service-terminal.routes.js";
 
 const router = Router();
+router.use("/terminals", serviceTerminalRoutes);
 
 const upload = multer({ storage: multer.memoryStorage() }).array("files");
 

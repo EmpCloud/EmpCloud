@@ -22,6 +22,7 @@ import * as chatService from "../services/chat/chat.service.js";
 import * as presence from "../services/chat/presence.service.js";
 import { setChatEmitter, type ChatEmitter } from "../services/chat/chat-events.js";
 import { evaluateOrganizationAccess } from "../services/auth/organization-access-policy.service.js";
+import { attachTerminalRealtime } from "../services/service-terminal.service.js";
 
 type SocketUser = AccessTokenPayload;
 
@@ -60,6 +61,7 @@ export async function attachChatRealtime(server: HttpServer): Promise<Server> {
     }
   }
 
+  attachTerminalRealtime(io);
   const chat = io.of("/chat");
 
   // ---- Emitter the service/REST layer calls after DB commits ----
