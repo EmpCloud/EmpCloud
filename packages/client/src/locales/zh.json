@@ -1,5 +1,10 @@
 {
   "serviceTerminals": {
+    "enableMealSlots": "启用用餐时段",
+    "mealSlotHelp": "用餐时段使用组织的当地时间，且不能重叠。",
+    "mealName": "餐次",
+    "removeSlot": "移除时段",
+    "addSlot": "添加用餐时段",
     "title": "服务终端",
     "activity": "终端活动",
     "manage": "管理终端",

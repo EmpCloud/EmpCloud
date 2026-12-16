@@ -1,5 +1,10 @@
 {
   "serviceTerminals": {
+    "enableMealSlots": "Activer les créneaux de repas",
+    "mealSlotHelp": "Les créneaux suivent l’heure locale de l’organisation et ne peuvent pas se chevaucher.",
+    "mealName": "Repas",
+    "removeSlot": "Supprimer le créneau",
+    "addSlot": "Ajouter un créneau",
     "title": "Terminaux de service",
     "activity": "Activité des terminaux",
     "manage": "Gérer les terminaux",

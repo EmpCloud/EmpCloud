@@ -1,5 +1,10 @@
 {
   "serviceTerminals": {
+    "enableMealSlots": "Enable meal slots",
+    "mealSlotHelp": "Meal windows use the organization’s local time and cannot overlap.",
+    "mealName": "Meal",
+    "removeSlot": "Remove slot",
+    "addSlot": "Add meal slot",
     "title": "Service Terminals",
     "activity": "Terminal Activity",
     "manage": "Manage terminals",
