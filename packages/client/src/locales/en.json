@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "Delete {{name}}?",
+    "deleteTerminalHelp": "Paired devices will be unassigned. Terminal activity will remain available.",
     "enableMealSlots": "Enable meal slots",
     "mealSlotHelp": "Meal windows use the organization’s local time and cannot overlap.",
     "mealName": "Meal",

@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "Supprimer {{name}} ?",
+    "deleteTerminalHelp": "Les appareils associés seront désattribués. L’activité de la borne restera disponible.",
     "enableMealSlots": "Activer les créneaux de repas",
     "mealSlotHelp": "Les créneaux suivent l’heure locale de l’organisation et ne peuvent pas se chevaucher.",
     "mealName": "Repas",

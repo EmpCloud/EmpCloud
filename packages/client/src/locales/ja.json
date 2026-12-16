@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "{{name}} を削除しますか？",
+    "deleteTerminalHelp": "ペアリングした端末の割り当てが解除されます。ターミナルの履歴は引き続き確認できます。",
     "enableMealSlots": "食事時間帯を有効にする",
     "mealSlotHelp": "食事時間帯は組織の現地時刻を使用し、重複できません。",
     "mealName": "食事",

@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "¿Eliminar {{name}}?",
+    "deleteTerminalHelp": "Se desasignarán los dispositivos vinculados. La actividad del terminal seguirá disponible.",
     "enableMealSlots": "Activar turnos de comida",
     "mealSlotHelp": "Los horarios usan la hora local de la organización y no pueden solaparse.",
     "mealName": "Comida",

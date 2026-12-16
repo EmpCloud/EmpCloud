@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "{{name}} löschen?",
+    "deleteTerminalHelp": "Gekoppelte Geräte werden vom Terminal getrennt. Die Terminalaktivität bleibt verfügbar.",
     "enableMealSlots": "Essenszeiten aktivieren",
     "mealSlotHelp": "Essenszeiten gelten in der Zeitzone der Organisation und dürfen sich nicht überschneiden.",
     "mealName": "Mahlzeit",

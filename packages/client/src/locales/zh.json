@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "删除 {{name}}？",
+    "deleteTerminalHelp": "已配对设备将取消分配。终端活动记录仍可查看。",
     "enableMealSlots": "启用用餐时段",
     "mealSlotHelp": "用餐时段使用组织的当地时间，且不能重叠。",
     "mealName": "餐次",
