@@ -57,7 +57,7 @@ admin.get("/configuration", async (req, res) => {
   const organization_id = req.user!.org_id;
   const db = getDB();
   const [terminals, devices, stored] = await Promise.all([
-    db("service_terminals").where({ organization_id }).select("id", "name").orderBy("name"),
+    db("service_terminals").where({ organization_id }).select("id", "name", "archived_at").orderBy("name"),
     db("service_terminal_devices").where({ organization_id }).whereNull("revoked_at")
       .select("id", "name", "role", "terminal_id").orderBy("name"),
     db("service_terminal_settings").where({ organization_id }).first(),
@@ -69,7 +69,10 @@ admin.get("/configuration", async (req, res) => {
     cooldown_enabled: Boolean(stored.cooldown_enabled),
     cooldown_minutes: stored.cooldown_minutes,
   } : terminalDefaults;
-  return response(res, { terminals, devices, settings: {
+  return response(res, {
+    terminals: terminals.filter(({ archived_at }) => !archived_at).map(({ id, name }) => ({ id, name })),
+    archived_terminals: terminals.filter(({ archived_at }) => archived_at).map(({ id, name }) => ({ id, name })),
+    devices, settings: {
     ...settings, meal_slots_enabled: meals.enabled, meal_slots: meals.slots,
   } });
 });
@@ -114,6 +117,44 @@ admin.post("/devices", async (req, res) => {
   return response(res.status(201), { id: deviceId, ...body, token });
 });
 
+admin.patch("/terminals/:id", async (req, res) => {
+  const terminalId = parse(id, req.params.id);
+  const organization_id = req.user!.org_id;
+  const body = parse(z.object({ name }), req.body);
+  const { terminal, devices } = await getDB().transaction(async (trx) => {
+    await trx("organizations").where({ id: organization_id }).forUpdate().first("id");
+    const query = trx("service_terminals").where({ organization_id, id: terminalId }).whereNull("archived_at");
+    if (!await query.clone().first("id")) throw new NotFoundError("Terminal");
+    if (await trx("service_terminals").where({ organization_id, name: body.name })
+      .whereNot("id", terminalId).first("id")) {
+      throw new ConflictError("A terminal with that name already exists");
+    }
+    await query.update({ name: body.name });
+    const devices = await trx("service_terminal_devices").where({ organization_id, terminal_id: terminalId })
+      .whereNull("revoked_at").select("id", "terminal_id");
+    return { terminal: { id: terminalId, name: body.name }, devices };
+  });
+  devices.forEach(notifyTerminalMapping);
+  return response(res, terminal);
+});
+
+admin.delete("/terminals/:id", async (req, res) => {
+  const terminal_id = parse(id, req.params.id);
+  const organization_id = req.user!.org_id;
+  const devices = await getDB().transaction(async (trx) => {
+    await trx("organizations").where({ id: organization_id }).forUpdate().first("id");
+    const updated = await trx("service_terminals").where({ organization_id, id: terminal_id })
+      .whereNull("archived_at").update({ archived_at: new Date() });
+    if (!updated) throw new NotFoundError("Terminal");
+    const assigned = trx("service_terminal_devices").where({ organization_id, terminal_id });
+    const previous = await assigned.clone().whereNull("revoked_at").select("id", "terminal_id");
+    await assigned.update({ terminal_id: null });
+    return previous;
+  });
+  devices.forEach(notifyTerminalMapping);
+  return response(res, null);
+});
+
 admin.put("/terminals/:id/devices", async (req, res) => {
   const terminal_id = parse(id, req.params.id);
   const organization_id = req.user!.org_id;
@@ -123,7 +164,7 @@ admin.put("/terminals/:id/devices", async (req, res) => {
   }), req.body);
   const changed = await getDB().transaction(async (trx) => {
     await trx("organizations").where({ id: organization_id }).forUpdate().first("id");
-    if (!await trx("service_terminals").where({ organization_id, id: terminal_id }).first("id")) {
+    if (!await trx("service_terminals").where({ organization_id, id: terminal_id }).whereNull("archived_at").first("id")) {
       throw new NotFoundError("Terminal");
     }
     const selectedIds = [...new Set(secondary_ids)];

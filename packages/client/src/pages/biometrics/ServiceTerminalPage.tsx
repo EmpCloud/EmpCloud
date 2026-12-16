@@ -24,7 +24,7 @@ type Settings = {
   cap_enabled: boolean; daily_cap: number; cooldown_enabled: boolean; cooldown_minutes: number;
   meal_slots_enabled: boolean; meal_slots: MealSlot[];
 };
-type Configuration = { terminals: Terminal[]; devices: Device[]; settings: Settings };
+type Configuration = { terminals: Terminal[]; archived_terminals?: Terminal[]; devices: Device[]; settings: Settings };
 type Punch = {
   id: number; user_id: number; local_date: string; verified_at_ms: number;
   terminal_name: string; first_name: string | null; last_name: string | null; email: string | null;
@@ -285,10 +285,17 @@ function TerminalDashboard({ activity, organizationId }: { activity: boolean; or
   const [name, setName] = useState("");
   const [selectedId, setSelectedId] = useState<number>();
   const [revokeDevice, setRevokeDevice] = useState<Device | null>(null);
+  const [rename, setRename] = useState<{ id: number; name: string } | null>(null);
+  const [deleteTerminal, setDeleteTerminal] = useState<Terminal | null>(null);
   const changes = useMutation({
-    mutationFn: (request: { method: "post" | "put" | "delete"; url: string; data?: unknown }) =>
+    mutationFn: (request: { method: "post" | "put" | "patch" | "delete"; url: string; data?: unknown }) =>
       api.request({ ...adminApi, ...request }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: key }),
+        queryClient.invalidateQueries({ queryKey: ["terminal-activity", organizationId] }),
+      ]);
+    },
   });
   const data = config.data;
   const selected = data?.terminals.find((terminal) => Number(terminal.id) === selectedId) ?? data?.terminals[0];
@@ -320,7 +327,7 @@ function TerminalDashboard({ activity, organizationId }: { activity: boolean; or
       </div>}
       {!activity && changes.isError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{message(changes.error, t("serviceTerminals.failed"))}</p>}
       {!activity && changes.isSuccess && <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-800 dark:bg-brand-950/50 dark:text-brand-200">{t("serviceTerminals.saved")}</p>}
-      {data && (activity ? <Activity terminals={data.terminals} /> : <>
+      {data && (activity ? <Activity terminals={[...data.terminals, ...(data.archived_terminals ?? [])]} /> : <>
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)]">
           <section className={`${panel} grid md:grid-cols-[minmax(12rem,0.65fr)_minmax(0,1fr)]`}>
             <div className="min-w-0 border-b border-border md:border-b-0 md:border-e">
@@ -353,10 +360,34 @@ function TerminalDashboard({ activity, organizationId }: { activity: boolean; or
               </ul>}
             </div>
             {selected && selectedAssignment ? (
+              <div className="min-w-0">
               <Mapping key={`${selected.id}:${JSON.stringify(selectedAssignment)}`} terminal={selected} devices={data.devices}
                 pending={changes.isPending} save={(primary_id, secondary_ids) => changes.mutate({
                   method: "put", url: `/terminals/${selected.id}/devices`, data: { primary_id, secondary_ids },
                 })} />
+              {rename?.id === selected.id ? (
+                <form className="flex flex-wrap items-end gap-2 border-t border-border p-4" onSubmit={(event) => {
+                  event.preventDefault();
+                  changes.mutate({ method: "patch", url: `/terminals/${selected.id}`, data: { name: rename.name.trim() } }, {
+                    onSuccess: () => setRename(null),
+                  });
+                }}>
+                  <label className="grid min-w-0 flex-1 basis-40 gap-1 text-sm">{t("serviceTerminals.name")}
+                    <input className={field} value={rename.name} required maxLength={100}
+                      onChange={(event) => setRename({ id: selected.id, name: event.target.value })} />
+                  </label>
+                  <button className={button} disabled={changes.isPending || !rename.name.trim() || rename.name.trim() === selected.name}>{t("common.save")}</button>
+                  <button type="button" className={secondaryButton} disabled={changes.isPending} onClick={() => setRename(null)}>{t("common.cancel")}</button>
+                </form>
+              ) : (
+                <div className="flex flex-wrap justify-end gap-2 border-t border-border p-4">
+                  <button type="button" className={secondaryButton} disabled={changes.isPending}
+                    onClick={() => setRename({ id: selected.id, name: selected.name })}>{t("common.edit")}</button>
+                  <button type="button" className={secondaryButton} disabled={changes.isPending}
+                    onClick={() => setDeleteTerminal(selected)}>{t("common.delete")}</button>
+                </div>
+              )}
+              </div>
             ) : <EmptyState icon={Monitor} title={t("serviceTerminals.add")} />}
           </section>
           <TerminalSettings key={JSON.stringify(data.settings)} initial={data.settings} pending={changes.isPending}
@@ -386,6 +417,15 @@ function TerminalDashboard({ activity, organizationId }: { activity: boolean; or
           ))}
         </section>
       </>)}
+      {deleteTerminal && <ConfirmDialog open variant="danger" loading={changes.isPending}
+        title={t("serviceTerminals.deleteTerminal", { name: deleteTerminal.name })}
+        description={t("serviceTerminals.deleteTerminalHelp")}
+        confirmText={t("common.delete")}
+        onCancel={() => { if (!changes.isPending) setDeleteTerminal(null); }}
+        onConfirm={() => changes.mutate({ method: "delete", url: `/terminals/${deleteTerminal.id}` }, {
+          onSuccess: () => { setDeleteTerminal(null); setRename(null); },
+          onError: () => setDeleteTerminal(null),
+        })} />}
       <ConfirmDialog open={revokeDevice !== null} variant="danger" loading={changes.isPending}
         title={t("serviceTerminals.confirmRevoke", { name: revokeDevice?.name ?? "" })}
         confirmText={t("serviceTerminals.revoke")}

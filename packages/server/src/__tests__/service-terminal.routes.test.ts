@@ -50,6 +50,16 @@ describe("biometric service terminals", () => {
     expect(getDB).not.toHaveBeenCalled();
   });
 
+  it("restricts terminal rename and deletion to organization admins", async () => {
+    vi.stubEnv("SERVICE_TERMINAL_ORG_IDS", "10");
+    const route = "/api/v3/biometric/terminals/admin/terminals/42";
+    const updated = await request(app).patch(route).set("x-test-role", UserRole.EMPLOYEE).send({ name: "Counter" });
+    const removed = await request(app).delete(route).set("x-test-role", UserRole.EMPLOYEE);
+    expect(updated.status).toBe(403);
+    expect(removed.status).toBe(403);
+    expect(getDB).not.toHaveBeenCalled();
+  });
+
   it("leaves existing biometric routes under the same mount", async () => {
     const response = await request(app).get("/api/v3/biometric/qr-code");
     expect(response.status).toBe(200);

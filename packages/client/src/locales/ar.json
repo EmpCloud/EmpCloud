@@ -1,5 +1,7 @@
 {
   "serviceTerminals": {
+    "deleteTerminal": "هل تريد حذف {{name}}؟",
+    "deleteTerminalHelp": "ستُلغى تعيينات الأجهزة المقترنة، وسيظل نشاط المحطة متاحًا.",
     "enableMealSlots": "تفعيل فترات الوجبات",
     "mealSlotHelp": "تتبع فترات الوجبات التوقيت المحلي للمؤسسة ولا يمكن أن تتداخل.",
     "mealName": "الوجبة",
