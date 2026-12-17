@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/lib/auth-store";
+import { LivenessLevelSlider, type LivenessLevel } from "./LivenessLevelSlider";
 
 // Standalone axios instance — the shared `@/api/client` is pinned to
 // /api/v1, but these endpoints live under /api/v3/biometric and respond
@@ -287,21 +288,19 @@ export default function KioskBiometricPage() {
   );
 }
 
-// Liveness settings card — the reference design uses a single immediate-save
-// toggle. The API level is retained behind the scenes so existing settings are
-// not lost when the control is switched off and back on.
+// The toggle saves immediately. Sensitivity is a separate draft with an
+// explicit Save action, so moving the slider does not send repeated requests.
 // Backed by GET/PUT /api/v3/biometric/liveness-settings (migration 065
 // added the columns to biometric_legacy_credentials). Defaults pulled
 // from server: { enabled: false, level: "moderate" } when the row is
 // new.
-type LivenessLevel = "low" | "moderate" | "high";
 interface LivenessResp {
   enabled: boolean;
   level: LivenessLevel;
 }
 
 // Whitelist incoming server values so a stale or unexpected level
-// doesn't crash the dropdown's controlled <select>.
+// doesn't produce an invalid slider position.
 function normaliseLevel(input: unknown): LivenessLevel {
   const s = String(input ?? "").toLowerCase();
   if (s === "low" || s === "moderate" || s === "high") return s;
@@ -314,23 +313,27 @@ function LivenessSettingsCard() {
   const qc = useQueryClient();
   const [enabled, setEnabled] = useState(false);
   const [level, setLevel] = useState<LivenessLevel>("moderate");
+  const [savedLevel, setSavedLevel] = useState<LivenessLevel>("moderate");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const { isLoading } = useQuery({
+  const { isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["biometric-liveness-settings"],
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       const { data } = await v3.get<LegacyResponse<LivenessResp>>("/liveness-settings");
+      if (data.code !== 200) throw new Error(data.message || t("kioskPin.errGeneric"));
       const settings = data.data || { enabled: false, level: "moderate" as LivenessLevel };
       const lvl = normaliseLevel(settings.level);
       setEnabled(!!settings.enabled);
       setLevel(lvl);
+      setSavedLevel(lvl);
       return settings;
     },
   });
 
   const saveMutation = useMutation({
-    mutationFn: async (next: LivenessResp) => {
+    mutationFn: async (next: LivenessResp & { action: "toggle" | "sensitivity" }) => {
       const { data } = await v3.put<LegacyResponse<LivenessResp>>("/liveness-settings", {
         enabled: next.enabled,
         level: next.level,
@@ -338,20 +341,22 @@ function LivenessSettingsCard() {
       if (data.code !== 200) throw new Error(data.message || t("kioskPin.errSaveLiveness"));
       return data.data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, attempted) => {
       setError(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-      if (data) {
-        setEnabled(!!data.enabled);
-        setLevel(normaliseLevel(data.level));
-      }
+      const settings = data || { enabled: attempted.enabled, level: attempted.enabled ? attempted.level : "low" };
+      setEnabled(!!settings.enabled);
+      setLevel(normaliseLevel(settings.level));
+      setSavedLevel(normaliseLevel(settings.level));
       qc.invalidateQueries({ queryKey: ["biometric-liveness-settings"] });
     },
     onError: (err: any, attempted) => {
-      setEnabled(!attempted.enabled);
+      // A sensitivity-save failure must not switch liveness off. Only revert
+      // the enabled flag when the request came from the on/off toggle.
+      if (attempted.action === "toggle") setEnabled(!attempted.enabled);
       setError(err?.response?.data?.message || err?.message || t("kioskPin.errSaveLiveness"));
-      qc.invalidateQueries({ queryKey: ["biometric-liveness-settings"] });
+      if (attempted.action === "toggle") qc.invalidateQueries({ queryKey: ["biometric-liveness-settings"] });
     },
   });
 
@@ -371,14 +376,15 @@ function LivenessSettingsCard() {
             type="checkbox"
             className="peer sr-only"
             checked={enabled}
-            disabled={isLoading || saveMutation.isPending}
+            disabled={isLoading || isFetching || isError || saveMutation.isPending}
             onChange={(event) => {
               const nextEnabled = event.target.checked;
               const nextLevel = nextEnabled && level === "low" ? "moderate" : level;
               setEnabled(nextEnabled);
               setLevel(nextLevel);
               setError(null);
-              saveMutation.mutate({ enabled: nextEnabled, level: nextLevel });
+              setSaved(false);
+              saveMutation.mutate({ enabled: nextEnabled, level: nextLevel, action: "toggle" });
             }}
           />
           <span className="relative h-8 w-14 rounded-full bg-slate-200 transition peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500/40 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 dark:bg-slate-700">
@@ -386,6 +392,22 @@ function LivenessSettingsCard() {
           </span>
         </label>
       </div>
+
+      {enabled && (
+        <>
+          <LivenessLevelSlider level={level} disabled={isLoading || isFetching || isError || saveMutation.isPending}
+            onChange={(nextLevel) => { setLevel(nextLevel); setSaved(false); setError(null); }} />
+          <div className="mt-3 flex justify-end">
+            <button type="button"
+              onClick={() => saveMutation.mutate({ enabled, level, action: "sensitivity" })}
+              disabled={level === savedLevel || isLoading || isFetching || isError || saveMutation.isPending}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:cursor-not-allowed disabled:opacity-50">
+              {saveMutation.isPending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+              {t("kioskPin.save")}
+            </button>
+          </div>
+        </>
+      )}
 
       <div className="mt-7 rounded-xl border border-amber-200 bg-amber-50/60 p-5 dark:border-amber-900/50 dark:bg-amber-950/20">
         <div className="flex items-start gap-4">
@@ -401,8 +423,12 @@ function LivenessSettingsCard() {
         </div>
       </div>
 
-      {error && <div className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div>}
-      {saved && <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{t("kioskPin.livenessSaved")}</div>}
+      {isError && <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+        <span>{t("kioskPin.errGeneric")}</span>
+        <button type="button" onClick={() => refetch()} className="min-h-10 rounded px-2 font-semibold underline">{t("common.retry")}</button>
+      </div>}
+      {error && <div role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div>}
+      {saved && <div role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{t("kioskPin.livenessSaved")}</div>}
     </section>
   );
 }
